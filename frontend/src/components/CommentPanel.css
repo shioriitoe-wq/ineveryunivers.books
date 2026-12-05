@@ -107,7 +107,7 @@
 .iu-comment-drawer {
   --iu-comment-accent: #ffd45a;
   --iu-comment-glow: rgba(255, 202, 54, .78);
-  background: linear-gradient(145deg, rgba(255, 246, 224, .22), rgba(248, 226, 187, .14));
+  background: linear-gradient(145deg, rgba(235, 220, 190, .78), rgba(218, 198, 160, .70));
   border-color: rgba(255, 211, 91, .78);
   color: #62584b;
   box-shadow: -12px 0 48px rgba(0,0,0,.13), inset 0 1px rgba(255,238,180,.20), 0 0 22px rgba(255,197,47,.10);
@@ -238,7 +238,7 @@
   --iu-comment-glow-orange: rgba(255, 126, 54, .58);
   --iu-comment-glow-turquoise: rgba(39, 214, 198, .58);
   /* Keep the same translucent beige glass */
-  background: linear-gradient(145deg, rgba(255, 246, 224, .22), rgba(248, 226, 187, .14));
+  background: linear-gradient(145deg, rgba(235, 220, 190, .78), rgba(218, 198, 160, .70));
   border-color: rgba(255, 158, 91, .62);
   box-shadow:
     -12px 0 48px rgba(0,0,0,.13),
@@ -2165,4 +2165,36 @@
 .iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-reply-form textarea,
 .iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editbox textarea {
   background: rgba(255, 253, 248, .94) !important;
+}
+
+
+/* (Ne)zacalo to letem – stejna sklenena pruhlednost jako v lokalnim vyvoji.
+   Tento cilenejsi selector prepisuje drivejsi produkcni hodnoty .95–.97. */
+.iu-comment-drawer[data-theme~="theme-nezacalo"] {
+  background: linear-gradient(
+    145deg,
+    rgba(235, 220, 190, .78),
+    rgba(218, 198, 160, .70)
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(108%) !important;
+  backdrop-filter: blur(18px) saturate(108%) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-header {
+  background: rgba(255, 250, 240, .62) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-main {
+  background: rgba(255, 252, 245, .46) !important;
+  border-color: rgba(205, 145, 145, .48) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editor {
+  background: rgba(250, 241, 225, .70) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-richtext,
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-reply-form textarea,
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editbox textarea {
+  background: rgba(255, 253, 248, .76) !important;
 }
