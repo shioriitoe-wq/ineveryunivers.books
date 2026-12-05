@@ -1,481 +1,160 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import {
-  getCharacters,
-} from "../services/charactersService";
-
-import {
-  getBook,
-  getVolumes,
-} from "../services/booksService";
-
 import BackButton from "../components/BackButton";
-
-import frameBlueOrange from "../assets/frames/frame-blue-orange.png";
-import libraryLogo from "../assets/images/library-logo.png";
-
+import BookAccessGate from "../components/BookAccessGate";
+import { getCharactersPage } from "../services/charactersService";
 import { resolveCharacterAsset } from "../utils/characterAssetPaths";
 
+import characterFrame from "../assets/frames/frame-blue-orange.png";
+import libraryLogo from "../assets/images/library-logo.png";
+
 import "./CharactersPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
+function CharactersPageContent() {
+  const { bookId, volumeId } = useParams();
 
-function CharactersPage() {
-
-  const {
-    bookId,
-    volumeId,
-  } = useParams();
-
-
-  const [book, setBook] = useState(null);
-  const [volume, setVolume] = useState(null);
-  const [characters, setCharacters] = useState([]);
-
+  const [pageData, setPageData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-
-  /* =====================================================
-     NAČTENÍ DAT
-  ===================================================== */
-
   useEffect(() => {
+    let cancelled = false;
 
-    async function loadData() {
-
+    async function loadCharacters() {
       setLoading(true);
       setError("");
 
       try {
+        const data = await getCharactersPage(bookId, volumeId);
 
-        const [
-          loadedBook,
-          loadedCharacters,
-          loadedVolumes,
-        ] = await Promise.all([
+        if (cancelled) return;
 
-          getBook(bookId),
+        setPageData(data && typeof data === "object" ? data : null);
+      } catch (err) {
+        if (cancelled) return;
 
-          getCharacters(bookId),
-
-          getVolumes(bookId),
-
-        ]);
-
-
-        setBook(loadedBook);
-
-
-        /* =================================================
-           KONKRÉTNÍ DÍL
-        ================================================= */
-
-        const selectedVolume =
-          loadedVolumes.find(
-            (item) =>
-              Number(item.id) ===
-              Number(volumeId)
-          ) || null;
-
-
-        setVolume(selectedVolume);
-
-
-        /* =================================================
-           POSTAVY PŘIŘAZENÉ K TOMUTO DÍLU
-        ================================================= */
-
-        const filteredCharacters =
-          loadedCharacters.filter(
-            (character) => {
-
-              const ids =
-                Array.isArray(
-                  character.volume_ids
-                )
-                  ? character.volume_ids
-                  : [];
-
-
-              return ids.some(
-                (id) =>
-                  Number(id) ===
-                  Number(volumeId)
-              );
-
-            }
-          );
-
-
-        setCharacters(
-          filteredCharacters
-        );
-
-
-      } catch (error) {
-
-        console.error(
-          "CharactersPage:",
-          error
-        );
-
-        setError(
-          error?.message ||
-          "Nepodařilo se načíst postavy."
-        );
-
+        console.error("CharactersPage – načítání postav:", err);
+        setError(err?.message || "Nepodařilo se načíst postavy.");
       } finally {
-
-        setLoading(false);
-
+        if (!cancelled) setLoading(false);
       }
-
     }
 
+    loadCharacters();
 
-    if (bookId && volumeId) {
-
-      loadData();
-
-    }
-
-  }, [
-    bookId,
-    volumeId,
-  ]);
-
-
-  /* =====================================================
-     SEŘAZENÍ POSTAV
-  ===================================================== */
-
-  const sortedCharacters =
-    useMemo(() => {
-
-      return [
-        ...characters,
-      ].sort(
-        (a, b) =>
-          Number(a.sort_order || 0) -
-          Number(b.sort_order || 0)
-      );
-
-    }, [
-      characters,
-    ]);
-
-
-  /* =====================================================
-     NAČÍTÁNÍ
-  ===================================================== */
+    return () => {
+      cancelled = true;
+    };
+  }, [bookId, volumeId]);
 
   if (loading) {
-
     return (
-
       <main className="characters-page">
-
-        <div
-          className="characters-background"
-          aria-hidden="true"
-        />
-
-        <div className="characters-page-back">
-
-          <BackButton
-            to="/books/nezacalo"
-          />
-
-        </div>
-
-        <div className="characters-page-logo">
-
-          <img
-            src={libraryLogo}
-            alt="ineveryunivers.books"
-          />
-
-        </div>
-
-        <div className="characters-page-state">
-
-          Načítám postavy...
-
-        </div>
-
+        <div className="characters-background" aria-hidden="true" />
+        <DragonflyLoader variant="fullscreen" size={92} />
       </main>
-
     );
-
   }
-
-
-  /* =====================================================
-     CHYBA
-  ===================================================== */
 
   if (error) {
-
     return (
-
       <main className="characters-page">
-
-        <div
-          className="characters-background"
-          aria-hidden="true"
-        />
-
+        <div className="characters-background" aria-hidden="true" />
         <div className="characters-page-back">
-
-          <BackButton
-            to="/books/nezacalo"
-          />
-
+          <BackButton to={-1} />
         </div>
-
-        <div className="characters-page-logo">
-
-          <img
-            src={libraryLogo}
-            alt="ineveryunivers.books"
-          />
-
-        </div>
-
         <div className="characters-page-state characters-page-error">
-
           {error}
-
         </div>
-
       </main>
-
     );
-
   }
 
-
-  /* =====================================================
-     KNIHA NENALEZENA
-  ===================================================== */
-
-  if (!book) {
-
-    return (
-
-      <main className="characters-page">
-
-        <div
-          className="characters-background"
-          aria-hidden="true"
-        />
-
-        <div className="characters-page-back">
-
-          <BackButton
-            to="/books/nezacalo"
-          />
-
-        </div>
-
-        <div className="characters-page-logo">
-
-          <img
-            src={libraryLogo}
-            alt="ineveryunivers.books"
-          />
-
-        </div>
-
-        <div className="characters-page-state">
-
-          Kniha nebyla nalezena.
-
-        </div>
-
-      </main>
-
-    );
-
-  }
-
-
-  /* =====================================================
-     HLAVNÍ STRÁNKA
-  ===================================================== */
+  const book = pageData?.book;
+  const volume = pageData?.volume;
+  const characters = Array.isArray(pageData?.characters)
+    ? pageData.characters
+    : [];
 
   return (
-
     <main className="characters-page">
-
-
-      {/* =================================================
-          POZADÍ
-      ================================================= */}
-
-      <div
-        className="characters-background"
-        aria-hidden="true"
-      />
-
-
-      {/* =================================================
-          ZPĚT
-      ================================================= */}
+      <div className="characters-background" aria-hidden="true" />
 
       <div className="characters-page-back">
-
-        <BackButton
-          to="/books/nezacalo"
-        />
-
+        <BackButton to={-1} />
       </div>
 
-
-      {/* =================================================
-          LOGO S VÁŽKOU
-      ================================================= */}
-
-      <div className="characters-page-logo">
-
-        <img
-          src={libraryLogo}
-          alt="ineveryunivers.books"
-        />
-
+      <div className="characters-page-logo" aria-hidden="true">
+        <img src={libraryLogo} alt="" />
       </div>
 
-
-      {/* =================================================
-          OBSAH
-      ================================================= */}
-
-      <section className="characters-content">
-
-
-        {/* =================================================
-            NADPIS
-        ================================================= */}
-
+      <div className="characters-content">
         <header className="characters-header">
-
-          <h1>
-            {volume?.title || "(Ne)začalo to létem"}
-          </h1>
-
+          <h1>{volume?.title || volume?.name || book?.title || "Postavy"}</h1>
         </header>
 
-
-        {/* =================================================
-            POSTAVY
-        ================================================= */}
-
-        {sortedCharacters.length === 0 ? (
-
+        {characters.length === 0 ? (
           <div className="characters-empty">
-
-            V tomto dílu zatím nejsou
-            přiřazeny žádné postavy.
-
+            Zatím zde nejsou žádné postavy.
           </div>
-
         ) : (
+          <section className="characters-grid" aria-label="Postavy">
+            {characters.map((character) => {
+              const imageUrl = character.main_image
+                ? resolveCharacterAsset(character.main_image, null, bookId)
+                : "";
 
-          <div className="characters-grid">
-
-            {sortedCharacters.map(
-              (character) => (
-
+              return (
                 <Link
                   key={character.id}
                   to={`/project/${bookId}/characters/${character.id}`}
                   className="character-card"
                 >
-
-
-                  {/* ======================================
-                      KOLEČKO + RÁMEČEK
-                  ====================================== */}
-
                   <div className="character-card-circle">
-
-
-                    {/* ==================================
-                        FOTOGRAFIE
-                    ================================== */}
-
                     <div className="character-card-photo">
-
-                      {character.main_image ? (
-
+                      {imageUrl ? (
                         <img
-                          src={
-                            resolveCharacterAsset(
-                              character.main_image,
-                              null,
-                              bookId
-                            ) || character.main_image
-                          }
-                          alt={character.name}
+                          src={imageUrl}
+                          alt={character.name || "Postava"}
+                          loading="lazy"
+                          draggable="false"
                         />
-
                       ) : (
-
                         <div className="character-card-no-image">
-
-                          {character.name}
-
+                          {character.name || "Postava"}
                         </div>
-
                       )}
-
                     </div>
 
-
-                    {/* ==================================
-                        RÁMEČEK
-                    ================================== */}
-
                     <img
-                      src={frameBlueOrange}
+                      src={characterFrame}
                       alt=""
                       className="character-card-frame"
-                      aria-hidden="true"
+                      draggable="false"
                     />
-
                   </div>
-
-
-                  {/* ======================================
-                      JMÉNO
-                  ====================================== */}
 
                   <div className="character-card-info">
-
-                    <h2>
-                      {character.name}
-                    </h2>
-
+                    <h2>{character.name}</h2>
                   </div>
-
-
                 </Link>
-
-              )
-            )}
-
-          </div>
-
+              );
+            })}
+          </section>
         )}
-
-      </section>
-
+      </div>
     </main>
-
   );
-
 }
 
+export default function CharactersPage() {
+  const { bookId, volumeId } = useParams();
 
-export default CharactersPage;
+  return (
+    <BookAccessGate bookId={bookId} volumeId={volumeId}>
+      <CharactersPageContent />
+    </BookAccessGate>
+  );
+}

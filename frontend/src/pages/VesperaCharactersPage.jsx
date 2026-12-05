@@ -7,6 +7,7 @@ import vesperaCharactersBack
   from "../assets/images/Vespera/Characters/vespera-characters-back.png";
 
 import vesperaPhoto from "../assets/frames/vespera-photo.png";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
@@ -89,9 +90,7 @@ export default function VesperaCharactersPage() {
 
       <section className="vespera-characters-content">
         {loading && (
-          <div className="vespera-characters-message">
-            Načítání postav…
-          </div>
+          <div className="vespera-characters-message"><DragonflyLoader size={58} /></div>
         )}
 
         {!loading && error && (

@@ -15,6 +15,7 @@ import {
   getCharacters,
   addCharacter,
 } from "../services/charactersService";
+import DragonflyLoader from "./DragonflyLoader";
 
 
 /* =========================================================
@@ -248,9 +249,7 @@ function ImagePicker({
           }}
         >
           {loadingManifest ? (
-            <p style={{ color: "#777d75" }}>
-              {allowVideo ? "Načítám obrázky a videa..." : "Načítám obrázky..."}
-            </p>
+            <div><DragonflyLoader size={58} /></div>
           ) : images.length === 0 ? (
             <p style={{ color: "#777d75" }}>
               {allowVideo
@@ -513,9 +512,7 @@ function VideoPicker({
           }}
         >
           {loadingManifest ? (
-            <p style={{ color: "#777d75" }}>
-              Načítám videa...
-            </p>
+            <div style={{ color: "#777d75" }}><DragonflyLoader size={58} /></div>
           ) : videos.length === 0 ? (
             <p style={{ color: "#777d75" }}>
               Ve složce characters nejsou žádná videa.
@@ -2311,9 +2308,7 @@ function CharacterForm({
 
         {loadingVolumes ? (
 
-          <p>
-            Načítám díly...
-          </p>
+          <div><DragonflyLoader size={58} /></div>
 
         ) : volumes.length === 0 ? (
 
@@ -2759,9 +2754,7 @@ function CharacterForm({
 
         {loadingCharacters ? (
 
-          <p>
-            Načítám postavy...
-          </p>
+          <div><DragonflyLoader size={58} /></div>
 
         ) : relationships.length === 0 ? (
 

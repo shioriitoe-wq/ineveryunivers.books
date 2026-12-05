@@ -2749,3 +2749,537 @@ body:has(.soundtracks-page) {
   background: rgba(241,123,207,.08);
   text-shadow: 0 0 12px rgba(241,123,207,.35);
 }
+
+.soundtracks-download-lock{display:flex;align-items:center;gap:9px;flex-basis:100%;margin:2px 0 0;padding:10px 13px;border:1px solid rgba(166,126,65,.48);border-radius:7px;background:linear-gradient(110deg,rgba(45,35,24,.58),rgba(18,18,20,.55));color:#d8bd83;font-size:12px;line-height:1.55;letter-spacing:.15px}.soundtracks-download-lock span{color:#d8bd83;font-size:17px;text-shadow:0 0 9px rgba(166,126,65,.35)}
+
+
+/* Shared lock icon for the download login notice */
+.download-notice-lock{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#d8bd83;filter:drop-shadow(0 0 4px rgba(166,126,65,.35));}
+
+
+/* ---------------------------------------------------------
+   KOMENTÁŘE – messenger navázaný na aktuální knihu
+   Barvy přebírá z proměnných aktivního knižního tématu.
+--------------------------------------------------------- */
+.soundtracks-comments-panel {
+  --comments-accent: var(--music-pink, #b18aff);
+  --comments-accent-2: var(--music-blue, #55c9ff);
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 58%);
+  border-radius: 14px;
+  background: rgba(6, 8, 17, .72);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .18), inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.soundtracks-comments-panel.is-open {
+  border-color: color-mix(in srgb, var(--comments-accent), transparent 35%);
+  box-shadow: 0 14px 38px rgba(0,0,0,.24), 0 0 22px color-mix(in srgb, var(--comments-accent), transparent 91%);
+}
+.soundtracks-comments-toggle {
+  width: 100%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  border: 0;
+  color: #e8e4ef;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--comments-accent), transparent 94%), rgba(5,8,18,.30));
+  text-align: left;
+  cursor: pointer;
+}
+.soundtracks-comments-toggle-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.soundtracks-comments-toggle-copy .soundtracks-eyebrow {
+  color: var(--comments-accent);
+}
+.soundtracks-comments-toggle-copy strong {
+  color: #f0eaf5;
+  font: 400 21px/1.2 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: .035em;
+}
+.soundtracks-comments-toggle-copy small {
+  overflow: hidden;
+  color: #a9a4b7;
+  font: 10px/1.4 Arial, sans-serif;
+  letter-spacing: .08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.soundtracks-comments-toggle-count {
+  min-width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 7px;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 35%);
+  border-radius: 50%;
+  color: var(--comments-accent);
+  background: rgba(4,7,15,.55);
+  font: 600 12px/1 Arial, sans-serif;
+}
+.soundtracks-comments-toggle-icon {
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 55%);
+  border-radius: 50%;
+  color: var(--comments-accent);
+  font: 300 22px/1 Arial, sans-serif;
+}
+.soundtracks-messenger {
+  border-top: 1px solid color-mix(in srgb, var(--comments-accent), transparent 72%);
+  padding: 18px;
+  background:
+    radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--comments-accent), transparent 94%), transparent 48%),
+    rgba(3, 5, 13, .46);
+}
+.soundtracks-messenger-list {
+  min-height: 170px;
+  max-height: 390px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 4px 5px 16px;
+  scrollbar-color: color-mix(in srgb, var(--comments-accent), transparent 35%) rgba(0,0,0,.18);
+  scrollbar-width: thin;
+}
+.soundtracks-messenger-status,
+.soundtracks-messenger-empty {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: #c9c1d5;
+  text-align: center;
+}
+.soundtracks-messenger-empty > span {
+  color: var(--comments-accent);
+  font-size: 25px;
+  text-shadow: 0 0 15px color-mix(in srgb, var(--comments-accent), transparent 35%);
+}
+.soundtracks-messenger-empty strong {
+  color: #e9e3ef;
+  font: 400 18px "Cormorant Garamond", Georgia, serif;
+}
+.soundtracks-messenger-empty small {
+  color: #a9a2b3;
+  font: 11px Arial, sans-serif;
+}
+.soundtracks-message {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.soundtracks-message.is-other { align-items: flex-start; }
+.soundtracks-message.is-mine { align-items: flex-end; }
+.soundtracks-message-author {
+  margin: 0 12px 4px;
+  color: var(--comments-accent-2);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .04em;
+}
+.soundtracks-message-bubble {
+  width: fit-content;
+  max-width: min(78%, 560px);
+  padding: 10px 13px 7px;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 72%);
+  border-radius: 15px 15px 15px 4px;
+  color: #e8e5ee;
+  background: linear-gradient(145deg, rgba(28,30,46,.88), rgba(13,16,29,.92));
+  box-shadow: 0 5px 16px rgba(0,0,0,.15);
+  overflow-wrap: anywhere;
+}
+.soundtracks-message.is-mine .soundtracks-message-bubble {
+  border-color: color-mix(in srgb, var(--comments-accent-2), transparent 68%);
+  border-radius: 15px 15px 4px 15px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--comments-accent), #151323 88%), rgba(12,17,31,.94));
+}
+.soundtracks-message-body {
+  font: 14px/1.55 "Cormorant Garamond", Georgia, serif;
+  white-space: pre-wrap;
+}
+.soundtracks-message-body p { margin: 0 0 5px; }
+.soundtracks-message-body p:last-child { margin-bottom: 0; }
+.soundtracks-message-bubble time {
+  display: block;
+  margin-top: 6px;
+  color: #928da1;
+  font: 9px/1.2 Arial, sans-serif;
+  text-align: right;
+}
+.soundtracks-messenger-error {
+  margin: 0 0 10px;
+  color: #f0a0a8;
+  font: 11px/1.5 Arial, sans-serif;
+}
+.soundtracks-messenger-composer {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 72%);
+  border-radius: 11px;
+  background: rgba(2,5,13,.58);
+}
+.soundtracks-messenger-composer textarea {
+  width: 100%;
+  min-height: 58px;
+  max-height: 150px;
+  resize: vertical;
+  padding: 5px 3px 10px;
+  border: 0;
+  outline: 0;
+  color: #f0eaf5;
+  background: transparent;
+  font: 14px/1.5 "Cormorant Garamond", Georgia, serif;
+}
+.soundtracks-messenger-composer textarea::placeholder { color: #858094; }
+.soundtracks-messenger-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.soundtracks-messenger-composer-footer small {
+  color: #8e899d;
+  font: 9px Arial, sans-serif;
+}
+.soundtracks-messenger-composer-footer button {
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid color-mix(in srgb, var(--comments-accent), transparent 45%);
+  border-radius: 7px;
+  color: #f0eaf5;
+  background: color-mix(in srgb, var(--comments-accent), transparent 87%);
+  font: 10px Arial, sans-serif;
+  letter-spacing: .06em;
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.soundtracks-messenger-composer-footer button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--comments-accent), transparent 76%);
+  box-shadow: 0 0 13px color-mix(in srgb, var(--comments-accent), transparent 72%);
+}
+.soundtracks-messenger-composer-footer button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .soundtracks-comments-toggle { min-height: 72px; padding: 13px 14px; gap: 10px; }
+  .soundtracks-messenger { padding: 12px; }
+  .soundtracks-messenger-list { max-height: 330px; }
+  .soundtracks-message-bubble { max-width: 88%; }
+}
+
+
+/* Per-track comments: use the active book theme and the shared rich comment editor. */
+.soundtracks-page .soundtracks-track-comments {
+  --iu-comment-accent: var(--music-ui-accent, #f17bcf);
+  --track-comment-accent-2: var(--music-ui-accent-2, #55c9ff);
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--iu-comment-accent), transparent 58%);
+  border-radius: 14px;
+  background: rgba(6, 8, 17, .72);
+  box-shadow: 0 12px 34px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.soundtracks-page .soundtracks-track-comments.is-open {
+  border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 35%);
+  box-shadow: 0 14px 38px rgba(0,0,0,.24), 0 0 22px color-mix(in srgb, var(--iu-comment-accent), transparent 91%);
+}
+.soundtracks-page .soundtracks-track-comments-toggle {
+  width: 100%; min-height: 82px; display: flex; align-items: center; gap: 18px;
+  padding: 16px 20px; border: 0; color: #e8e4ef;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--iu-comment-accent), transparent 94%), rgba(5,8,18,.30));
+  text-align: left; cursor: pointer;
+}
+.soundtracks-page .soundtracks-track-comments-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.soundtracks-page .soundtracks-track-comments-copy .soundtracks-eyebrow { color: var(--iu-comment-accent); }
+.soundtracks-page .soundtracks-track-comments-copy strong { color: #f0eaf5; font: 400 21px/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: .035em; }
+.soundtracks-page .soundtracks-track-comments-copy small { overflow: hidden; color: #a9a4b7; font: 10px/1.4 Arial,sans-serif; letter-spacing: .08em; text-overflow: ellipsis; white-space: nowrap; }
+.soundtracks-page .soundtracks-track-comments-count,
+.soundtracks-page .soundtracks-track-comments-icon { width: 30px; height: 30px; display: inline-grid; flex: 0 0 30px; place-items: center; border: 1px solid color-mix(in srgb, var(--iu-comment-accent), transparent 40%); border-radius: 50%; color: var(--iu-comment-accent); background: rgba(4,7,15,.55); font: 600 12px/1 Arial,sans-serif; }
+.soundtracks-page .soundtracks-track-comments-icon { border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 55%); font: 300 22px/1 Arial,sans-serif; }
+.soundtracks-page .soundtracks-track-messenger { padding: 16px 18px 0; border-top: 1px solid color-mix(in srgb, var(--iu-comment-accent), transparent 72%); background: radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--iu-comment-accent), transparent 94%), transparent 48%), rgba(3,5,13,.46); }
+.soundtracks-page .soundtracks-track-messenger-list { min-height: 145px; max-height: 390px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; padding: 4px 5px 16px; scrollbar-color: color-mix(in srgb, var(--iu-comment-accent), transparent 35%) rgba(0,0,0,.18); scrollbar-width: thin; }
+.soundtracks-page .soundtracks-track-messenger-status,
+.soundtracks-page .soundtracks-track-messenger-empty { min-height: 145px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0; color: #c9c1d5; text-align: center; }
+.soundtracks-page .soundtracks-track-messenger-empty > span { color: var(--iu-comment-accent); font-size: 25px; text-shadow: 0 0 15px color-mix(in srgb, var(--iu-comment-accent), transparent 35%); }
+.soundtracks-page .soundtracks-track-messenger-empty strong { color: #e9e3ef; font: 400 18px "Cormorant Garamond", Georgia, serif; }
+.soundtracks-page .soundtracks-track-messenger-empty small { color: #a9a2b3; font: 11px Arial,sans-serif; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-thread { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.soundtracks-page .soundtracks-track-comments .iu-comment { width: 100%; align-items: flex-start; gap: 9px; margin: 0; }
+.soundtracks-page .soundtracks-track-comments .iu-comment.is-mine { flex-direction: row-reverse; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-main { flex: 0 1 auto; width: auto; max-width: min(78%, 620px); padding: 10px 13px 9px; border: 1px solid color-mix(in srgb, var(--iu-comment-accent), transparent 70%); border-radius: 15px 15px 15px 4px; color: #e8e5ee; background: linear-gradient(145deg, rgba(28,30,46,.88), rgba(13,16,29,.92)); box-shadow: 0 5px 16px rgba(0,0,0,.15); }
+.soundtracks-page .soundtracks-track-comments .iu-comment.is-mine .iu-comment-main { border-color: color-mix(in srgb, var(--track-comment-accent-2), transparent 65%); border-radius: 15px 15px 4px 15px; background: linear-gradient(145deg, color-mix(in srgb, var(--iu-comment-accent), #151323 88%), rgba(12,17,31,.94)); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-meta strong,
+.soundtracks-page .soundtracks-track-comments .iu-comment-author-link { color: var(--track-comment-accent-2); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-meta time,
+.soundtracks-page .soundtracks-track-comments .iu-comment-edited { color: #928da1; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-body { color: #e8e5ee; font: 14px/1.55 "Cormorant Garamond", Georgia, serif; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-avatar { border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 38%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-avatar-fallback { background: color-mix(in srgb, var(--iu-comment-accent), #111827 86%); color: #f0eaf5; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-actions { gap: 7px; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-action-link { color: color-mix(in srgb, var(--iu-comment-accent), #eee 18%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-reaction { color: #eee8f5; background: rgba(5,8,18,.5); border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 60%) !important; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-reaction.is-active { background: color-mix(in srgb, var(--iu-comment-accent), transparent 82%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-emoji-picker { background: rgba(8,10,20,.97); border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 45%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-error,
+.soundtracks-page .soundtracks-track-messenger-error { color: #f0a0a8; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-editor { margin: 0 -18px; padding: 12px 18px 16px; border-top: 1px solid color-mix(in srgb, var(--iu-comment-accent), transparent 72%); background: rgba(2,5,13,.58); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-toolbar > button,
+.soundtracks-page .soundtracks-track-comments .iu-comment-editor-emoji-wrap > button,
+.soundtracks-page .soundtracks-track-comments .iu-comment-color-control { border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 55%); background: rgba(8,11,22,.8); color: var(--iu-comment-accent); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-richtext { min-height: 72px; max-height: 160px; border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 65%); background: rgba(2,5,13,.5); color: #f0eaf5; font: 14px/1.5 "Cormorant Garamond", Georgia, serif; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-richtext:empty::before { color: #858094; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-composer-footer small { color: #8e899d; }
+.soundtracks-page .soundtracks-track-comments .iu-comment-composer-footer button { border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 45%); color: #f0eaf5; background: color-mix(in srgb, var(--iu-comment-accent), transparent 87%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-reply-form textarea,
+.soundtracks-page .soundtracks-track-comments .iu-comment-editbox textarea { background: rgba(2,5,13,.5); color: #f0eaf5; border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 65%); }
+.soundtracks-page .soundtracks-track-comments .iu-comment-reply-form button,
+.soundtracks-page .soundtracks-track-comments .iu-comment-editbox button { background: rgba(2,5,13,.6); color: var(--iu-comment-accent); border-color: color-mix(in srgb, var(--iu-comment-accent), transparent 55%); }
+.soundtracks-page .soundtracks-track-messenger-error { margin: 0 0 10px; font: 11px/1.5 Arial,sans-serif; }
+@media (max-width: 600px) {
+  .soundtracks-page .soundtracks-track-comments-toggle { min-height: 72px; padding: 13px 14px; gap: 10px; }
+  .soundtracks-page .soundtracks-track-messenger { padding: 12px 12px 0; }
+  .soundtracks-page .soundtracks-track-messenger-list { max-height: 330px; }
+  .soundtracks-page .soundtracks-track-comments .iu-comment-main { max-width: 86%; }
+  .soundtracks-page .soundtracks-track-comments .iu-comment-editor { margin: 0 -12px; padding: 10px 12px 14px; }
+}
+
+/* Komentáře ke skladbě přebírají barevnou paletu právě vybrané knihy. */
+.soundtracks-track-comments[data-theme~="theme-aeil"] {
+  --iu-comment-accent: #d7ad64;
+  --track-comment-accent-2: #e6c77e;
+  --track-comment-red: #873847;
+  --track-comment-gold: #e2bd72;
+  --track-comment-gold-light: #f5dfa0;
+  --track-comment-border: rgba(205, 157, 83, .62);
+  --track-comment-glow: rgba(195, 139, 62, .28);
+}
+.soundtracks-track-comments[data-theme~="theme-vespera"] {
+  --iu-comment-accent: #91c6e4;
+  --track-comment-accent-2: #b7dced;
+  --track-comment-red: #6688b8;
+  --track-comment-gold: #a8cde0;
+  --track-comment-gold-light: #e0f2f8;
+  --track-comment-border: rgba(116, 164, 205, .62);
+  --track-comment-glow: rgba(74, 139, 190, .28);
+}
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] {
+  --iu-comment-accent: #d99b9d;
+  --track-comment-accent-2: #f0c7b5;
+  --track-comment-red: #a65c70;
+  --track-comment-gold: #e6b9a6;
+  --track-comment-gold-light: #f7dfcf;
+  --track-comment-border: rgba(205, 145, 145, .60);
+  --track-comment-glow: rgba(191, 111, 130, .25);
+}
+
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-toggle,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-toggle,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-toggle {
+  border-color: var(--track-comment-border);
+  box-shadow: 0 0 14px var(--track-comment-glow);
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-copy .soundtracks-eyebrow,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-copy strong,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-copy small,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-copy .soundtracks-eyebrow,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-copy strong,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-copy small,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-copy .soundtracks-eyebrow,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-copy strong,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-copy small {
+  color: var(--track-comment-gold-light) !important;
+  -webkit-text-fill-color: var(--track-comment-gold-light) !important;
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-count,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .soundtracks-track-comments-icon,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-count,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .soundtracks-track-comments-icon,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-count,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .soundtracks-track-comments-icon {
+  border-color: var(--track-comment-border);
+  color: var(--track-comment-gold-light);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--track-comment-red), transparent 22%), color-mix(in srgb, var(--track-comment-gold), transparent 40%));
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-main,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-main,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-main {
+  border-color: var(--track-comment-border) !important;
+  box-shadow: 0 0 10px var(--track-comment-glow) !important;
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-meta strong,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-author-link,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-body,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-action-link,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-composer-footer small,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-meta strong,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-author-link,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-body,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-action-link,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-composer-footer small,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-meta strong,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-author-link,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-body,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-action-link,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-composer-footer small {
+  background-image: linear-gradient(105deg, var(--track-comment-gold) 0%, var(--track-comment-gold-light) 48%, var(--track-comment-red) 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 0 6px var(--track-comment-glow) !important;
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-toolbar > button,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-editor-emoji-wrap > button,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-color-control,
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-composer-footer button,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-toolbar > button,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-editor-emoji-wrap > button,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-color-control,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-composer-footer button,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-toolbar > button,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-editor-emoji-wrap > button,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-color-control,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-composer-footer button {
+  border-color: var(--track-comment-border) !important;
+  color: var(--track-comment-gold-light) !important;
+  -webkit-text-fill-color: var(--track-comment-gold-light) !important;
+  box-shadow: 0 0 8px var(--track-comment-glow) !important;
+}
+.soundtracks-track-comments[data-theme~="theme-aeil"] .iu-comment-richtext,
+.soundtracks-track-comments[data-theme~="theme-vespera"] .iu-comment-richtext,
+.soundtracks-track-comments[data-theme~="theme-nezacalo"] .iu-comment-richtext {
+  border-color: var(--track-comment-border) !important;
+  caret-color: var(--track-comment-gold-light) !important;
+}
+
+
+/* Přesné barevné palety komentářů podle knihy a konkrétního svazku.
+   Tato pravidla jsou záměrně až za obecným tématem série, aby se svazky
+   (Ne)začalo to létem nepřebíjely jednou společnou barvou. */
+.soundtracks-track-comments[data-theme~="theme-aeil"] {
+  --iu-comment-accent: #e5b84b;
+  --track-comment-accent-2: #b51e32;
+  --track-comment-red: #b51e32;
+  --track-comment-gold: #e5b84b;
+  --track-comment-gold-light: #ffd982;
+  --track-comment-border: rgba(229, 184, 75, .62);
+  --track-comment-glow: rgba(181, 30, 50, .26);
+}
+.soundtracks-track-comments[data-theme~="theme-vespera"] {
+  --iu-comment-accent: #a8cde0;
+  --track-comment-accent-2: #6688b8;
+  --track-comment-red: #6688b8;
+  --track-comment-gold: #a8cde0;
+  --track-comment-gold-light: #e0f2f8;
+  --track-comment-border: rgba(168, 205, 224, .62);
+  --track-comment-glow: rgba(74, 139, 190, .28);
+}
+/* Nezačalo to létem — azurová a oranžová */
+.soundtracks-track-comments[data-theme~="theme-nezacalo-letem"] {
+  --iu-comment-accent: #0ed1f4;
+  --track-comment-accent-2: #f5811a;
+  --track-comment-red: #f5811a;
+  --track-comment-gold: #0ed1f4;
+  --track-comment-gold-light: #ffe2aa;
+  --track-comment-border: rgba(14, 209, 244, .62);
+  --track-comment-glow: rgba(245, 129, 26, .24);
+}
+/* Nezačalo to v temnotě — fialová a limetková */
+.soundtracks-track-comments[data-theme~="theme-nezacalo-temnote"] {
+  --iu-comment-accent: #c5a0ff;
+  --track-comment-accent-2: #7ed60a;
+  --track-comment-red: #7ed60a;
+  --track-comment-gold: #c5a0ff;
+  --track-comment-gold-light: #eee0ff;
+  --track-comment-border: rgba(197, 160, 255, .62);
+  --track-comment-glow: rgba(126, 214, 10, .22);
+}
+/* Nezačalo to správně — neonově růžová a modrá */
+.soundtracks-track-comments[data-theme~="theme-nezacalo-spravne"] {
+  --iu-comment-accent: #ff65c7;
+  --track-comment-accent-2: #68caff;
+  --track-comment-red: #68caff;
+  --track-comment-gold: #ff65c7;
+  --track-comment-gold-light: #ffc0e8;
+  --track-comment-border: rgba(255, 101, 199, .62);
+  --track-comment-glow: rgba(104, 202, 255, .24);
+}
+/* Nezačalo to tady — bílá a ledově modrá */
+.soundtracks-track-comments[data-theme~="theme-nezacalo-tady"] {
+  --iu-comment-accent: #ffffff;
+  --track-comment-accent-2: #9bdfff;
+  --track-comment-red: #9bdfff;
+  --track-comment-gold: #ffffff;
+  --track-comment-gold-light: #d8f5ff;
+  --track-comment-border: rgba(155, 223, 255, .62);
+  --track-comment-glow: rgba(155, 223, 255, .24);
+}
+/* Nezačalo to naším příběhem — červená a královská modrá */
+.soundtracks-track-comments[data-theme~="theme-nezacalo-pribehem"] {
+  --iu-comment-accent: #f02d43;
+  --track-comment-accent-2: #4169e1;
+  --track-comment-red: #f02d43;
+  --track-comment-gold: #4169e1;
+  --track-comment-gold-light: #ffd0d6;
+  --track-comment-border: rgba(240, 45, 67, .62);
+  --track-comment-glow: rgba(65, 105, 225, .25);
+}
+
+
+/* Ikonka komentářů celé sekce Soundtrack – používá tematický asset knihy/svazku. */
+.soundtracks-header-actions .soundtrack-section-comments-trigger {
+  position: relative !important;
+  width: 87px !important;
+  height: 87px !important;
+  min-width: 87px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.soundtracks-header-actions .soundtrack-section-comments-trigger img {
+  display: block;
+  width: 70px !important;
+  height: 70px !important;
+  object-fit: fill;
+  flex: 0 0 70px;
+  transition: transform .22s ease, filter .22s ease;
+}
+.soundtracks-header-actions .soundtrack-section-comments-trigger:hover img {
+  transform: translateY(-2px) scale(1.06);
+}
+.soundtracks-header-actions .soundtrack-section-comments-trigger .iu-comment-trigger-count {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: 0 0 5px rgba(255,255,255,.55) !important;
+}

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BackButton from "../components/BackButton";
+import CommentPanel from "../components/CommentPanel";
 import { Link } from "react-router-dom";
 import "./aeil-page.css";
+import { getPublicBookPanelAccess } from "../services/accessService";
 
 import aeilGif from "../assets/images/AEIL/aeil-gif.mp4";
 import aeilBase from "../assets/images/AEIL/aeil.png";
@@ -17,6 +19,7 @@ import soundtrackImage from "../assets/images/AEIL/aeil-soundtrack.png";
 import mapsImage from "../assets/images/AEIL/aeil-maps.png";
 import wordsImage from "../assets/images/AEIL/aeil-words.png";
 import aeilEntityImage from "../assets/images/AEIL/aeil-entita.png";
+import comments4Image from "../assets/images/comments4.png";
 
 import startRead from "../assets/images/AEIL/aeil-start-read.png";
 
@@ -24,7 +27,43 @@ import frameGold from "../assets/frames/frame-gold.png";
 import frameSixPanels from "../assets/frames/frame-sixpanels.png";
 
 
+const renderAccessLock = (locked) => locked ? (
+    <>
+        <span className="book-panel-access-lock" aria-label="Zamčeno">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10" />
+                <rect x="4.5" y="10" width="15" height="11" rx="2" />
+                <path d="M12 14v3" />
+                <circle cx="12" cy="14" r=".7" />
+            </svg>
+        </span>
+        <span className="book-panel-access-note">
+            <strong>Každý příběh má svůj čas.</strong>
+            <span>Tenhle ještě nenastal.</span>
+        </span>
+    </>
+) : null;
+
 export default function AeilPage() {
+
+    const BOOK_ID = 2;
+    const [panelAccess, setPanelAccess] = useState({});
+    const [panelAccessLoaded, setPanelAccessLoaded] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        getPublicBookPanelAccess(BOOK_ID)
+            .then((items) => { if (active) setPanelAccess(items); })
+            .catch((error) => console.error("Nepodařilo se načíst přístup k panelům:", error))
+            .finally(() => { if (active) setPanelAccessLoaded(true); });
+        return () => { active = false; };
+    }, []);
+
+    const isPanelLocked = (key) => panelAccess[key]?.access_status === "locked";
+    const isPanelHidden = (key) => panelAccess[key]?.access_status === "hidden";
+    const panelDisabled = (key) => !panelAccessLoaded || isPanelLocked(key);
+    const renderPanelLock = (key) => renderAccessLock(isPanelLocked(key));
+
 
     const [gifActive, setGifActive] = useState(false);
     const [gifKey, setGifKey] = useState(0);
@@ -266,234 +305,92 @@ export default function AeilPage() {
             ===================================================== */}
 
             <section className="aeil-panels">
-
-
-                {/* =================================================
-                    POSTAVY
-                ================================================= */}
-
-                <Link
-                    to="/books/aeil/characters"
-                    className="aeil-panel-wrapper"
-                >
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={charactersImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
+                {!isPanelHidden("characters") && (
+                    <Link to="/books/aeil/characters" className={`aeil-panel-wrapper ${isPanelLocked("characters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("characters")} onClick={(event) => { if (panelDisabled("characters")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={charactersImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">POSTAVY</span>
+                        {renderPanelLock("characters")}
+                    </Link>
+                )}
+                {!isPanelHidden("chapters") && (
+                    <Link to="/books/aeil/chapters" className={`aeil-panel-wrapper ${isPanelLocked("chapters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("chapters")} onClick={(event) => { if (panelDisabled("chapters")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={chaptersImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">KAPITOLY</span>
+                        {renderPanelLock("chapters")}
+                    </Link>
+                )}
+                {!isPanelHidden("soundtrack") && (
+                    <Link to="/soundtracks/books?book=book%3A2" className={`aeil-panel-wrapper ${isPanelLocked("soundtrack") ? "is-locked" : ""}`} aria-disabled={panelDisabled("soundtrack")} onClick={(event) => { if (panelDisabled("soundtrack")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={soundtrackImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">SOUNDTRACK</span>
+                        {renderPanelLock("soundtrack")}
+                    </Link>
+                )}
+                {!isPanelHidden("videos") && (
+                    <div  className={`aeil-panel-wrapper ${isPanelLocked("videos") ? "is-locked" : ""}`}>
+                        <div className="aeil-panel">
+                            <img src={videoImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">VIDEA</span>
+                        {renderPanelLock("videos")}
                     </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        POSTAVY
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    KAPITOLY
-                ================================================= */}
-
-                <Link
-                    to="/books/aeil/chapters"
-                    className="aeil-panel-wrapper"
-                >
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={chaptersImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        KAPITOLY
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    SOUNDTRACK
-                ================================================= */}
-
-                <Link to="/soundtracks/books?book=book%3A2" className="aeil-panel-wrapper">
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={soundtrackImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        SOUNDTRACK
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    VIDEA
-                ================================================= */}
-
-                <div className="aeil-panel-wrapper">
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={videoImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        VIDEA
-                    </span>
-
-                </div>
-
-
-                {/* =================================================
-                    MAPA
-                ================================================= */}
-
-                <Link
-                    to="/books/aeil/map"
-                    className="aeil-panel-wrapper"
-                >
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={mapsImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        MAPA
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    SLOVNÍK
-                ================================================= */}
-
-                <Link
-                    to="/books/aeil/word"
-                    className="aeil-panel-wrapper"
-                >
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={wordsImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        SLOVNÍK
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    RASY
-                ================================================= */}
-
-                <Link
-                    to="/books/aeil/races"
-                    className="aeil-panel-wrapper"
-                >
-
-                    <div className="aeil-panel">
-
-                        <img
-                            src={aeilEntityImage}
-                            alt=""
-                            className="aeil-panel-image"
-                        />
-
-                    </div>
-
-                    <img
-                        src={frameSixPanels}
-                        alt=""
-                        className="aeil-panel-frame"
-                        aria-hidden="true"
-                    />
-
-                    <span className="aeil-panel-label">
-                        RASY
-                    </span>
-
-                </Link>
-
-
+                )}
+                {!isPanelHidden("map") && (
+                    <Link to="/books/aeil/map" className={`aeil-panel-wrapper ${isPanelLocked("map") ? "is-locked" : ""}`} aria-disabled={panelDisabled("map")} onClick={(event) => { if (panelDisabled("map")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={mapsImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">MAPA</span>
+                        {renderPanelLock("map")}
+                    </Link>
+                )}
+                {!isPanelHidden("dictionary") && (
+                    <Link to="/books/aeil/word" className={`aeil-panel-wrapper ${isPanelLocked("dictionary") ? "is-locked" : ""}`} aria-disabled={panelDisabled("dictionary")} onClick={(event) => { if (panelDisabled("dictionary")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={wordsImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">SLOVNÍK</span>
+                        {renderPanelLock("dictionary")}
+                    </Link>
+                )}
+                {!isPanelHidden("races") && (
+                    <Link to="/books/aeil/races" className={`aeil-panel-wrapper ${isPanelLocked("races") ? "is-locked" : ""}`} aria-disabled={panelDisabled("races")} onClick={(event) => { if (panelDisabled("races")) event.preventDefault(); }}>
+                        <div className="aeil-panel">
+                            <img src={aeilEntityImage} alt="" className="aeil-panel-image" />
+                        </div>
+                        <img src={frameSixPanels} alt="" className="aeil-panel-frame" aria-hidden="true" />
+                        <span className="aeil-panel-label">RASY</span>
+                        {renderPanelLock("races")}
+                    </Link>
+                )}
             </section>
+
+            {/* Komentáře k úvodní stránce AEIL */}
+            <CommentPanel
+                targetType="book"
+                targetId={BOOK_ID}
+                theme="aeil"
+                triggerClassName="character-comments-trigger aeil-comments-trigger"
+                triggerContent={
+                    <img
+                        src={comments4Image}
+                        alt="Komentáře"
+                        className="character-comments-trigger-image"
+                    />
+                }
+            />
 
         </main>
     );

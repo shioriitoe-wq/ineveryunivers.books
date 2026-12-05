@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { getVolumes } from "../services/booksService";
 import BackButton from "../components/BackButton";
+import BookAccessGate from "../components/BookAccessGate";
+import CommentPanel from "../components/CommentPanel";
 import "./BooksSeriesPage.css";
 
 import libraryLogo from "../assets/images/library-logo.png";
+import commentsImage from "../assets/images/comments2.png";
 
 import panelLetem from "../assets/images/panels/panel-nezacalo-letem.png";
 import panelNami from "../assets/images/panels/panel-nezacalo-nami.png";
@@ -14,8 +19,64 @@ import texture from "../assets/images/Nezacalo-to/texture.png";
 import house from "../assets/images/Nezacalo-to/house.png";
 import threeStars from "../assets/images/Nezacalo-to/threestars.png";
 import motto from "../assets/images/Nezacalo-to/motto.png";
+import DragonflyLoader from "../components/DragonflyLoader";
 
-export default function BooksSeriesPage() {
+const VOLUME_PRESENTATION = {
+  1: { title: "(Ne)začalo to létem", hover: "Tady začíná problém.", image: panelLetem, className: "panel-summer" },
+  2: { title: "(Ne)začalo to správně", hover: "Odvážná volba.", image: panelSpravne, className: "panel-message" },
+  3: { title: "(Ne)začalo to v temnotě", hover: "Nebojíš se tmy?", image: panelTemnotou, className: "panel-dream" },
+  4: { title: "(Ne)začalo to tady", hover: "Co by se mohlo pokazit?", image: panelTady, className: "panel-story" },
+  5: { title: "(Ne)začalo to naším příběhem", hover: "Dobrá volba. Asi.", image: panelNami, className: "panel-story-blue" },
+};
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10" />
+      <rect x="4.5" y="10" width="15" height="11" rx="2" />
+      <path d="M12 14v3" />
+      <circle cx="12" cy="14" r=".7" />
+    </svg>
+  );
+}
+
+function VolumeLockNotice() {
+  return (
+    <span className="series-volume-lock" aria-label="Zamčený svazek">
+      <span className="series-volume-lock-copy">
+        <strong>Každý příběh má svůj čas.</strong>
+        <span>Tenhle ještě nenastal.</span>
+      </span>
+      <span className="series-volume-lock-icon"><LockIcon /></span>
+    </span>
+  );
+}
+
+function BooksSeriesPageContent() {
+  const [volumes, setVolumes] = useState([]);
+  const [loadingVolumes, setLoadingVolumes] = useState(true);
+  const [volumesError, setVolumesError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getVolumes(1)
+      .then((data) => {
+        if (!active) return;
+        setVolumes(Array.isArray(data) ? data : []);
+      })
+      .catch((error) => {
+        console.error("Nepodařilo se načíst veřejné svazky knihy.", error);
+        if (active) {
+          setVolumes([]);
+          setVolumesError("Svazky se nepodařilo načíst.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingVolumes(false);
+      });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main
       className="books-series-page"
@@ -151,135 +212,56 @@ export default function BooksSeriesPage() {
         />
 
 
-        {/* =========================================
-            1. DÍL — LÉTO
-            ========================================= */}
+        {loadingVolumes ? (
+          <div className="series-loading"><DragonflyLoader size={58} /></div>
+        ) : volumesError ? (
+          <div className="series-error">{volumesError}</div>
+        ) : (
+          volumes
+            .filter((volume) => volume.access_status !== "hidden")
+            .slice()
+            .sort((a, b) => Number(a.number || a.id) - Number(b.number || b.id))
+            .map((volume) => {
+              const number = Number(volume.number || volume.id);
+              const presentation = VOLUME_PRESENTATION[number] || {};
+              const title = presentation.title || volume.title || `Svazek ${number}`;
+              const hover = presentation.hover || "Otevřít svazek.";
+              const image = presentation.image || panelLetem;
+              const className = presentation.className || "panel-summer";
+              const to = number === 1
+                ? "/books/nezacalo"
+                : `/books/nezacalo/volume/${volume.id}`;
 
-        <Link
-          to="/books/nezacalo"
-          className="series-panel panel-summer"
-        >
+              const locked = volume.access_status === "locked" || volume.locked === true;
+              const panelContent = (
+                <>
+                  <img src={image} alt="" className="brush-panel" />
+                  <span className="panel-text panel-text-normal">{title}</span>
+                  <span className="panel-text panel-text-hover">{hover}</span>
+                </>
+              );
 
-          <img
-            src={panelLetem}
-            alt=""
-            className="brush-panel"
-          />
-
-          <span className="panel-text panel-text-normal">
-            (Ne)začalo to létem
-          </span>
-
-          <span className="panel-text panel-text-hover">
-            Tady začíná problém.
-          </span>
-
-        </Link>
-
-
-        {/* =========================================
-            2. DÍL — SPRÁVNĚ
-            ========================================= */}
-
-        <Link
-          to="/books/nezacalo/volume/2"
-          className="series-panel panel-message"
-        >
-
-          <img
-            src={panelSpravne}
-            alt=""
-            className="brush-panel"
-          />
-
-          <span className="panel-text panel-text-normal">
-            (Ne)začalo to správně
-          </span>
-
-          <span className="panel-text panel-text-hover">
-            Odvážná volba.
-          </span>
-
-        </Link>
-
-
-        {/* =========================================
-            3. DÍL — V TEMNOTĚ
-            ========================================= */}
-
-        <Link
-          to="/books/nezacalo/volume/3"
-          className="series-panel panel-dream"
-        >
-
-          <img
-            src={panelTemnotou}
-            alt=""
-            className="brush-panel"
-          />
-
-          <span className="panel-text panel-text-normal">
-            (Ne)začalo to v temnotě
-          </span>
-
-          <span className="panel-text panel-text-hover">
-            Nebojíš se tmy?
-          </span>
-
-        </Link>
-
-
-        {/* =========================================
-            4. DÍL — TADY
-            ========================================= */}
-
-        <Link
-          to="/books/nezacalo/volume/4"
-          className="series-panel panel-story"
-        >
-
-          <img
-            src={panelTady}
-            alt=""
-            className="brush-panel"
-          />
-
-          <span className="panel-text panel-text-normal">
-            (Ne)začalo to tady
-          </span>
-
-          <span className="panel-text panel-text-hover">
-            Co by se mohlo pokazit?
-          </span>
-
-        </Link>
-
-
-        {/* =========================================
-            5. DÍL — NAŠÍM PŘÍBĚHEM
-            ========================================= */}
-
-        <Link
-          to="/books/nezacalo/volume/5"
-          className="series-panel panel-story-blue"
-        >
-
-          <img
-            src={panelNami}
-            alt=""
-            className="brush-panel"
-          />
-
-          <span className="panel-text panel-text-normal">
-            (Ne)začalo to naším příběhem
-          </span>
-
-          <span className="panel-text panel-text-hover">
-            Dobrá volba. Asi.
-          </span>
-
-        </Link>
-
+              return (
+                <div key={volume.id} className="series-panel-slot">
+                  {locked ? (
+                    <div
+                      className={`series-panel ${className} series-panel-locked`}
+                      aria-disabled="true"
+                      aria-label={`${title} – zamčený svazek`}
+                      title="Tento svazek je zamčený"
+                    >
+                      {panelContent}
+                    </div>
+                  ) : (
+                    <Link to={to} className={`series-panel ${className}`}>
+                      {panelContent}
+                    </Link>
+                  )}
+                  {locked && <VolumeLockNotice />}
+                </div>
+              );
+            })
+        )}
       </section>
 
 
@@ -305,6 +287,30 @@ export default function BooksSeriesPage() {
 
       </footer>
 
+      {/* Samostatné komentáře k celé sérii (Ne)začalo to. */}
+      <CommentPanel
+        targetType="book"
+        targetId={1}
+        theme="series-gold"
+        triggerClassName="series-comments-trigger"
+        triggerContent={
+          <img
+            src={commentsImage}
+            alt="Komentáře"
+            className="series-comments-trigger-image"
+          />
+        }
+      />
+
     </main>
   );
+}
+
+
+export default function BooksSeriesPage() {
+    return (
+        <BookAccessGate bookId={1}>
+            <BooksSeriesPageContent />
+        </BookAccessGate>
+    );
 }

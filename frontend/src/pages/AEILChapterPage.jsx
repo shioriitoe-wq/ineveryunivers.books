@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { getChapters } from "../services/booksService";
+import { getChapters, recordChapterRead } from "../services/booksService";
 import { getChapterNarrator } from "../services/aeilService";
 
 import aeilLace from "../assets/images/AEIL/aeil-lace.png";
 import libraryLogo from "../assets/images/library-logo.png";
 
+import BookAccessGate from "../components/BookAccessGate";
+import CommentPanel from "../components/CommentPanel";
 import "./AEILChapterPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const BOOK_ID = 2;
 
@@ -62,7 +65,7 @@ function resolveChapterBackground(value) {
     return match?.url || value;
 }
 
-export default function AEILChapterPage() {
+function AEILChapterPageContent() {
     const { chapterId } = useParams();
     const navigate = useNavigate();
 
@@ -72,6 +75,7 @@ export default function AEILChapterPage() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const recordedReadIds = useRef(new Set());
 
     useEffect(() => {
         let cancelled = false;
@@ -129,6 +133,17 @@ export default function AEILChapterPage() {
 
                 setChapter(foundChapter);
                 setChapters(chapterList);
+
+                if (foundChapter.status === "published" && foundChapter.access_status !== "locked") {
+                    const readKey = `${BOOK_ID}:${foundChapter.id}`;
+                    if (!recordedReadIds.current.has(readKey)) {
+                        recordedReadIds.current.add(readKey);
+                        recordChapterRead(BOOK_ID, foundChapter.id).catch((badgeError) => {
+                            recordedReadIds.current.delete(readKey);
+                            console.warn("Nepodařilo se zaznamenat přečtení kapitoly pro odznaky:", badgeError);
+                        });
+                    }
+                }
 
                 try {
                     const narratorData =
@@ -222,9 +237,7 @@ export default function AEILChapterPage() {
                     aria-hidden="true"
                 />
 
-                <div className="aeil-chapter-loading">
-                    Načítám kapitolu…
-                </div>
+                <div className="aeil-chapter-loading"><DragonflyLoader size={58} /></div>
 
             </main>
         );
@@ -434,6 +447,14 @@ export default function AEILChapterPage() {
                     Soundtrack
                 </button>
 
+                <CommentPanel
+                    targetType="chapter"
+                    targetId={chapter.id}
+                    theme="aeil"
+                    triggerClassName="aeil-chapter-comments-trigger"
+                    triggerContent={<span>Komentáře</span>}
+                />
+
             </div>
 
             {/* =================================================
@@ -474,5 +495,13 @@ export default function AEILChapterPage() {
             </nav>
 
         </main>
+    );
+}
+
+export default function AEILChapterPage() {
+    return (
+        <BookAccessGate bookId={2}>
+            <AEILChapterPageContent />
+        </BookAccessGate>
     );
 }

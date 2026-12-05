@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
     getChapters,
     getParts,
+    recordChapterRead,
 } from "../services/booksService";
 
+import BookAccessGate from "../components/BookAccessGate";
 import "./ChapterPageNezacaloletem.css";
 
 import libraryLogo from "../assets/images/library-logo.png";
@@ -16,6 +18,8 @@ import ice from "../assets/images/Nezacalo-to/ice.png";
 import pills from "../assets/images/Nezacalo-to/pills.png";
 import moto from "../assets/images/Nezacalo-to/moto.png";
 import matcha from "../assets/images/Nezacalo-to/matcha.png";
+import DragonflyLoader from "../components/DragonflyLoader";
+import CommentPanel from "../components/CommentPanel";
 
 const BOOK_ID = 1;
 
@@ -26,7 +30,7 @@ const ALLOWED_THEMES = [
     "spring",
 ];
 
-export default function ChapterPageNezacaloletem() {
+function ChapterPageNezacaloletemContent() {
 
     const { chapterId } = useParams();
     const navigate = useNavigate();
@@ -37,7 +41,7 @@ export default function ChapterPageNezacaloletem() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
+    const recordedReadIds = useRef(new Set());
 
     useEffect(() => {
 
@@ -77,6 +81,17 @@ export default function ChapterPageNezacaloletem() {
 
                 setChapter(foundChapter);
 
+                if (foundChapter.status === "published" && foundChapter.access_status !== "locked") {
+                    const readKey = `${BOOK_ID}:${foundChapter.id}`;
+                    if (!recordedReadIds.current.has(readKey)) {
+                        recordedReadIds.current.add(readKey);
+                        recordChapterRead(BOOK_ID, foundChapter.id).catch((badgeError) => {
+                            recordedReadIds.current.delete(readKey);
+                            console.warn("Nepodařilo se zaznamenat přečtení kapitoly pro odznaky:", badgeError);
+                        });
+                    }
+                }
+
             } catch (err) {
 
                 console.error(err);
@@ -104,9 +119,7 @@ export default function ChapterPageNezacaloletem() {
         return (
             <main className="chapter-page chapter-summer">
 
-                <div className="chapter-loading">
-                    Načítám kapitolu…
-                </div>
+                <div className="chapter-loading"><DragonflyLoader size={58} /></div>
 
             </main>
         );
@@ -355,14 +368,31 @@ export default function ChapterPageNezacaloletem() {
                     SKUTEČNÝ TEXT Z EDITORU
                 ===================================== */}
 
-                <div
-                    className="chapter-text"
-                    dangerouslySetInnerHTML={{
-                        __html:
-                            chapter.content_html ||
-                            "<p>Kapitola zatím nemá žádný text.</p>",
-                    }}
-                />
+                {chapter.access_status === "locked" ? (
+                    <div className="chapter-text chapter-locked-wrap">
+                        <section className="chapter-locked-card" role="status" aria-live="polite">
+                            <div className="chapter-locked-icon" aria-hidden="true">
+                                <svg viewBox="0 0 64 64" focusable="false">
+                                    <path d="M18 28v-8a14 14 0 0 1 28 0v8" />
+                                    <rect x="12" y="28" width="40" height="29" rx="5" />
+                                    <circle cx="32" cy="41" r="3" />
+                                    <path d="M32 44v6" />
+                                </svg>
+                            </div>
+                            <h2>Každý příběh má svůj čas.</h2>
+                            <p>Tenhle ještě nenastal.</p>
+                        </section>
+                    </div>
+                ) : (
+                    <div
+                        className="chapter-text"
+                        dangerouslySetInnerHTML={{
+                            __html:
+                                chapter.content_html ||
+                                "<p>Kapitola zatím nemá žádný text.</p>",
+                        }}
+                    />
+                )}
 
             </article>
 
@@ -415,6 +445,14 @@ export default function ChapterPageNezacaloletem() {
                     SOUNDTRACK
                 </button>
 
+                {chapter.access_status !== "locked" && (
+                    <CommentPanel
+                        targetType="chapter"
+                        targetId={chapter.id}
+                        theme={partTheme}
+                    />
+                )}
+
             </div>
 
 
@@ -466,5 +504,14 @@ export default function ChapterPageNezacaloletem() {
             </nav>
 
         </main>
+    );
+}
+
+
+export default function ChapterPageNezacaloletem() {
+    return (
+        <BookAccessGate bookId={1} volumeId={1}>
+            <ChapterPageNezacaloletemContent />
+        </BookAccessGate>
     );
 }

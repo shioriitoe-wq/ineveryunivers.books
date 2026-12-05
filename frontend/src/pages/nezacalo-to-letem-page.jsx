@@ -1,5 +1,10 @@
+import { useEffect, useState } from "react";
 import BackButton from "../components/BackButton";
+import { getChapters } from "../services/booksService";
 import { Link } from "react-router-dom";
+import BookAccessGate from "../components/BookAccessGate";
+import CommentPanel from "../components/CommentPanel";
+import { getPublicBookPanelAccess } from "../services/accessService";
 import "./nezacalo-to-letem-page.css";
 
 import beachTexture from "../assets/images/Nezacalo-to/beach-texture.png";
@@ -13,8 +18,64 @@ import charactersImage from "../assets/images/Nezacalo-to/charakters.png";
 import chaptersImage from "../assets/images/Nezacalo-to/chapters.png";
 import photoImage from "../assets/images/Nezacalo-to/photo.png";
 import musicImage from "../assets/images/Nezacalo-to/music.png";
+import commentsImage from "../assets/images/Nezacalo-to/coments.png";
 
-export default function NezacaloToLetemPage() {
+function NezacaloToLetemPageContent() {
+    const [firstPublishedChapterId, setFirstPublishedChapterId] = useState(null);
+    const [panelAccess, setPanelAccess] = useState({});
+    const [panelAccessLoaded, setPanelAccessLoaded] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        getPublicBookPanelAccess(1)
+            .then((items) => { if (active) setPanelAccess(items); })
+            .catch((error) => console.error("Nepodařilo se načíst přístup k panelům:", error))
+            .finally(() => { if (active) setPanelAccessLoaded(true); });
+        return () => { active = false; };
+    }, []);
+
+    const panelState = (key) => !panelAccessLoaded
+        ? "loading"
+        : (panelAccess[key]?.access_status || "active");
+    const panelLock = (key) => panelState(key) === "locked";
+    const panelHidden = (key) => panelState(key) === "hidden";
+    const renderPanelLock = (key) => panelLock(key) ? (
+        <>
+            <span className="summer-panel-lock" aria-label="Zamčeno">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10" />
+                    <rect x="4.5" y="10" width="15" height="11" rx="2" />
+                    <path d="M12 14v3" />
+                    <circle cx="12" cy="14" r=".7" />
+                </svg>
+            </span>
+            <span className="summer-panel-lock-note">
+                <strong>Každý příběh má svůj čas.</strong>
+                <span>Tenhle ještě nenastal.</span>
+            </span>
+        </>
+    ) : null;
+
+    useEffect(() => {
+        let active = true;
+        getChapters(1)
+            .then((items) => {
+                if (!active) return;
+                const first = (Array.isArray(items) ? items : [])
+                    .filter((chapter) => chapter.status === "published")
+                    .sort((a, b) => {
+                        const byNumber = (Number(a.number) || 0) - (Number(b.number) || 0);
+                        return byNumber || (Number(a.id) - Number(b.id));
+                    })[0];
+                setFirstPublishedChapterId(first?.id ?? null);
+            })
+            .catch((error) => {
+                console.error("Nepodařilo se načíst první publikovanou kapitolu:", error);
+                if (active) setFirstPublishedChapterId(null);
+            });
+        return () => { active = false; };
+    }, []);
+
     return (
         <main className="summer-page">
 
@@ -137,8 +198,14 @@ export default function NezacaloToLetemPage() {
                     ================================================= */}
 
                     <Link
-                        to="/books/nezacalo/chapters/1"
-                        className="summer-read-button"
+                        to={firstPublishedChapterId
+                            ? `/books/nezacalo/chapters/${firstPublishedChapterId}`
+                            : "/books/nezacalo/chapters"}
+                        className={`summer-read-button${firstPublishedChapterId ? "" : " is-unavailable"}`}
+                        aria-disabled={!firstPublishedChapterId}
+                        onClick={(event) => {
+                            if (!firstPublishedChapterId) event.preventDefault();
+                        }}
                     >
 
                         <img
@@ -163,147 +230,92 @@ export default function NezacaloToLetemPage() {
             ===================================================== */}
 
             <section className="summer-panels">
+                {!panelHidden("characters") && (
+                    <Link
+                        to="/project/1/volume/1/characters"
+                        className={`summer-panel-wrapper ${panelLock("characters") ? "is-locked" : ""}`}
+                        aria-disabled={panelLock("characters") || !panelAccessLoaded}
+                        onClick={(event) => { if (panelLock("characters") || !panelAccessLoaded) event.preventDefault(); }}
+                    >
+                        <div className="summer-panel">
+                            <img src={charactersImage} alt="" className="summer-panel-image" />
+                        </div>
+                        <img src={frameBlueOrange} alt="" className="summer-panel-frame" aria-hidden="true" />
+                        <span className="summer-panel-label">POSTAVY</span>
+                        {renderPanelLock("characters")}
+                    </Link>
+                )}
 
+                {!panelHidden("chapters") && (
+                    <Link
+                        to="/books/nezacalo/chapters"
+                        className={`summer-panel-wrapper ${panelLock("chapters") ? "is-locked" : ""}`}
+                        aria-disabled={panelLock("chapters") || !panelAccessLoaded}
+                        onClick={(event) => { if (panelLock("chapters") || !panelAccessLoaded) event.preventDefault(); }}
+                    >
+                        <div className="summer-panel">
+                            <img src={chaptersImage} alt="" className="summer-panel-image" />
+                        </div>
+                        <img src={frameBlueOrange} alt="" className="summer-panel-frame" aria-hidden="true" />
+                        <span className="summer-panel-label">KAPITOLY</span>
+                        {renderPanelLock("chapters")}
+                    </Link>
+                )}
 
-                {/* =================================================
-                    POSTAVY
-                ================================================= */}
-
-                <Link
-                    to="/project/1/volume/1/characters"
-                    className="summer-panel-wrapper"
-                >
-
-                    <div className="summer-panel">
-
-                        <img
-                            src={charactersImage}
-                            alt=""
-                            className="summer-panel-image"
-                        />
-
+                {!panelHidden("videos") && (
+                    <div className={`summer-panel-wrapper ${panelLock("videos") ? "is-locked" : ""}`} aria-disabled={panelLock("videos") || !panelAccessLoaded}>
+                        <div className="summer-panel">
+                            <img src={photoImage} alt="" className="summer-panel-image" />
+                        </div>
+                        <img src={frameBlueOrange} alt="" className="summer-panel-frame" aria-hidden="true" />
+                        <span className="summer-panel-label">VIDEA</span>
+                        {renderPanelLock("videos")}
                     </div>
+                )}
 
+                {!panelHidden("soundtrack") && (
+                    <Link
+                        to="/soundtracks/books?book=volume-number%3A1%3A1"
+                        className={`summer-panel-wrapper ${panelLock("soundtrack") ? "is-locked" : ""}`}
+                        aria-disabled={panelLock("soundtrack") || !panelAccessLoaded}
+                        onClick={(event) => { if (panelLock("soundtrack") || !panelAccessLoaded) event.preventDefault(); }}
+                    >
+                        <div className="summer-panel">
+                            <img src={musicImage} alt="" className="summer-panel-image" />
+                        </div>
+                        <img src={frameBlueOrange} alt="" className="summer-panel-frame" aria-hidden="true" />
+                        <span className="summer-panel-label">SOUNDTRACK</span>
+                        {renderPanelLock("soundtrack")}
+                    </Link>
+                )}
 
-                    <img
-                        src={frameBlueOrange}
-                        alt=""
-                        className="summer-panel-frame"
-                        aria-hidden="true"
-                    />
-
-
-                    <span className="summer-panel-label">
-                        POSTAVY
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    KAPITOLY
-                ================================================= */}
-
-                <Link
-                    to="/books/nezacalo/chapters"
-                    className="summer-panel-wrapper"
-                >
-
-                    <div className="summer-panel">
-
-                        <img
-                            src={chaptersImage}
-                            alt=""
-                            className="summer-panel-image"
-                        />
-
-                    </div>
-
-
-                    <img
-                        src={frameBlueOrange}
-                        alt=""
-                        className="summer-panel-frame"
-                        aria-hidden="true"
-                    />
-
-
-                    <span className="summer-panel-label">
-                        KAPITOLY
-                    </span>
-
-                </Link>
-
-
-                {/* =================================================
-                    VIDEA
-                ================================================= */}
-
-                <div className="summer-panel-wrapper">
-
-                    <div className="summer-panel">
-
-                        <img
-                            src={photoImage}
-                            alt=""
-                            className="summer-panel-image"
-                        />
-
-                    </div>
-
-
-                    <img
-                        src={frameBlueOrange}
-                        alt=""
-                        className="summer-panel-frame"
-                        aria-hidden="true"
-                    />
-
-
-                    <span className="summer-panel-label">
-                        VIDEA
-                    </span>
-
-                </div>
-
-
-                {/* =================================================
-                    SOUNDTRACK
-                ================================================= */}
-
-                <Link
-                    to="/soundtracks/books?book=volume-number%3A1%3A1"
-                    className="summer-panel-wrapper"
-                >
-
-                    <div className="summer-panel">
-
-                        <img
-                            src={musicImage}
-                            alt=""
-                            className="summer-panel-image"
-                        />
-
-                    </div>
-
-
-                    <img
-                        src={frameBlueOrange}
-                        alt=""
-                        className="summer-panel-frame"
-                        aria-hidden="true"
-                    />
-
-
-                    <span className="summer-panel-label">
-                        SOUNDTRACK
-                    </span>
-
-                </Link>
-
+                <CommentPanel
+                    targetType="book"
+                    targetId={1}
+                    theme="summer"
+                    triggerClassName="summer-panel-wrapper summer-comments-panel"
+                    triggerContent={
+                        <>
+                            <div className="summer-panel">
+                                <img src={commentsImage} alt="" className="summer-panel-image" />
+                            </div>
+                            <img src={frameBlueOrange} alt="" className="summer-panel-frame" aria-hidden="true" />
+                            <span className="summer-panel-label">KOMENTÁŘE</span>
+                        </>
+                    }
+                />
             </section>
 
         </main>
     );
 }
 
+
+
+export default function NezacaloToLetemPage() {
+    return (
+        <BookAccessGate bookId={1} volumeId={1}>
+            <NezacaloToLetemPageContent />
+        </BookAccessGate>
+    );
+}

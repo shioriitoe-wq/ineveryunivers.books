@@ -4,6 +4,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import "./VesperaCharacterPage.css";
 
 import vesperaCharacterBack from "../assets/images/Vespera/Characters/vespera-character-back.png";
+import DragonflyLoader from "../components/DragonflyLoader";
+import CommentPanel from "../components/CommentPanel";
+import commentsImage from "../assets/images/comments3.png";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
@@ -130,9 +133,7 @@ export default function VesperaCharacterPage() {
           ←
         </button>
 
-        <div className="vespera-character-message">
-          Načítání spisu…
-        </div>
+        <div className="vespera-character-message"><DragonflyLoader size={58} /></div>
       </main>
     );
   }
@@ -356,6 +357,21 @@ export default function VesperaCharacterPage() {
           </div>
         )}
       </div>
+
+      <CommentPanel
+        key={`character-comments-${id}`}
+        targetType="vespera_character"
+        targetId={id}
+        theme="summer"
+        triggerClassName="character-comments-trigger"
+        triggerContent={
+          <img
+            src={commentsImage}
+            alt="Komentáře"
+            className="character-comments-trigger-image"
+          />
+        }
+      />
     </main>
   );
 }

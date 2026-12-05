@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMusicPlayer } from "../context/MusicPlayerContext";
 import "../styles/GlobalMusicPlayer.css";
@@ -57,6 +57,10 @@ export default function GlobalMusicPlayer() {
   const location = useLocation();
   const player = useMusicPlayer();
   const track = player.currentTrack;
+
+  useEffect(() => {
+    if (player.playerOpenRequest) setHidden(false);
+  }, [player.playerOpenRequest]);
 
   // Stránka soundtracků má vlastní plnohodnotný přehrávač.
   // Globální přehrávač se proto ukazuje až mimo sekci soundtracků.

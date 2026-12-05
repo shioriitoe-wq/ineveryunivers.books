@@ -541,3 +541,85 @@ body:has(.aeil-character-page),
     transition: none;
   }
 }
+
+/* =========================================================
+   AEIL – OPRAVA ROZLOŽENÍ INFORMACÍ A SPODNÍCH PANELŮ
+   Platí pouze pro samostatnou stránku AEIL postavy.
+========================================================= */
+
+/* Nadpis informací používá stejnou historickou typografii jako AEIL. */
+.aeil-character-information h2 {
+  margin: 0 0 8px;
+  color: #e0bf77;
+  font-family: "Italianno", "Cormorant Garamond", cursive !important;
+  font-size: clamp(36px, 3vw, 52px);
+  font-weight: 400 !important;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .8);
+}
+
+/* Údaje zůstávají v jedné přehledné řadě, popisky se nelámou. */
+.aeil-character-details {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.aeil-character-detail {
+  flex: 1 1 130px;
+  min-width: max-content;
+}
+
+.aeil-character-detail span {
+  white-space: nowrap;
+}
+
+/* Spodní kruhové panely jsou rovnoměrně rozložené,
+   bez prázdných sedmi sloupců při menším počtu položek. */
+.aeil-character-panels {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1.2vw, 22px);
+  margin-top: 18px;
+  padding: 12px 2vw 4vh;
+}
+
+.aeil-character-panel {
+  flex: 0 1 clamp(112px, 10.5vw, 178px);
+  width: clamp(112px, 10.5vw, 178px);
+}
+
+.aeil-character-panel-image {
+  width: 100%;
+  max-width: 145px;
+}
+
+/* Na menších obrazovkách zůstane přehledná mřížka. */
+@media (max-width: 700px) {
+  .aeil-character-panels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    gap: 14px;
+  }
+
+  .aeil-character-panel {
+    width: min(27vw, 130px);
+    flex: none;
+  }
+
+  .aeil-character-details {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 450px) {
+  .aeil-character-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

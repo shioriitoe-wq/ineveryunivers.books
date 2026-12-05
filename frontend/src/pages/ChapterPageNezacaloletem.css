@@ -728,3 +728,499 @@
 .chapter-spring .chapter-navigation button {
     color: #ffffff;
 }
+
+
+/* =========================================
+   CENTRÁLNÍ ZÁMEK KAPITOLY
+========================================= */
+.chapter-text.chapter-locked-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: visible;
+    pointer-events: none;
+    padding: 0 18px;
+}
+
+.chapter-locked-card {
+    width: min(560px, 90%);
+    box-sizing: border-box;
+    padding: 34px 28px 30px;
+    border: 1px solid rgba(190, 151, 91, .78);
+    border-radius: 16px;
+    background: rgba(12, 24, 39, .42);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .16), inset 0 0 24px rgba(210, 177, 119, .05);
+    color: #e8d4ad;
+    backdrop-filter: blur(3px);
+}
+
+.chapter-locked-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(211, 174, 111, .85);
+    border-radius: 50%;
+    box-shadow: 0 0 18px rgba(211, 174, 111, .16);
+}
+
+.chapter-locked-icon svg {
+    width: 39px;
+    height: 39px;
+    fill: none;
+    stroke: #d7b675;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chapter-locked-card h2 {
+    margin: 0 0 9px;
+    color: #e4c58d;
+    font-family: inherit;
+    font-size: clamp(19px, 2.2vw, 25px);
+    font-weight: 500;
+    letter-spacing: .3px;
+}
+
+.chapter-locked-card p {
+    margin: 0;
+    color: #e8d9bd;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.chapter-autumn .chapter-locked-card { border-color: rgba(207, 97, 49, .78); }
+.chapter-autumn .chapter-locked-icon { border-color: rgba(207, 97, 49, .85); }
+.chapter-autumn .chapter-locked-icon svg { stroke: #d98251; }
+.chapter-autumn .chapter-locked-card h2 { color: #e4a16e; }
+.chapter-winter .chapter-locked-card { border-color: rgba(83, 158, 204, .78); }
+.chapter-winter .chapter-locked-icon { border-color: rgba(83, 158, 204, .85); }
+.chapter-winter .chapter-locked-icon svg { stroke: #8cc9e8; }
+.chapter-winter .chapter-locked-card h2 { color: #a9d9f0; }
+.chapter-spring .chapter-locked-card { border-color: rgba(146, 92, 136, .78); }
+.chapter-spring .chapter-locked-icon { border-color: rgba(146, 92, 136, .85); }
+.chapter-spring .chapter-locked-icon svg { stroke: #d3a1c9; }
+.chapter-spring .chapter-locked-card h2 { color: #e2b9d9; }
+
+
+/* LETO – RŮŽOVÉ ZAMČENÍ */
+.chapter-summer .chapter-locked-card {
+    border-color: rgba(190, 124, 179, .82);
+}
+.chapter-summer .chapter-locked-icon {
+    border-color: rgba(190, 124, 179, .88);
+    box-shadow: 0 0 18px rgba(190, 124, 179, .18);
+}
+.chapter-summer .chapter-locked-icon svg {
+    stroke: #d99acb;
+}
+.chapter-summer .chapter-locked-card h2 {
+    color: #e6b5dc;
+}
+
+/* PODZIM – ČERVENÉ ZAMČENÍ */
+.chapter-autumn .chapter-locked-card {
+    border-color: rgba(190, 72, 62, .86);
+}
+.chapter-autumn .chapter-locked-icon {
+    border-color: rgba(190, 72, 62, .9);
+    box-shadow: 0 0 18px rgba(190, 72, 62, .18);
+}
+.chapter-autumn .chapter-locked-icon svg {
+    stroke: #df7568;
+}
+.chapter-autumn .chapter-locked-card h2 {
+    color: #edaa9e;
+}
+
+/* =========================================================
+   FINÁLNÍ VZHLED ZÁMKU – SEZÓNNÍ BARVY A PRŮHLEDNOST
+   Jaro = fialová, Léto = růžová, Podzim = červená, Zima = modrá
+========================================================= */
+
+.chapter-locked-card {
+    background: rgba(12, 24, 39, 0.24) !important;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+/* JARO – FIALOVÁ */
+.chapter-spring .chapter-locked-card {
+    border-color: rgba(146, 92, 136, 0.88) !important;
+}
+.chapter-spring .chapter-locked-icon {
+    border-color: rgba(170, 112, 160, 0.95) !important;
+    box-shadow: 0 0 18px rgba(170, 112, 160, 0.20) !important;
+}
+.chapter-spring .chapter-locked-icon svg {
+    stroke: #c58ab9 !important;
+}
+.chapter-spring .chapter-locked-card h2 {
+    color: #d9a8cf !important;
+}
+
+/* LÉTO – RŮŽOVÁ */
+.chapter-summer .chapter-locked-card {
+    border-color: rgba(190, 124, 179, 0.92) !important;
+}
+.chapter-summer .chapter-locked-icon {
+    border-color: rgba(205, 139, 193, 0.98) !important;
+    box-shadow: 0 0 18px rgba(205, 139, 193, 0.22) !important;
+}
+.chapter-summer .chapter-locked-icon svg {
+    stroke: #e5a6d5 !important;
+}
+.chapter-summer .chapter-locked-card h2 {
+    color: #edb9df !important;
+}
+
+/* PODZIM – ČERVENÁ */
+.chapter-autumn .chapter-locked-card {
+    border-color: rgba(190, 72, 62, 0.94) !important;
+}
+.chapter-autumn .chapter-locked-icon {
+    border-color: rgba(207, 87, 75, 0.98) !important;
+    box-shadow: 0 0 18px rgba(207, 87, 75, 0.22) !important;
+}
+.chapter-autumn .chapter-locked-icon svg {
+    stroke: #e47b70 !important;
+}
+.chapter-autumn .chapter-locked-card h2 {
+    color: #f0aaa1 !important;
+}
+
+/* ZIMA – MODRÁ */
+.chapter-winter .chapter-locked-card {
+    border-color: rgba(83, 158, 204, 0.94) !important;
+}
+.chapter-winter .chapter-locked-icon {
+    border-color: rgba(105, 180, 222, 0.98) !important;
+    box-shadow: 0 0 18px rgba(105, 180, 222, 0.22) !important;
+}
+.chapter-winter .chapter-locked-icon svg {
+    stroke: #9bd7f3 !important;
+}
+.chapter-winter .chapter-locked-card h2 {
+    color: #b5e2f5 !important;
+}
+
+/* =========================================================
+   ZÁMEK BEZ VÝPLNĚ – POUZE RÁMEČKY, IKONA A TEXT
+   Jaro = tmavě fialová, Léto = tmavě růžová,
+   Podzim = tmavě červená, Zima = tmavě modrá
+========================================================= */
+
+/* Odstranění celé výplně karty – zůstane pouze obrys */
+.chapter-locked-card {
+    background: transparent !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* Společný vzhled: žádné další barvy textu */
+.chapter-locked-card h2,
+.chapter-locked-card p {
+    font-family: inherit;
+    font-weight: 500;
+}
+
+/* JARO – TMAVĚ FIALOVÁ */
+.chapter-spring .chapter-locked-card {
+    border-color: #684064 !important;
+}
+.chapter-spring .chapter-locked-icon {
+    border-color: #684064 !important;
+    box-shadow: none !important;
+}
+.chapter-spring .chapter-locked-icon svg {
+    stroke: #684064 !important;
+}
+.chapter-spring .chapter-locked-card,
+.chapter-spring .chapter-locked-card h2,
+.chapter-spring .chapter-locked-card p {
+    color: #684064 !important;
+}
+
+/* LÉTO – TMAVĚ RŮŽOVÁ */
+.chapter-summer .chapter-locked-card {
+    border-color: #a83d83 !important;
+}
+.chapter-summer .chapter-locked-icon {
+    border-color: #a83d83 !important;
+    box-shadow: none !important;
+}
+.chapter-summer .chapter-locked-icon svg {
+    stroke: #a83d83 !important;
+}
+.chapter-summer .chapter-locked-card,
+.chapter-summer .chapter-locked-card h2,
+.chapter-summer .chapter-locked-card p {
+    color: #a83d83 !important;
+}
+
+/* PODZIM – TMAVĚ ČERVENÁ */
+.chapter-autumn .chapter-locked-card {
+    border-color: #963d32 !important;
+}
+.chapter-autumn .chapter-locked-icon {
+    border-color: #963d32 !important;
+    box-shadow: none !important;
+}
+.chapter-autumn .chapter-locked-icon svg {
+    stroke: #963d32 !important;
+}
+.chapter-autumn .chapter-locked-card,
+.chapter-autumn .chapter-locked-card h2,
+.chapter-autumn .chapter-locked-card p {
+    color: #963d32 !important;
+}
+
+/* ZIMA – TMAVĚ MODRÁ */
+.chapter-winter .chapter-locked-card {
+    border-color: #315f80 !important;
+}
+.chapter-winter .chapter-locked-icon {
+    border-color: #315f80 !important;
+    box-shadow: none !important;
+}
+.chapter-winter .chapter-locked-icon svg {
+    stroke: #315f80 !important;
+}
+.chapter-winter .chapter-locked-card,
+.chapter-winter .chapter-locked-card h2,
+.chapter-winter .chapter-locked-card p {
+    color: #315f80 !important;
+}
+
+/* =========================================================
+   KOMENTÁŘE – přizpůsobení pátého ovládacího prvku
+========================================================= */
+@media (max-width: 1100px) and (min-width: 761px) {
+    .chapter-tools { gap: 8px; }
+    .chapter-tools > button:not(.iu-comment-trigger) {
+        width: 150px !important;
+        height: 68px !important;
+        font-size: 13px !important;
+    }
+    .chapter-tools .iu-comment-trigger {
+        width: 130px !important;
+        min-width: 130px !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .chapter-tools {
+        width: calc(100vw - 20px);
+        max-width: 380px;
+        left: 50%;
+        bottom: 58px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 6px;
+    }
+    .chapter-tools > button:not(.iu-comment-trigger) {
+        width: 116px !important;
+        height: 56px !important;
+        font-size: 11px !important;
+    }
+    .chapter-tools .iu-comment-trigger {
+        width: 116px !important;
+        min-width: 116px !important;
+        height: 56px !important;
+        font-size: 10px !important;
+    }
+    .chapter-content .chapter-text { bottom: 175px; }
+    .chapter-navigation { width: calc(100vw - 32px); bottom: 14px; }
+}
+
+
+
+/* =========================================================
+   SPODNÍ ODKAZY – BAREVNÝ TEXT S JEMNOU BÍLOU ZÁŘÍ
+   Pouze KNIHA, POSTAVY, VIDEA, SOUNDTRACK a KOMENTÁŘE.
+   Rozměry a rozmístění ovládacích prvků zůstávají zachované.
+========================================================= */
+
+.chapter-page .chapter-tools > button:not(.iu-comment-trigger) {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: inherit;
+    padding: 0 !important;
+}
+
+/* Léto – světlý růžový text s tmavší růžovou září */
+.chapter-summer .chapter-tools > button:not(.iu-comment-trigger) {
+    color: #ff75b8 !important;
+    text-shadow:
+        0 0 4px rgba(224, 55, 139, .82),
+        0 0 9px rgba(224, 55, 139, .68),
+        0 0 16px rgba(224, 55, 139, .48);
+}
+
+/* Podzim – světlý červený text s tmavší červenou září */
+.chapter-autumn .chapter-tools > button:not(.iu-comment-trigger) {
+    color: #e14b45 !important;
+    text-shadow:
+        0 0 4px rgba(183, 40, 52, .82),
+        0 0 9px rgba(183, 40, 52, .68),
+        0 0 16px rgba(183, 40, 52, .48);
+}
+
+/* Zima – světlý modrý text s tmavší modrou září */
+.chapter-winter .chapter-tools > button:not(.iu-comment-trigger) {
+    color: #5ba6ef !important;
+    text-shadow:
+        0 0 4px rgba(43, 119, 205, .82),
+        0 0 9px rgba(43, 119, 205, .68),
+        0 0 16px rgba(43, 119, 205, .48);
+}
+
+/* Jaro – světlý fialový text s tmavší fialovou září */
+.chapter-spring .chapter-tools > button:not(.iu-comment-trigger) {
+    color: #b170dc !important;
+    text-shadow:
+        0 0 4px rgba(130, 66, 177, .82),
+        0 0 9px rgba(130, 66, 177, .68),
+        0 0 16px rgba(130, 66, 177, .48);
+}
+
+/* Komentáře – stejný barevný text, bez původního rámečku */
+.chapter-page .chapter-tools > .iu-comment-trigger {
+    width: 180px !important;
+    min-width: 180px !important;
+    height: 80px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-size: 15px !important;
+    letter-spacing: 1px !important;
+}
+
+.chapter-summer .chapter-tools > .iu-comment-trigger {
+    color: #ff75b8 !important;
+    text-shadow: 0 0 4px rgba(224, 55, 139, .82), 0 0 9px rgba(224, 55, 139, .68), 0 0 16px rgba(224, 55, 139, .48);
+}
+.chapter-autumn .chapter-tools > .iu-comment-trigger {
+    color: #e14b45 !important;
+    text-shadow: 0 0 4px rgba(183, 40, 52, .82), 0 0 9px rgba(183, 40, 52, .68), 0 0 16px rgba(183, 40, 52, .48);
+}
+.chapter-winter .chapter-tools > .iu-comment-trigger {
+    color: #5ba6ef !important;
+    text-shadow: 0 0 4px rgba(43, 119, 205, .82), 0 0 9px rgba(43, 119, 205, .68), 0 0 16px rgba(43, 119, 205, .48);
+}
+.chapter-spring .chapter-tools > .iu-comment-trigger {
+    color: #b170dc !important;
+    text-shadow: 0 0 4px rgba(130, 66, 177, .82), 0 0 9px rgba(130, 66, 177, .68), 0 0 16px rgba(130, 66, 177, .48);
+}
+
+.chapter-page .chapter-tools > .iu-comment-trigger .iu-comment-trigger-icon {
+    color: inherit !important;
+    text-shadow: inherit;
+}
+
+.chapter-page .chapter-tools > button:not(.iu-comment-trigger):hover,
+.chapter-page .chapter-tools > .iu-comment-trigger:hover {
+    filter: none;
+    transform: scale(1.06);
+}
+
+/* Zachování stávajícího kompaktního rozložení na menších displejích */
+@media (max-width: 1100px) and (min-width: 761px) {
+    .chapter-page .chapter-tools > .iu-comment-trigger {
+        width: 130px !important;
+        min-width: 130px !important;
+        height: 68px !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .chapter-page .chapter-tools > .iu-comment-trigger {
+        width: 116px !important;
+        min-width: 116px !important;
+        height: 56px !important;
+        font-size: 10px !important;
+    }
+}
+
+
+/* Počet komentářů: samostatné číslo v jemném bílém rámečku se září podle období */
+.chapter-page .chapter-tools > .iu-comment-trigger .iu-comment-trigger-count {
+    box-sizing: border-box !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    min-width: 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    margin-left: 7px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, .96) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #fff !important;
+    font: 600 11px/1 Arial, sans-serif !important;
+    text-shadow: 0 0 4px rgba(255,255,255,.9) !important;
+    box-shadow: 0 0 5px var(--chapter-count-glow), inset 0 0 4px rgba(255,255,255,.18) !important;
+}
+
+.chapter-summer .chapter-tools > .iu-comment-trigger { --chapter-count-glow: rgba(255, 117, 184, .72); }
+.chapter-autumn .chapter-tools > .iu-comment-trigger { --chapter-count-glow: rgba(225, 75, 69, .72); }
+.chapter-winter .chapter-tools > .iu-comment-trigger { --chapter-count-glow: rgba(91, 166, 239, .72); }
+.chapter-spring .chapter-tools > .iu-comment-trigger { --chapter-count-glow: rgba(177, 112, 220, .72); }
+
+
+/* Počet komentářů – světlé sezónní číslo a rámeček s tmavší barevnou září */
+.chapter-page .chapter-tools > .iu-comment-trigger .iu-comment-trigger-count {
+    border-color: var(--chapter-count-light) !important;
+    color: var(--chapter-count-number) !important;
+    background: transparent !important;
+    text-shadow:
+        0 0 3px rgba(255,255,255,.82),
+        0 0 7px var(--chapter-count-glow) !important;
+    box-shadow:
+        0 0 5px var(--chapter-count-glow),
+        0 0 10px var(--chapter-count-glow),
+        inset 0 0 4px rgba(255,255,255,.16) !important;
+}
+
+/* Léto – světlá růžová, tmavší růžová záře */
+.chapter-summer .chapter-tools > .iu-comment-trigger {
+    --chapter-count-number: #c52d78;
+    --chapter-count-light: #ffd1e8;
+    --chapter-count-glow: rgba(224, 55, 139, .88);
+}
+
+/* Zima – světle modrá, tmavší modrá záře */
+.chapter-winter .chapter-tools > .iu-comment-trigger {
+    --chapter-count-number: #2867a8;
+    --chapter-count-light: #d3ebff;
+    --chapter-count-glow: rgba(43, 119, 205, .88);
+}
+
+/* Podzim – světle červená, tmavší červená záře */
+.chapter-autumn .chapter-tools > .iu-comment-trigger {
+    --chapter-count-number: #a92d35;
+    --chapter-count-light: #ffd6d3;
+    --chapter-count-glow: rgba(183, 40, 52, .88);
+}
+
+/* Jaro – světle fialová, tmavší fialová záře */
+.chapter-spring .chapter-tools > .iu-comment-trigger {
+    --chapter-count-number: #7540a5;
+    --chapter-count-light: #eedbff;
+    --chapter-count-glow: rgba(130, 66, 177, .88);
+}

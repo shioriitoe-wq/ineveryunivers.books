@@ -1,0 +1,5 @@
+/* Přidej do src/App.css. Fallback je záměrně nenápadný a bez technických textů. */
+.route-chunk-fallback {
+  min-height: 100vh;
+  background: transparent;
+}

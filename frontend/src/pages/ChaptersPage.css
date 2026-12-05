@@ -318,3 +318,277 @@
     0 0 5px rgba(118, 86, 183, 0.65),
     0 0 12px rgba(107, 74, 198, 0.35);
 }
+
+/* =========================================================
+   CENTRÁLNÍ ZÁMKY – ROČNÍ OBDOBÍ A JEDNOTLIVÉ KAPITOLY
+   Barvy odpovídají období: léto růžová, podzim červená,
+   zima modrá, jaro fialová.
+========================================================= */
+
+.chapter-season {
+  --season-lock-color: #9f285f;
+}
+
+.summer-season {
+  --season-lock-color: #941653;
+}
+
+.autumn-season {
+  --season-lock-color: #9a6900;
+}
+
+.winter-season {
+  --season-lock-color: #087f9b;
+}
+
+.spring-season {
+  --season-lock-color: #56306f;
+}
+
+/* Zamčené celé období: původní animované pozadí zůstává viditelné.
+   Zobrazuje se pouze název období a průhledný zámek s textem. */
+.chapter-season-locked .chapter-season-overlay {
+  justify-content: center;
+  gap: 24px;
+}
+
+.chapter-season-locked .chapter-season-overlay h2 {
+  color: var(--season-lock-color);
+}
+
+.chapter-season-lock-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(82%, 440px);
+  padding: 12px 18px;
+  color: var(--season-lock-color);
+  text-align: center;
+}
+
+.chapter-lock-notice {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: var(--season-lock-color);
+}
+
+.chapter-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.chapter-lock-icon svg {
+  display: block;
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chapter-lock-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, .7);
+}
+
+.chapter-lock-copy strong {
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.chapter-lock-copy > span {
+  font-size: clamp(15px, 1.4vw, 20px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Kapitola zůstane na svém místě, ale místo odkazu má zámek. */
+.chapter-list-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  color: white;
+  font-family: "Biro Script Plus", cursive;
+  font-size: clamp(17px, 1.5vw, 25px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.chapter-list-item-locked {
+  color: rgba(255, 255, 255, .88);
+  cursor: not-allowed;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .6);
+}
+
+.chapter-lock-notice-compact {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.chapter-lock-notice-compact .chapter-lock-icon {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+  border-width: 1px;
+}
+
+.chapter-lock-notice-compact .chapter-lock-icon svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.7;
+}
+
+/* Na zamčeném období nemají být dostupné šipky ani seznam kapitol. */
+.chapter-season-locked .chapter-scroll-arrow {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .chapter-season-locked .chapter-season-overlay {
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .chapter-lock-icon {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .chapter-lock-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .chapter-lock-copy strong {
+    font-size: clamp(16px, 4vw, 22px);
+  }
+
+  .chapter-lock-copy > span {
+    font-size: clamp(13px, 3.2vw, 17px);
+  }
+
+  .chapter-list-item {
+    gap: 6px;
+  }
+}
+
+
+/* =========================================================
+   KONTRAST A JEMNÁ ZÁŘ ZÁMKŮ
+   Výraznější tmavé odstíny zůstávají sladěné s ročními obdobími.
+   ========================================================= */
+
+/* Nadpis zamčeného období musí zůstat čitelný i přes video. */
+.chapter-season-locked .chapter-season-overlay h2 {
+  color: var(--season-lock-color);
+  text-shadow:
+    0 1px 1px rgba(255, 255, 255, 0.9),
+    0 0 8px rgba(255, 255, 255, 0.72),
+    0 2px 5px rgba(20, 16, 20, 0.42);
+}
+
+/* Jemná zář kolem velkého zámku – bez výplně a bez změny pozadí. */
+.chapter-lock-icon {
+  border-color: currentColor;
+  box-shadow:
+    0 0 5px currentColor,
+    0 0 11px color-mix(in srgb, currentColor 38%, transparent),
+    inset 0 0 7px color-mix(in srgb, currentColor 13%, transparent);
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+/* Text zámku má světlý i tmavý jemný obrys, aby nezanikl v žádném videu. */
+.chapter-lock-copy {
+  color: var(--season-lock-color);
+  text-shadow:
+    0 1px 1px rgba(255, 255, 255, 0.95),
+    0 0 7px rgba(255, 255, 255, 0.82),
+    0 2px 4px rgba(25, 18, 20, 0.38);
+}
+
+.chapter-lock-copy strong,
+.chapter-lock-copy > span {
+  color: inherit;
+}
+
+/* Malý zámek vedle názvu kapitoly dostane stejnou jemnou zář. */
+.chapter-list-item-locked {
+  color: rgba(255, 255, 255, 0.98);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 7px rgba(255, 255, 255, 0.55);
+}
+
+.chapter-lock-notice-compact .chapter-lock-icon {
+  box-shadow:
+    0 0 4px currentColor,
+    0 0 8px color-mix(in srgb, currentColor 45%, transparent);
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+/* Jemné barevné zvýraznění celého zamčeného sdělení podle období. */
+.chapter-season-locked .chapter-lock-notice {
+  color: var(--season-lock-color);
+}
+
+
+/* =========================================================
+   FINÁLNÍ BARVY ZÁMKŮ – BÍLÝ TEXT, BAREVNÝ JEN OBRYS
+========================================================= */
+
+/* Nadpisy období zůstávají bílé jako u odemčených panelů. */
+.chapter-season-locked .chapter-season-overlay h2 {
+  color: #fff;
+}
+
+/* Samotná zpráva je vždy bílá, aby byla dobře čitelná. */
+.chapter-season-lock-content,
+.chapter-lock-notice,
+.chapter-lock-copy,
+.chapter-lock-copy strong,
+.chapter-lock-copy > span {
+  color: #fff;
+}
+
+/* Barvu období používá pouze obrys zámku a jeho jemná zář. */
+.chapter-lock-icon,
+.chapter-lock-notice-compact .chapter-lock-icon {
+  color: var(--season-lock-color);
+  border-color: var(--season-lock-color);
+  box-shadow:
+    0 0 5px color-mix(in srgb, var(--season-lock-color) 65%, transparent),
+    0 0 11px color-mix(in srgb, var(--season-lock-color) 38%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--season-lock-color) 12%, transparent);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--season-lock-color) 55%, transparent));
+}
+
+.chapter-lock-icon svg {
+  stroke: var(--season-lock-color);
+}
+
+/* Text zprávy má jemný neutrální stín, nikoli barevné zabarvení. */
+.chapter-lock-copy {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.72),
+    0 0 7px rgba(255, 255, 255, 0.45);
+}

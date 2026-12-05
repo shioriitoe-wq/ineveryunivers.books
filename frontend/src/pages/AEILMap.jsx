@@ -3,16 +3,18 @@ import { useNavigate } from "react-router-dom";
 
 import "./AEILMap.css";
 
-import mapImage from "../assets/images/AEIL/Map/Map.png";
-import arrowImage from "../assets/images/AEIL/Map/arrow.png";
+import mapImage from "../assets/images/AEIL/Map/Map.webp";
+import arrowImage from "../assets/images/AEIL/Map/arrow.webp";
 
-import Vethor from "../assets/images/AEIL/Map/Vethor.png";
-import Xalythar from "../assets/images/AEIL/Map/Xalythar.png";
-import Corven from "../assets/images/AEIL/Map/Corven.png";
-import Karagor from "../assets/images/AEIL/Map/Karagor.png";
-import Ignisheim from "../assets/images/AEIL/Map/Ignisheim.png";
-import Valmor from "../assets/images/AEIL/Map/Valmor.png";
-import Arena from "../assets/images/AEIL/Map/Arena.png";
+import Vethor from "../assets/images/AEIL/Map/Vethor.webp";
+import Xalythar from "../assets/images/AEIL/Map/Xalythar.webp";
+import Corven from "../assets/images/AEIL/Map/Corven.webp";
+import Karagor from "../assets/images/AEIL/Map/Karagor.webp";
+import Ignisheim from "../assets/images/AEIL/Map/Ignisheim.webp";
+import Valmor from "../assets/images/AEIL/Map/Valmor.webp";
+import Arena from "../assets/images/AEIL/Map/Arena.webp";
+import CommentPanel from "../components/CommentPanel";
+import comments4Image from "../assets/images/comments4.png";
 
 
 const locations = [
@@ -326,6 +328,20 @@ export default function AEILMap() {
                 </div>
 
             )}
+
+            <CommentPanel
+                targetType="aeil_map"
+                targetId={1}
+                theme="aeil"
+                triggerClassName="character-comments-trigger aeil-comments-trigger"
+                triggerContent={
+                    <img
+                        src={comments4Image}
+                        alt="Komentáře"
+                        className="character-comments-trigger-image"
+                    />
+                }
+            />
 
         </main>
 

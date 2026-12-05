@@ -4,7 +4,9 @@ import { Link } from "react-router-dom";
 import BackButton from "../components/BackButton";
 import { getChapters, getParts } from "../services/booksService";
 
+import BookAccessGate from "../components/BookAccessGate";
 import "./ChaptersPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const BOOK_ID = 1;
 
@@ -15,7 +17,34 @@ const SEASONS = [
   { title: "JARO", partNumber: 4, className: "spring-season", video: "/season-videos/spring.mp4" },
 ];
 
-function ChapterSeason({ title, chapters, className, video }) {
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10" />
+      <rect x="4.5" y="10" width="15" height="11" rx="2" />
+      <path d="M12 14v3" />
+      <circle cx="12" cy="14" r=".7" />
+    </svg>
+  );
+}
+
+function LockedNotice({ compact = false }) {
+  return (
+    <span className={`chapter-lock-notice${compact ? " chapter-lock-notice-compact" : ""}`}>
+      <span className="chapter-lock-icon">
+        <LockIcon />
+      </span>
+      {!compact && (
+        <span className="chapter-lock-copy">
+          <strong>Každý příběh má svůj čas.</strong>
+          <span>Tenhle ještě nenastal.</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+function ChapterSeason({ title, chapters, className, video, accessStatus = "active" }) {
   const listRef = useRef(null);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
@@ -34,7 +63,7 @@ function ChapterSeason({ title, chapters, className, video }) {
 
   useEffect(() => {
     const element = listRef.current;
-    if (!element) return undefined;
+    if (!element || accessStatus !== "active") return undefined;
 
     const update = () => requestAnimationFrame(updateScrollState);
     update();
@@ -50,10 +79,12 @@ function ChapterSeason({ title, chapters, className, video }) {
       window.removeEventListener("resize", update);
       resizeObserver?.disconnect();
     };
-  }, [chapters]);
+  }, [chapters, accessStatus]);
+
+  const seasonLocked = accessStatus === "locked";
 
   return (
-    <section className={`chapter-season ${className}`}>
+    <section className={`chapter-season ${className}${seasonLocked ? " chapter-season-locked" : ""}`}>
       <video
         className="chapter-season-image"
         autoPlay
@@ -69,35 +100,63 @@ function ChapterSeason({ title, chapters, className, video }) {
       <div className="chapter-season-overlay">
         <h2>{title}</h2>
 
-        <div
-          className="chapter-list"
-          ref={listRef}
-          onMouseEnter={updateScrollState}
-          onScroll={updateScrollState}
-          aria-label={`Kapitoly – ${title.toLowerCase()}`}
-        >
-          {chapters.map((chapter) => (
-            <Link
-              to={`/books/nezacalo/chapters/${chapter.id}`}
-              key={chapter.id}
+        {seasonLocked ? (
+          <div className="chapter-season-lock-content" role="group" aria-label={`${title} – uzamčeno`}>
+            <LockedNotice />
+          </div>
+        ) : (
+          <>
+            <div
+              className="chapter-list"
+              ref={listRef}
+              onMouseEnter={updateScrollState}
+              onScroll={updateScrollState}
+              aria-label={`Kapitoly – ${title.toLowerCase()}`}
             >
-              Kapitola {chapter.number}
-            </Link>
-          ))}
-        </div>
+              {chapters.map((chapter) => {
+                const chapterLocked = chapter.access_status === "locked";
 
-        {canScrollUp && (
-          <div className="chapter-scroll-arrow chapter-scroll-up" aria-hidden="true">↑</div>
-        )}
-        {canScrollDown && (
-          <div className="chapter-scroll-arrow chapter-scroll-down" aria-hidden="true">↓</div>
+                if (chapter.access_status === "hidden") return null;
+
+                if (chapterLocked) {
+                  return (
+                    <span
+                      className="chapter-list-item chapter-list-item-locked"
+                      key={chapter.id}
+                      aria-label={`Kapitola ${chapter.number}, uzamčeno`}
+                      title="Každý příběh má svůj čas. Tenhle ještě nenastal."
+                    >
+                      <span>Kapitola {chapter.number}</span>
+                      <LockedNotice compact />
+                    </span>
+                  );
+                }
+
+                return (
+                  <Link
+                    to={`/books/nezacalo/chapters/${chapter.id}`}
+                    key={chapter.id}
+                  >
+                    Kapitola {chapter.number}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {canScrollUp && (
+              <div className="chapter-scroll-arrow chapter-scroll-up" aria-hidden="true">↑</div>
+            )}
+            {canScrollDown && (
+              <div className="chapter-scroll-arrow chapter-scroll-down" aria-hidden="true">↓</div>
+            )}
+          </>
         )}
       </div>
     </section>
   );
 }
 
-export default function ChaptersPage() {
+function ChaptersPageContent() {
   const [chapters, setChapters] = useState([]);
   const [parts, setParts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -149,7 +208,7 @@ export default function ChaptersPage() {
   if (loading) {
     return (
       <main className="chapters-page">
-        <div className="chapters-loading">Načítám kapitoly…</div>
+        <div className="chapters-loading"><DragonflyLoader size={58} /></div>
       </main>
     );
   }
@@ -171,15 +230,32 @@ export default function ChaptersPage() {
         <BackButton to="/books/nezacalo" />
       </div>
 
-      {SEASONS.map((season) => (
-        <ChapterSeason
-          key={season.partNumber}
-          title={season.title}
-          chapters={chaptersForPart(season.partNumber)}
-          className={season.className}
-          video={season.video}
-        />
-      ))}
+      {SEASONS
+        .map((season) => {
+          const part = parts.find(
+            (item) => Number(item.number) === Number(season.partNumber)
+          );
+          return { ...season, part };
+        })
+        .filter(({ part }) => part && part.access_status !== "hidden")
+        .map((season) => (
+          <ChapterSeason
+            key={season.partNumber}
+            title={season.title}
+            chapters={chaptersForPart(season.partNumber)}
+            className={season.className}
+            video={season.video}
+            accessStatus={season.part.access_status || "active"}
+          />
+        ))}
     </main>
+  );
+}
+
+export default function ChaptersPage() {
+  return (
+    <BookAccessGate bookId={1} volumeId={1}>
+      <ChaptersPageContent />
+    </BookAccessGate>
   );
 }

@@ -24,6 +24,7 @@ import {
 } from "../services/vesperaCharactersService";
 
 import "./ProjectsPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 function ProjectsPage() {
   const [projects, setProjects] = useState([]);
@@ -337,9 +338,7 @@ function ProjectsPage() {
   if (loading) {
     return (
       <main className="admin-page">
-        <div className="admin-loading">
-          Načítám projekty...
-        </div>
+        <div className="admin-loading"><DragonflyLoader size={58} /></div>
       </main>
     );
   }

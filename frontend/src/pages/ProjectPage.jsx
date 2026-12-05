@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { getBook } from "../services/booksService";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 function ProjectPage() {
   const { id } = useParams();
@@ -27,7 +28,7 @@ function ProjectPage() {
   if (loading) {
     return (
       <main>
-        <h1>Načítám projekt...</h1>
+        <div><DragonflyLoader size={58} /></div>
       </main>
     );
   }

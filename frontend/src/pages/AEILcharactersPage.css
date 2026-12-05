@@ -403,6 +403,26 @@
    PRÁZDNÝ SEZNAM / CHYBA / NAČÍTÁNÍ
    ========================================================= */
 
+/* Při načítání zůstane viditelná pouze vážka, bez tmavého panelu. */
+.aeil-characters-loading {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    min-height: calc(100vh - 98px);
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
 .aeil-characters-empty,
 .aeil-characters-state {
     position: relative;

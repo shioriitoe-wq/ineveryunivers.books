@@ -11,6 +11,8 @@ import dustTexture from "../assets/overlays/window-dust.png";
 
 import LibraryLogo from "../components/LibraryLogo";
 import BookGrid from "../components/BookGrid";
+import CommentPanel from "../components/CommentPanel";
+import commentsImage from "../assets/images/comments.png";
 import GoldenDust from "../components/GoldenDust";
 import GoldenGlow from "../components/GoldenGlow";
 import BackButton from "../components/BackButton";
@@ -114,6 +116,19 @@ function BooksPage() {
 
             <BookGrid />
 
+            {/* Samostatné komentáře pro hlavní rozcestník knih */}
+            <CommentPanel
+                targetType="books_home"
+                theme="library"
+                triggerClassName="books-home-comments-trigger"
+                triggerContent={
+                    <img
+                        src={commentsImage}
+                        alt="Komentáře"
+                        className="books-home-comments-trigger-image"
+                    />
+                }
+            />
 
         </main>
 

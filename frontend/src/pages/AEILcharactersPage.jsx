@@ -12,6 +12,7 @@ import aeilText from "../assets/images/AEIL/aeil-text.png";
 import aeilBackground from "../assets/images/AEIL/aeil-lace.png";
 import libraryLogo from "../assets/images/library-logo.png";
 import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.png";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 
 function AEILcharactersPage() {
@@ -168,9 +169,7 @@ function AEILcharactersPage() {
         }}
       >
 
-        <div className="aeil-characters-state">
-          Načítám postavy...
-        </div>
+        <div className="aeil-characters-loading"><DragonflyLoader size={58} /></div>
 
       </main>
 

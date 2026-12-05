@@ -1,3 +1,14 @@
+/* Lokální načtení dekorativního písma používaného u postav (Ne)začalo to létem. */
+@font-face {
+  font-family: "Biro Script Plus";
+  src:
+    url("../assets/fonts/biro-script-plus.woff2") format("woff2"),
+    url("../assets/fonts/biro-script-plus.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* =========================================================
 CELÁ STRÁNKA
 ========================================================= */
