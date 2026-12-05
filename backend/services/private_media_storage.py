@@ -1,11 +1,14 @@
 
 """Private Supabase Storage helpers for audio/video media."""
+import logging
 import os
 import re
 from urllib.parse import quote
 
 import requests
 from flask import Response, jsonify, request
+
+logger = logging.getLogger(__name__)
 
 PRIVATE_MEDIA_BUCKET = "ineveryunivers-private-media"
 PUBLIC_MEDIA_BUCKET = "ineveryunivers-media"
@@ -73,6 +76,11 @@ def upload_private(file_bytes, path, mime):
     )
 
     if not response.ok:
+        logger.error(
+            "Supabase upload failed: HTTP %s, response: %s",
+            response.status_code,
+            response.text[:500],
+        )
         raise RuntimeError(
             f"Soukromé úložiště odmítlo soubor "
             f"(HTTP {response.status_code})."
@@ -85,11 +93,13 @@ def stream_private(path, mime, filename=None, as_attachment=False):
     try:
         base, apikey, service_role_key = storage_credentials()
     except RuntimeError as exc:
+        logger.error("Supabase configuration error: %s", exc)
         return jsonify({"message": str(exc)}), 503
 
     safe_path = validate_path(path)
 
     if not safe_path or safe_path != path:
+        logger.warning("Supabase request rejected: invalid media path.")
         return jsonify({"message": "Neplatná cesta souboru."}), 400
 
     encoded_path = quote(safe_path, safe="/")
@@ -120,20 +130,46 @@ def stream_private(path, mime, filename=None, as_attachment=False):
                 allow_redirects=True,
                 timeout=(15, 120),
             )
-    except requests.RequestException:
+
+    except requests.RequestException as exc:
+        logger.exception(
+            "Supabase Storage connection failed: %s",
+            type(exc).__name__,
+        )
         return jsonify({
             "message": "Soukromé úložiště momentálně neodpovídá."
         }), 502
 
+    logger.info(
+        "Supabase Storage response: HTTP %s, method=%s, range=%s",
+        upstream.status_code,
+        request.method,
+        bool(range_header),
+    )
+
     if upstream.status_code == 404:
         upstream.close()
+        logger.warning("Supabase Storage: requested media file not found.")
         return jsonify({
             "message": "Mediální soubor není dostupný."
         }), 404
 
     if upstream.status_code not in (200, 206, 416):
         status = upstream.status_code
+
+        try:
+            error_body = upstream.text[:500]
+        except Exception:
+            error_body = "Response body unavailable."
+
+        logger.error(
+            "Supabase Storage rejected request: HTTP %s; response: %s",
+            status,
+            error_body,
+        )
+
         upstream.close()
+
         return jsonify({
             "message": "Soukromé úložiště odmítlo požadavek.",
             "storage_status": status,
