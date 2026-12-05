@@ -6,7 +6,7 @@ import { getBook, getVolumes } from "../services/booksService";
 
 import characterBackground from "../assets/images/AEIL/aeil-character-back.png";
 
-import characterFrame from "../assets/frames/AEIL-character.png";
+import characterFrame from "../assets/frames/aeil-character.png";
 import infoFrame from "../assets/frames/aeil-character-info.png";
 import aeilLine from "../assets/images/AEIL/aeil-line.png";
 import chaptersImage from "../assets/images/AEIL/aeil-character-chapters.png";
@@ -1072,5 +1072,6 @@ function AEILcharacterpage() {
 
 
 export default AEILcharacterpage;
+
 
 
