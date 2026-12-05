@@ -25,6 +25,9 @@ import "./CharacterPage.css";
 import "./CharacterPageAeil.css";
 import characterAllBackground from "../assets/images/Nezacalo-to/characterall.png";
 import aeilCharacterBackground from "../assets/images/AEIL/aeil-character-back.png";
+import DragonflyLoader from "../components/DragonflyLoader";
+import CommentPanel from "../components/CommentPanel";
+import commentsImage from "../assets/images/comments3.png";
 
 
 function getCharacterBackground(bookId) {
@@ -331,9 +334,7 @@ function CharacterPage() {
   if (loading) {
     return (
       <main className="character-page">
-        <div className="character-page-state">
-          Načítám postavu...
-        </div>
+        <div className="character-page-state"><DragonflyLoader size={58} /></div>
       </main>
     );
   }
@@ -1197,6 +1198,21 @@ function CharacterPage() {
           </button>
         </nav>
       )}
+
+      <CommentPanel
+        key={`character-comments-${characterId}`}
+        targetType="character"
+        targetId={characterId}
+        theme="summer"
+        triggerClassName="character-comments-trigger"
+        triggerContent={
+          <img
+            src={commentsImage}
+            alt="Komentáře"
+            className="character-comments-trigger-image"
+          />
+        }
+      />
 
     </main>
   );

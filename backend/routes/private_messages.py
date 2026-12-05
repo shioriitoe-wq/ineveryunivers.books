@@ -119,9 +119,9 @@ def get_member_profile(target_id):
         connection.close()
 
 
-@private_messages_bp.put("/api/auth/profile/community")
+@private_messages_bp.put("/api/auth/profile/community/legacy")
 @require_user
-def update_community_profile():
+def update_community_profile_legacy():
     data = request.get_json(silent=True) or {}
     bio = data.get("bio", "")
     favorites = data.get("favorite_books", [])
@@ -279,6 +279,8 @@ def send_message(conversation_id):
         cursor.execute("SELECT COALESCE(display_name,username) AS display_name FROM app_users WHERE id=?", (request.user_id,))
         sender_name = cursor.fetchone()["display_name"]
         create_notification(cursor, other_id, "private_message", "Nová soukromá zpráva", f"{sender_name} ti poslal/a novou zprávu.", "/account?tab=messages", {"conversation_id": conversation_id})
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, request.user_id, "private_message", reference_key=message["id"])
         connection.commit()
         return jsonify({"message": {"id": message["id"], "sender_id": request.user_id, "body": body.strip(), "created_at": message["created_at"].isoformat()}}), 201
     except Exception:

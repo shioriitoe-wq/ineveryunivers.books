@@ -6,8 +6,8 @@ import { getBooks } from "../services/booksService";
 
 /* =========================================================
    KNIHY – veřejný katalog z backendu
-   Backend vrací pouze položky, ke kterým má aktuální návštěvník
-   přístup. Skryté knihy proto nesmí být vykresleny ani v katalogu.
+   Backend vrací viditelné knihy se stavem active / locked.
+   Skryté knihy se do katalogu vůbec nedostanou.
 ========================================================= */
 
 import nezacalo from "../assets/images/nezacalo-to.png";
@@ -72,7 +72,7 @@ const BOOK_CARDS = [
 ];
 
 function BookGrid() {
-  const [visibleBookIds, setVisibleBookIds] = useState(null);
+  const [visibleBooksById, setVisibleBooksById] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -80,18 +80,18 @@ function BookGrid() {
     getBooks()
       .then((books) => {
         if (!active) return;
-        const ids = new Set(
+        const accessById = new Map(
           (Array.isArray(books) ? books : [])
-            .map((book) => Number(book.id))
-            .filter(Number.isFinite)
+            .filter((book) => Number.isFinite(Number(book.id)))
+            .map((book) => [Number(book.id), book])
         );
-        setVisibleBookIds(ids);
+        setVisibleBooksById(accessById);
       })
       .catch((error) => {
         // Fail closed: pokud katalog nelze ověřit, nezobrazujeme
         // natvrdo zadané karty, které mohou být skryté.
         console.error("Nepodařilo se ověřit veřejně dostupné knihy.", error);
-        if (active) setVisibleBookIds(new Set());
+        if (active) setVisibleBooksById(new Map());
       });
 
     return () => {
@@ -99,13 +99,17 @@ function BookGrid() {
     };
   }, []);
 
-  if (visibleBookIds === null) {
+  if (visibleBooksById === null) {
     return null;
   }
 
-  const visibleBooks = BOOK_CARDS.filter((book) =>
-    visibleBookIds.has(book.id)
-  );
+  const visibleBooks = BOOK_CARDS
+    .filter((book) => visibleBooksById.has(book.id))
+    .map((book) => ({
+      ...book,
+      accessStatus: visibleBooksById.get(book.id)?.access_status || "active",
+      lockedMessage: visibleBooksById.get(book.id)?.locked_message || null,
+    }));
 
   if (visibleBooks.length === 0) {
     return null;
@@ -123,6 +127,8 @@ function BookGrid() {
           watercolor={book.watercolor}
           splatter={book.splatter}
           link={book.link}
+          accessStatus={book.accessStatus}
+          lockedMessage={book.lockedMessage}
         />
       ))}
     </section>

@@ -21,9 +21,31 @@ export default function AccountDragonfly() {
   const isAccountArea =
     location.pathname === "/account" || location.pathname.startsWith("/account/");
 
-  const verifySession = useCallback(async () => {
-    const token = sessionStorage.getItem("userToken");
+  // Uchová poslední veřejnou stránku, odkud se uživatel může vrátit do účtu.
+  // Ukládá se i query string a hash, aby návrat vedl na přesně stejné místo.
+  useEffect(() => {
+    if (isAdminArea || isAccountArea) return;
 
+    const currentLocation = `${location.pathname}${location.search}${location.hash}`;
+    if (currentLocation && currentLocation !== "/account") {
+      sessionStorage.setItem("iuLastPublicLocation", currentLocation);
+    }
+  }, [location.pathname, location.search, location.hash, isAdminArea, isAccountArea]);
+
+  const openAccount = () => {
+    const currentLocation = `${location.pathname}${location.search}${location.hash}`;
+    if (!isAdminArea && !isAccountArea) {
+      sessionStorage.setItem("iuAccountReturnTo", currentLocation);
+      sessionStorage.setItem("iuLastPublicLocation", currentLocation);
+    }
+
+    navigate("/account", {
+      state: { returnTo: currentLocation },
+    });
+  };
+
+  const refreshUnread = useCallback(async () => {
+    const token = sessionStorage.getItem("userToken");
     if (!token) {
       setSignedIn(false);
       setHasUnread(false);
@@ -31,49 +53,63 @@ export default function AccountDragonfly() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/auth/me`, {
+      const response = await fetch(`${API_BASE}/notifications/unread-count`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (!response.ok) throw new Error("Neplatná relace");
+      // The unread-count endpoint validates the session server-side, so a
+      // separate /auth/me request is unnecessary for this decorative control.
+      if (response.status === 401) {
+        sessionStorage.removeItem("userToken");
+        setSignedIn(false);
+        setHasUnread(false);
+        return;
+      }
+      if (!response.ok) return;
 
       const data = await response.json();
-      setSignedIn(Boolean(data.user));
-      if (data.user) {
-        const countResponse = await fetch(`${API_BASE}/notifications/unread-count`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (countResponse.ok) {
-          const countData = await countResponse.json();
-          setHasUnread(Number(countData.unread_count || 0) > 0);
-        }
-      } else {
-        setHasUnread(false);
-      }
+      setSignedIn(true);
+      setHasUnread(Number(data.unread_count || 0) > 0);
     } catch {
-      sessionStorage.removeItem("userToken");
-      setSignedIn(false);
-      setHasUnread(false);
+      // A temporary network error must not sign the user out locally.
     }
   }, []);
 
-  useEffect(() => {
-    verifySession();
-  }, [verifySession, location.pathname]);
+  const syncAuthState = useCallback(() => {
+    const hasToken = Boolean(sessionStorage.getItem("userToken"));
+    setSignedIn(hasToken);
+    if (hasToken) {
+      refreshUnread();
+    } else {
+      setHasUnread(false);
+    }
+  }, [refreshUnread]);
 
   useEffect(() => {
-    window.addEventListener("iu-auth-changed", verifySession);
-    window.addEventListener("storage", verifySession);
-    window.addEventListener("iu-notifications-changed", verifySession);
-    const interval = window.setInterval(verifySession, 30000);
+    if (isAdminArea || isAccountArea) {
+      setSignedIn(false);
+      setHasUnread(false);
+      return undefined;
+    }
+
+    // The presence of a token is enough to render the account shortcut.
+    // The unread endpoint validates it; the account page performs its own
+    // full profile/session check before showing protected account data.
+    syncAuthState();
+
+    const onNotificationsChanged = () => refreshUnread();
+    window.addEventListener("iu-auth-changed", syncAuthState);
+    window.addEventListener("storage", syncAuthState);
+    window.addEventListener("iu-notifications-changed", onNotificationsChanged);
+    const interval = window.setInterval(refreshUnread, 60000);
 
     return () => {
-      window.removeEventListener("iu-auth-changed", verifySession);
-      window.removeEventListener("storage", verifySession);
-      window.removeEventListener("iu-notifications-changed", verifySession);
+      window.removeEventListener("iu-auth-changed", syncAuthState);
+      window.removeEventListener("storage", syncAuthState);
+      window.removeEventListener("iu-notifications-changed", onNotificationsChanged);
       window.clearInterval(interval);
     };
-  }, [verifySession]);
+  }, [refreshUnread, syncAuthState, isAdminArea, isAccountArea]);
 
   // Účetní vážka patří do veřejné části webu, ne do administrace ani osobního prostoru.
   if (isAdminArea || isAccountArea) return null;
@@ -82,7 +118,7 @@ export default function AccountDragonfly() {
   <button
     type="button"
     className={`iu-dragonfly-entry${signedIn ? " is-signed-in" : ""}${hasUnread ? " has-unread" : ""}`}
-    onClick={() => navigate("/account")}
+    onClick={openAccount}
     aria-label={signedIn ? "Otevřít profil" : "Přihlásit se"}
     title={signedIn ? "Můj profil" : "Přihlášení"}
   >

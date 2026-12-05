@@ -1,8 +1,19 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 
 from database.database import get_connection
-from routes.authorization import filter_accessible_rows, resource_is_accessible, require_permission, has_permission
+from routes.authorization import (
+    annotate_resource_access_rows, filter_accessible_rows, resource_is_accessible,
+    get_resource_access_decision,
+    require_permission, has_permission,
+)
 from routes.user_auth import _current_user_id
+from services.access_catalog_service import (
+    sync_book_resource,
+    sync_volume_resource,
+    sync_part_resource,
+    sync_chapter_resource,
+    deactivate_access_resource_subtree,
+)
 
 
 books_bp = Blueprint("books", __name__)
@@ -34,6 +45,8 @@ def book_from_row(row):
         "uses_parts": bool(
             row["uses_parts"]
         ),
+        "access_status": row.get("access_status", "active"),
+        "locked_message": row.get("locked_message"),
     }
 
 
@@ -76,7 +89,9 @@ def get_books():
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "book:" + str(row["id"]), _current_user_id())
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "book:" + str(row["id"]), _current_user_id()
+    )
 
     connection.close()
 
@@ -102,17 +117,10 @@ def get_book(book_id):
     )
 
     row = cursor.fetchone()
-    if row is not None:
-        # Discover/repair the structural access chain before evaluating the
-        # book. This keeps older books created before the access catalog
-        # migration protected by the same parent rule as newly discovered ones.
-        _ensure_book_access_catalog(cursor, book_id)
-
     allowed = row is not None and resource_is_accessible(
         cursor, "book:" + str(book_id), _current_user_id()
     )
 
-    connection.commit()
     connection.close()
 
     if row is None or not allowed:
@@ -203,6 +211,8 @@ def add_book():
     )
 
     book_id = cursor.lastrowid
+
+    sync_book_resource(cursor, book_id)
 
     connection.commit()
     connection.close()
@@ -339,6 +349,8 @@ def update_book(book_id):
             "message": "Kniha nebyla nalezena."
         }), 404
 
+    sync_book_resource(cursor, book_id)
+
     connection.commit()
     connection.close()
 
@@ -367,6 +379,9 @@ def delete_book(book_id):
 
     deleted = cursor.rowcount
 
+    if deleted:
+        deactivate_access_resource_subtree(cursor, f"book:{book_id}")
+
     connection.commit()
     connection.close()
 
@@ -394,7 +409,6 @@ def get_volumes(book_id):
     connection = get_connection()
     cursor = connection.cursor()
     user_id = _current_user_id()
-    _ensure_book_access_catalog(cursor, book_id)
     if not resource_is_accessible(cursor, "book:" + str(book_id), user_id):
         connection.close()
         return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
@@ -425,13 +439,19 @@ def get_volumes(book_id):
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "volume:" + str(row["id"]), user_id)
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "volume:" + str(row["id"]), user_id
+    )
 
-    connection.commit()
     connection.close()
 
     return jsonify([
-        dict(row)
+        (dict(row) if row["access_status"] == "active" else {
+            "id": row["id"], "book_id": row["book_id"],
+            "number": row.get("number"), "title": row.get("title"),
+            "access_status": row["access_status"],
+            "locked_message": row.get("locked_message"),
+        })
         for row in rows
     ])
 
@@ -494,6 +514,8 @@ def add_volume(book_id):
     )
 
     volume_id = cursor.lastrowid
+
+    sync_volume_resource(cursor, book_id, volume_id)
 
     connection.commit()
 
@@ -603,6 +625,8 @@ def update_volume(
             "message": "Díl nebyl nalezen."
         }), 404
 
+    sync_volume_resource(cursor, book_id, volume_id)
+
     connection.commit()
     connection.close()
 
@@ -639,6 +663,23 @@ def delete_volume(
     )
 
     deleted = cursor.rowcount
+
+    if deleted:
+        deactivate_access_resource_subtree(cursor, f"volume:{volume_id}")
+
+        cursor.execute(
+            "SELECT id FROM parts WHERE book_id = ? ORDER BY id",
+            (book_id,),
+        )
+        for row in cursor.fetchall():
+            sync_part_resource(cursor, book_id, row["id"])
+
+        cursor.execute(
+            "SELECT id FROM chapters WHERE book_id = ? ORDER BY id",
+            (book_id,),
+        )
+        for row in cursor.fetchall():
+            sync_chapter_resource(cursor, book_id, row["id"])
 
     connection.commit()
     connection.close()
@@ -698,7 +739,6 @@ def get_parts(book_id):
     connection = get_connection()
     cursor = connection.cursor()
     user_id = _current_user_id()
-    _ensure_book_access_catalog(cursor, book_id)
     if not resource_is_accessible(cursor, "book:" + str(book_id), user_id):
         connection.close()
         return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
@@ -729,13 +769,20 @@ def get_parts(book_id):
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "part:" + str(row["id"]), user_id)
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "part:" + str(row["id"]), user_id
+    )
 
-    connection.commit()
     connection.close()
 
+    # Keep only safe structural metadata for every part, including locked ones.
+    # The theme is required by the reader to select the seasonal page design;
+    # it is not chapter content and is safe to return for locked resources.
     return jsonify([
-        part_from_row(row)
+        part_from_row(row) | {
+            "access_status": row["access_status"],
+            "locked_message": row.get("locked_message"),
+        }
         for row in rows
     ])
 
@@ -855,6 +902,8 @@ def add_part(book_id):
     )
 
     part_id = cursor.lastrowid
+
+    sync_part_resource(cursor, book_id, part_id)
 
     connection.commit()
 
@@ -990,6 +1039,8 @@ def update_part(
             "message": "Část nebyla nalezena."
         }), 404
 
+    sync_part_resource(cursor, book_id, part_id)
+
     connection.commit()
 
     cursor.execute(
@@ -1039,6 +1090,16 @@ def delete_part(
 
     deleted = cursor.rowcount
 
+    if deleted:
+        deactivate_access_resource_subtree(cursor, f"part:{part_id}")
+
+        cursor.execute(
+            "SELECT id FROM chapters WHERE book_id = ? ORDER BY id",
+            (book_id,),
+        )
+        for row in cursor.fetchall():
+            sync_chapter_resource(cursor, book_id, row["id"])
+
     connection.commit()
     connection.close()
 
@@ -1053,98 +1114,6 @@ def delete_part(
     })
 
 
-
-
-def _ensure_book_access_catalog(cursor, book_id):
-    """Ensure structural book resources exist before access filtering.
-
-    Older content may predate the central access catalog. Missing catalog rows
-    must not make valid volumes, parts, or chapters disappear from API lists.
-    This synchronizes only the requested book hierarchy and never changes rules.
-    """
-    def upsert(key, label, kind, parent_id=None, source_type=None, source_id=None):
-        cursor.execute(
-            """
-            INSERT INTO access_resources
-                (resource_key, label, resource_type, parent_resource_id, is_active,
-                 source_type, source_id, discovered_at, last_synced_at, updated_at)
-            VALUES (?, ?, ?, ?, TRUE, ?, ?, NOW(), NOW(), NOW())
-            ON CONFLICT (resource_key) DO UPDATE SET
-                label = EXCLUDED.label,
-                resource_type = EXCLUDED.resource_type,
-                parent_resource_id = EXCLUDED.parent_resource_id,
-                   source_type = COALESCE(EXCLUDED.source_type, access_resources.source_type),
-                source_id = COALESCE(EXCLUDED.source_id, access_resources.source_id),
-                last_synced_at = NOW(),
-                updated_at = NOW()
-            RETURNING id
-            """,
-            (key, label, kind, parent_id, source_type,
-             str(source_id) if source_id is not None else None),
-        )
-        row = cursor.fetchone()
-        return int(row["id"])
-
-    cursor.execute("SELECT id, title FROM books WHERE id = ?", (book_id,))
-    book = cursor.fetchone()
-    if book is None:
-        return
-
-    books_root_id = upsert("section:books", "Knihy", "section")
-    book_resource_id = upsert(
-        f"book:{book_id}", book["title"], "book",
-        books_root_id, "book", book_id
-    )
-
-    cursor.execute(
-        "SELECT id, number, title FROM volumes WHERE book_id = ? ORDER BY number, id",
-        (book_id,),
-    )
-    volume_resource_ids = {}
-    for row in cursor.fetchall():
-        label = row["title"] or f"Svazek {row['number'] or row['id']}"
-        volume_resource_ids[int(row["id"])] = upsert(
-            f"volume:{row['id']}", label, "volume",
-            book_resource_id, "volume", row["id"]
-        )
-
-    cursor.execute(
-        "SELECT id, volume_id, number, title FROM parts WHERE book_id = ? ORDER BY number, id",
-        (book_id,),
-    )
-    part_resource_ids = {}
-    for row in cursor.fetchall():
-        parent_id = (
-            volume_resource_ids.get(int(row["volume_id"]))
-            if row["volume_id"] is not None else book_resource_id
-        )
-        label = row["title"] or f"Část {row['number'] or row['id']}"
-        part_resource_ids[int(row["id"])] = upsert(
-            f"part:{row['id']}", label, "part",
-            parent_id, "part", row["id"]
-        )
-
-    cursor.execute(
-        """
-        SELECT id, volume_id, part_id, number, title
-        FROM chapters WHERE book_id = ?
-        ORDER BY number, id
-        """,
-        (book_id,),
-    )
-    for row in cursor.fetchall():
-        parent_id = None
-        if row["part_id"] is not None:
-            parent_id = part_resource_ids.get(int(row["part_id"]))
-        if parent_id is None and row["volume_id"] is not None:
-            parent_id = volume_resource_ids.get(int(row["volume_id"]))
-        if parent_id is None:
-            parent_id = book_resource_id
-        upsert(
-            f"chapter:{row['id']}",
-            row["title"] or f"Kapitola {row['number']}",
-            "chapter", parent_id, "chapter", row["id"]
-        )
 
 
 # =========================================================
@@ -1284,7 +1253,6 @@ def get_chapters(book_id):
     connection = get_connection()
     cursor = connection.cursor()
     user_id = _current_user_id()
-    _ensure_book_access_catalog(cursor, book_id)
     if not resource_is_accessible(cursor, "book:" + str(book_id), user_id):
         connection.close()
         return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
@@ -1317,7 +1285,9 @@ def get_chapters(book_id):
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "chapter:" + str(row["id"]), user_id)
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "chapter:" + str(row["id"]), user_id
+    )
 
     include_concepts = (
         request.args.get("include_concepts") == "1"
@@ -1326,13 +1296,109 @@ def get_chapters(book_id):
     if not include_concepts:
         rows = [row for row in rows if row["status"] == "published"]
 
-    connection.commit()
     connection.close()
 
     return jsonify([
-        _chapter_payload(row)
+        (_chapter_payload(row) | {
+            "access_status": row["access_status"],
+            "locked_message": row.get("locked_message"),
+        }) if row["access_status"] == "active" else {
+            "id": row["id"], "book_id": row["book_id"],
+            "volume_id": row.get("volume_id"), "part_id": row.get("part_id"),
+            "number": row.get("number"), "title": row.get("title"),
+            "status": row.get("status"),
+            "access_status": row["access_status"],
+            "locked_message": row.get("locked_message"),
+        }
         for row in rows
     ])
+
+
+@books_bp.route(
+    "/api/books/<int:book_id>/chapters/<int:chapter_id>/read",
+    methods=["POST"]
+)
+def record_chapter_read(book_id, chapter_id):
+    """Record that the authenticated user opened an accessible published chapter.
+
+    One event per chapter per local calendar day avoids duplicate React effects
+    and refreshes while still allowing distinct-day badge rules.
+    """
+    user_id = _current_user_id()
+    if not user_id:
+        return jsonify({"message": "Pro zaznamenání přečtení se přihlas."}), 401
+
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT id, book_id, status FROM chapters WHERE id = ? AND book_id = ?",
+            (chapter_id, book_id),
+        )
+        chapter = cursor.fetchone()
+        if chapter is None or chapter["status"] != "published":
+            return jsonify({"message": "Kapitola nebyla nalezena."}), 404
+
+        # The book is always the required access boundary. A chapter may not
+        # yet have its own access-catalog row (for example, older AEIL chapters
+        # created before catalog synchronization). In that case it inherits
+        # the book decision; do not treat a missing child catalog row as an
+        # explicit denial. If a chapter row exists, its own rule and all of its
+        # ancestors remain enforced by resource_is_accessible().
+        book_key = "book:" + str(book_id)
+        chapter_key = "chapter:" + str(chapter_id)
+        book_decision = get_resource_access_decision(cursor, user_id, book_key)
+
+        cursor.execute(
+            "SELECT EXISTS (SELECT 1 FROM access_resources WHERE resource_key = ?) AS exists",
+            (chapter_key,),
+        )
+        chapter_resource_exists = bool(cursor.fetchone()["exists"])
+        chapter_decision = (
+            get_resource_access_decision(cursor, user_id, chapter_key)
+            if chapter_resource_exists else None
+        )
+
+        # Keep the existing security boundary: the book must be accessible;
+        # when a chapter resource exists, its own rule and its ancestors must
+        # also allow access. Emit only non-sensitive decision metadata so a
+        # 403 can be diagnosed from Render logs without exposing access rules.
+        current_app.logger.warning(
+            "[CHAPTER-READ-ACCESS] book=%s allowed=%s status=%s chapter=%s exists=%s allowed=%s status=%s",
+            book_key,
+            bool(book_decision.get("allowed")),
+            book_decision.get("status"),
+            chapter_key,
+            chapter_resource_exists,
+            bool(chapter_decision.get("allowed")) if chapter_decision else None,
+            chapter_decision.get("status") if chapter_decision else "inherits-book",
+        )
+
+        if not book_decision.get("allowed"):
+            return jsonify({"message": "K této kapitole nemáš přístup."}), 403
+
+        if chapter_decision is not None and not chapter_decision.get("allowed"):
+            return jsonify({"message": "K této kapitole nemáš přístup."}), 403
+
+        from services.badge_awards import record_badge_event
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        local_day = datetime.now(ZoneInfo("Europe/Prague")).date().isoformat()
+        awarded = record_badge_event(
+            cursor,
+            user_id,
+            "chapter_read",
+            reference_key=f"chapter:{chapter_id}:{local_day}",
+            subject_key=chapter_id,
+            event_data={"book_id": book_id, "chapter_id": chapter_id},
+        )
+        connection.commit()
+        return jsonify({"recorded": True, "awarded": awarded}), 200
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 @books_bp.route(
@@ -1484,6 +1550,8 @@ def add_chapter(book_id):
     if status == "published":
         existing_published_ids.append(chapter_id)
         _resequence_published_chapters(cursor, book_id, existing_published_ids)
+
+    sync_chapter_resource(cursor, book_id, chapter_id)
 
     connection.commit()
 
@@ -1677,6 +1745,7 @@ def update_chapter(
 
 
     _resequence_published_chapters(cursor, book_id, ordered_ids)
+    sync_chapter_resource(cursor, book_id, chapter_id)
     connection.commit()
 
 
@@ -1747,32 +1816,9 @@ def delete_chapter(book_id, chapter_id):
             connection.close()
             return jsonify({"message": "Kapitolu se nepodařilo najít ke smazání."}), 404
 
-        # Remove the chapter from the central access catalog as well. If a
-        # future resource references it as a parent, deactivate it instead
-        # of violating the catalog's RESTRICT relationship.
-        resource_key = "chapter:" + str(chapter_id)
-        cursor.execute(
-            "SELECT id FROM access_resources WHERE resource_key = ?",
-            (resource_key,),
+        deactivate_access_resource_subtree(
+            cursor, f"chapter:{chapter_id}"
         )
-        resource = cursor.fetchone()
-        if resource:
-            resource_id = resource["id"]
-            cursor.execute(
-                "SELECT 1 FROM access_resources WHERE parent_resource_id = ? LIMIT 1",
-                (resource_id,),
-            )
-            has_children = cursor.fetchone() is not None
-            if has_children:
-                cursor.execute(
-                    "UPDATE access_resources SET is_active = FALSE, updated_at = NOW() WHERE id = ?",
-                    (resource_id,),
-                )
-            else:
-                cursor.execute(
-                    "DELETE FROM access_resources WHERE id = ?",
-                    (resource_id,),
-                )
 
         remaining_ids = _published_chapter_ids(cursor, book_id)
         _resequence_published_chapters(cursor, book_id, remaining_ids)

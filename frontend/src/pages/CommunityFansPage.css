@@ -1,0 +1,3229 @@
+@font-face{font-family:"Biro Script Plus";src:url("../assets/fonts/biro-script-plus.woff2") format("woff2"),url("../assets/fonts/biro-script-plus.woff") format("woff");font-display:swap}
+.community-fans-page{height:auto!important;min-height:100vh;padding-bottom:60px;overflow:visible!important;color:#645b53}
+html:has(.community-fans-page),body:has(.community-fans-page),body:has(.community-fans-page) #root{height:auto!important;min-height:100%;overflow:auto!important}
+body:has(.community-fans-page){margin:0}
+.community-fans-heading{position:relative;z-index:1;text-align:center;margin:-5px 0 22px;position:relative}
+.community-fans-heading p{margin:7px 0;color:#6e7772;font:italic 19px 'Biro Script Plus','Segoe Print',cursive;letter-spacing:.04em}
+.community-fans-dragonfly{display:block;color:#b99860;font-size:24px}
+.community-fans-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(250px,22%) minmax(0,1fr);gap:28px;max-width:1600px;margin:0 auto;padding:0 3vw}
+.community-fans-sidebar{display:grid;align-content:start;gap:14px}
+.community-fans-sidebar .community-v2-news{min-height:430px}
+.community-fans-main{min-width:0}
+.community-fans-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 28px}
+.community-fans-filters{display:flex;gap:8px;flex-wrap:wrap}
+.community-fans-filters button,.community-fans-search{border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:10px 16px;background:rgba(255,250,242,.55);box-shadow:0 3px 10px rgba(125,98,80,.08);color:#76675d;font:15px 'Cormorant Garamond',Georgia,serif}
+.community-fans-filters button{cursor:pointer}
+.community-fans-filters button.active{border-color:#e79da9;background:rgba(245,205,210,.72);box-shadow:0 0 0 2px rgba(238,160,174,.15)}
+.community-fans-search{display:flex;align-items:center;gap:9px;min-width:210px}
+.community-fans-search span{font-size:22px;color:#b77f70}
+.community-fans-search input{width:100%;border:0;outline:0;background:transparent;color:#675d54;font:15px 'Cormorant Garamond',Georgia,serif}
+.community-fans-grid{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:22px 16px;align-items:start}
+.community-fans-member-wrap{min-width:0;display:contents}
+.community-fans-member{grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:0;border:0;background:transparent;color:#685c52;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif}
+.community-fans-avatar{display:grid;place-items:center;width:min(100%,164px);aspect-ratio:1;border:2px solid rgba(255,255,255,.98);border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#e9c6c2,#d6dfd1,#e8d9b6);box-shadow:0 0 0 1px rgba(195,157,102,.7),0 5px 18px rgba(106,89,74,.17);color:#fff;font:42px 'Cormorant Garamond',serif;transition:transform .2s,box-shadow .2s}
+.community-fans-avatar img,.community-fans-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.community-fans-member:hover .community-fans-avatar,.community-fans-member.selected .community-fans-avatar{transform:translateY(-3px);box-shadow:0 0 0 2px #e6b7a2,0 0 18px rgba(222,167,153,.55)}
+.community-fans-member strong{font:italic 23px 'Cormorant Garamond',Georgia,serif}
+.community-fans-member small{color:#9d8758;font:12px 'Cormorant Garamond',Georgia,serif;text-transform:uppercase;letter-spacing:.5px}
+.community-fans-expanded{grid-column:1/-1;position:relative;width:100%;box-sizing:border-box;margin:0 0 10px;padding:24px;border:1px solid rgba(255,255,255,.95);border-radius:22px;background:linear-gradient(115deg,rgba(248,222,220,.70),rgba(255,250,240,.68) 48%,rgba(220,235,225,.65));box-shadow:0 12px 35px rgba(111,87,74,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:communityProfileOpen .22s ease-out}
+@keyframes communityProfileOpen{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+.community-fans-close{position:absolute;right:16px;top:10px;border:0;background:transparent;color:#ad766d;font-size:27px;cursor:pointer}
+.community-fans-profile-intro{display:grid;grid-template-columns:130px minmax(180px,.8fr) minmax(200px,1fr);align-items:center;gap:20px;padding:4px 18px 20px;border-bottom:1px solid rgba(181,146,112,.3)}
+.community-fans-profile-avatar{width:118px;height:118px;display:grid;place-items:center;overflow:hidden;border:3px solid #fff;border-radius:50%;background:#dfc9c1;color:#fff;font-size:32px;box-shadow:0 0 0 1px #c8a56b}
+.community-fans-profile-intro h2{margin:0;color:#67594f;font:italic 29px 'Cormorant Garamond',Georgia,serif}
+.community-fans-profile-intro span,.community-fans-profile-intro small{color:#9a865e;font-size:11px}
+.community-fans-profile-intro p{max-width:440px;color:#756a60;font:14px/1.5 'Cormorant Garamond',Georgia,serif}
+.community-fans-profile-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
+.community-fans-profile-actions a{padding:10px 15px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:rgba(255,255,255,.48);color:#9a6969;text-decoration:none;font:14px 'Cormorant Garamond',Georgia,serif}
+.community-fans-profile-content{padding:18px 10px 2px}
+.community-fans-profile-categories{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.community-fans-profile-categories button{display:grid;gap:4px;min-width:90px;padding:12px 14px;border:1px solid rgba(255,255,255,.85);border-radius:15px;background:rgba(255,255,255,.38);color:#74665a;cursor:pointer;font:15px 'Cormorant Garamond',Georgia,serif}
+.community-fans-profile-categories small{color:#ad8b5e;font-size:11px}
+.community-fans-detail-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.community-fans-detail-sections section,.community-fans-playlists,.community-fans-badges{padding:14px;border:1px solid rgba(255,255,255,.75);border-radius:14px;background:rgba(255,255,255,.28)}
+.community-fans-detail-sections h3,.community-fans-playlists h3,.community-fans-badges h3{margin:0 0 10px;color:#a87578;font:italic 20px 'Biro Script Plus','Segoe Print',cursive}
+.community-fans-item-links{display:flex;flex-wrap:wrap;gap:7px}
+.community-fans-item-links a{display:grid;gap:3px;padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.52);color:#665c54;text-decoration:none;font:13px 'Cormorant Garamond',Georgia,serif}
+.community-fans-item-links small{color:#9b8a78;font-size:10px}
+.community-fans-playlists{margin-top:14px}
+.community-fans-playlists>p{color:#81756b;font:13px 'Cormorant Garamond',Georgia,serif}
+.community-fans-playlist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.community-fans-playlist-grid article{overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:13px;background:rgba(255,255,255,.55)}
+.community-fans-playlist-cover{height:82px;display:grid;place-items:center;background:linear-gradient(130deg,#d7c8d9,#c5d8cf,#ead2b5);color:#fff;font-size:35px}
+.community-fans-playlist-cover img{width:100%;height:100%;object-fit:cover}
+.community-fans-playlist-info{display:grid;gap:4px;padding:10px;color:#625a52}
+.community-fans-playlist-info strong{font:17px 'Cormorant Garamond',Georgia,serif}
+.community-fans-playlist-info small{color:#95836d;font-size:10px}
+.community-fans-playlist-info button{justify-self:start;margin-top:5px;padding:7px 11px;border:1px solid #d7a6a0;border-radius:20px;background:rgba(255,255,255,.7);color:#a65f58;cursor:pointer;font-size:11px}
+.community-fans-playlist-info button:disabled{opacity:.45;cursor:not-allowed}
+.community-fans-badges{margin-top:14px}
+.community-fans-badges>div{display:flex;flex-wrap:wrap;gap:9px}
+.community-fans-badges span{padding:7px 10px;border-radius:20px;background:rgba(255,255,255,.55);color:#87704e;font:12px 'Cormorant Garamond',Georgia,serif}
+.community-fans-motto{margin:16px 0 0;padding:18px;border-left:2px solid #b5d6dc;background:rgba(255,255,255,.28);color:#7a6d78;text-align:center;font:italic 23px 'Biro Script Plus','Segoe Print',cursive}
+.community-fans-more{display:block;margin:30px auto 0;padding:11px 22px;border:1px solid #fff;border-radius:25px;background:rgba(255,255,255,.45);color:#806e60;cursor:pointer;font:15px 'Cormorant Garamond',Georgia,serif}
+.community-fans-loading,.community-fans-empty,.community-fans-error{padding:18px;color:#88796d;text-align:center}
+.community-fans-error{color:#9c4848}
+@media(max-width:1100px){.community-fans-grid{grid-template-columns:repeat(4,minmax(100px,1fr))}.community-fans-profile-intro{grid-template-columns:100px 1fr}.community-fans-profile-actions{grid-column:2;justify-content:flex-start}.community-fans-profile-avatar{width:94px;height:94px}}
+@media(max-width:760px){.community-fans-layout{grid-template-columns:1fr;padding:0 14px}.community-fans-sidebar{display:none}.community-fans-grid{grid-template-columns:repeat(3,minmax(85px,1fr));gap:18px 8px}.community-fans-avatar{width:min(100%,120px)}.community-fans-member strong{font-size:18px}.community-fans-tools{justify-content:center}.community-fans-filters{justify-content:center}.community-fans-profile-intro{grid-template-columns:75px 1fr;padding:4px 0 15px;gap:12px}.community-fans-profile-avatar{width:70px;height:70px}.community-fans-profile-actions{grid-column:1/-1}.community-fans-expanded{padding:18px 12px}.community-fans-detail-sections,.community-fans-playlist-grid{grid-template-columns:1fr}.community-fans-profile-categories button{min-width:72px;padding:9px}.community-fans-search{width:100%}}
+.community-fans-profile-categories button.active{border-color:#e3a6a2;background:rgba(245,205,210,.65);box-shadow:0 0 0 2px rgba(238,160,174,.12)}
+.community-fans-accordion{padding:16px;border:1px solid rgba(255,255,255,.8);border-radius:14px;background:rgba(255,255,255,.3);animation:communityProfileOpen .18s ease-out}
+.community-fans-accordion h3{margin:0 0 12px;color:#a87578;font:italic 20px 'Biro Script Plus','Segoe Print',cursive}
+.community-fans-favorite-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.community-fans-favorite-tabs button{padding:7px 11px;border:1px solid rgba(255,255,255,.85);border-radius:18px;background:rgba(255,255,255,.45);color:#76675d;cursor:pointer;font:13px 'Cormorant Garamond',Georgia,serif}
+.community-fans-favorite-tabs button.active{border-color:#e4a8a2;background:rgba(245,207,208,.7)}
+.community-fans-no-items{color:#877a70;font:13px 'Cormorant Garamond',Georgia,serif}
+.community-fans-activity{display:grid;gap:0}
+.community-fans-activity article{display:flex;align-items:center;gap:15px;padding:10px 0;border-bottom:1px solid rgba(181,146,112,.2)}
+.community-fans-activity article:last-child{border-bottom:0}
+.community-fans-activity span{min-width:90px;color:#a58b69;font-size:10px}
+.community-fans-activity p{margin:0;color:#70645b;font:14px 'Cormorant Garamond',Georgia,serif}
+
+
+
+/* Finální vzhled Fanoušků – světlá pastelová Komunita */
+.community-fans-page {
+  background: transparent !important;
+  color: #33383a !important;
+}
+.community-fans-page .community-v2-texture {
+  background: transparent !important;
+}
+.community-fans-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 14% 20%, rgba(244, 187, 190, .12), transparent 32%),
+    radial-gradient(ellipse at 84% 18%, rgba(190, 215, 201, .14), transparent 34%),
+    radial-gradient(ellipse at 54% 78%, rgba(196, 204, 230, .12), transparent 36%);
+}
+.community-fans-ambient i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(255, 249, 221, .95);
+  box-shadow: 0 0 3px 1px rgba(255, 246, 207, .55), 0 0 9px 2px rgba(255, 220, 187, .22);
+  opacity: .48;
+  filter: blur(.35px);
+  animation: fansSparkle 9s ease-in-out infinite;
+}
+.community-fans-ambient i:nth-child(2n) { width: 1.5px; height: 1.5px; background: rgba(208, 232, 232, .9); }
+.community-fans-ambient i:nth-child(1){left:8%;top:18%}
+.community-fans-ambient i:nth-child(2){left:32%;top:72%;animation-delay:-2s}
+.community-fans-ambient i:nth-child(3){left:66%;top:26%;animation-delay:-4s}
+.community-fans-ambient i:nth-child(4){left:88%;top:64%;animation-delay:-1s}
+.community-fans-ambient i:nth-child(5){left:47%;top:12%;animation-delay:-5s}
+.community-fans-ambient i:nth-child(6){left:20%;top:88%;animation-delay:-3s}
+@keyframes fansSparkle {
+  0%,100% { transform: translate3d(0,0,0) scale(.7); opacity:.2; }
+  50% { transform: translate3d(8px,-12px,0) scale(1.25); opacity:.65; }
+}
+.community-fans-heading {
+  position: relative !important;
+  z-index: 1 !important;
+  margin: 8px 0 28px !important;
+  text-align: center !important;
+}
+.community-fans-heading .community-v2-title {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  color: transparent !important;
+  background: linear-gradient(100deg,#e99e9f 0%,#efc58f 27%,#b7c59d 52%,#a8c9c9 75%,#d9a9cb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 3px 18px rgba(255,255,255,.78), 0 0 24px rgba(232,174,178,.28) !important;
+  letter-spacing: .18em !important;
+}
+.community-fans-heading p {
+  color: #83aaa8 !important;
+  text-shadow: 0 1px 8px rgba(255,255,255,.75) !important;
+}
+.community-fans-dragonfly {
+  position: absolute !important;
+  display: block !important;
+  width: min(360px, 44vw) !important;
+  height: 170px !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%,-52%) !important;
+  z-index: 0 !important;
+  pointer-events: none;
+  opacity: .20;
+}
+.community-fans-dragonfly img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(218,177,104,.9)) drop-shadow(0 0 16px rgba(232,191,148,.48));
+}
+.community-fans-layout {
+  display: block !important;
+  max-width: 1500px !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(16px,4vw,64px) !important;
+}
+.community-fans-sidebar { display:none !important; }
+.community-fans-main { position:relative; z-index:1; width:100%; max-width:1400px; margin:0 auto; min-width:0; }
+.community-fans-tools { justify-content:center !important; margin:8px 0 34px !important; }
+.community-fans-filters { justify-content:center; }
+.community-fans-filters button,.community-fans-search {
+  border:1px solid rgba(255,255,255,.94) !important;
+  background:rgba(255,252,245,.58) !important;
+  color:#655c54 !important;
+  box-shadow:0 4px 15px rgba(138,118,94,.10), inset 0 1px rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.community-fans-filters button.active {
+  border-color:#e5a4ad !important;
+  background:rgba(247,213,215,.82) !important;
+  color:#815e66 !important;
+  box-shadow:0 0 0 2px rgba(231,173,179,.15),0 5px 18px rgba(191,145,141,.14) !important;
+}
+.community-fans-search input { color:#5d5650 !important; }
+.community-fans-search input::placeholder { color:#8c8177 !important; }
+.community-fans-grid {
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(190px,220px)) !important;
+  justify-content:center !important;
+  align-items:start !important;
+  gap:30px clamp(18px,3vw,42px) !important;
+  max-width:1320px;
+  margin:0 auto;
+}
+.community-fans-member { color:#67594f !important; text-shadow:none !important; }
+.community-fans-avatar {
+  width:min(100%,190px) !important;
+  background:linear-gradient(135deg,#f1d4cf 0%,#e1e5d5 52%,#d6e5e4 100%) !important;
+  border:2px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 0 0 1px rgba(203,169,119,.62),0 7px 22px rgba(119,101,82,.14) !important;
+}
+.community-fans-member:hover .community-fans-avatar,
+.community-fans-member.selected .community-fans-avatar {
+  box-shadow:0 0 0 2px #e8b5b1,0 0 20px rgba(226,173,166,.36),0 8px 25px rgba(112,104,90,.14) !important;
+}
+.community-fans-member strong {
+  color:#bd829e !important;
+  background:none !important;
+  -webkit-text-fill-color:currentColor !important;
+  filter:none !important;
+  font-size:clamp(21px,1.8vw,26px) !important;
+  text-shadow:0 1px 7px rgba(255,255,255,.7) !important;
+}
+.community-fans-member small { color:#8b9278 !important; text-shadow:none !important; font-size:13px !important; }
+.community-fans-expanded {
+  background:rgba(255,250,241,.28) !important;
+  border:1px solid rgba(255,255,255,.86) !important;
+  box-shadow:0 10px 34px rgba(130,112,94,.10),inset 0 1px rgba(255,255,255,.42) !important;
+  backdrop-filter:blur(5px) saturate(108%) !important;
+  -webkit-backdrop-filter:blur(5px) saturate(108%) !important;
+  color:#4f4b45 !important;
+}
+.community-fans-profile-intro { border-bottom-color:rgba(181,146,112,.28) !important; }
+.community-fans-profile-intro h2 { color:#bd829e !important; background:none !important; -webkit-text-fill-color:currentColor !important; text-shadow:none !important; font-size:32px !important; }
+.community-fans-profile-intro span,.community-fans-profile-intro small { color:#8d8d70 !important; font-size:13px !important; }
+.community-fans-profile-intro p { color:#17f1c2 !important; font-size:16px !important; }
+.community-fans-profile-actions a { background:rgba(255,255,255,.56) !important; color:#9b6d70 !important; border-color:rgba(255,255,255,.95) !important; }
+.community-fans-profile-categories {
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(165px,1fr)) !important;
+  gap:14px !important;
+  margin:4px auto 22px !important;
+  max-width:1080px;
+}
+.community-fans-profile-categories button {
+  min-height:132px !important;
+  display:flex !important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px !important;
+  border:1px solid rgba(255,255,255,.96) !important;
+  border-radius:24px !important;
+  padding:16px 12px !important;
+  background:linear-gradient(135deg,rgba(250,224,219,.66),rgba(255,251,239,.66) 55%,rgba(218,235,225,.68)) !important;
+  color:#76675d !important;
+  box-shadow:0 5px 18px rgba(136,113,91,.10),inset 0 1px rgba(255,255,255,.65) !important;
+  font-size:18px !important;
+}
+.community-fans-category-icon { font:32px/1 Arial,sans-serif; color:#d69a9d; text-shadow:0 2px 9px rgba(255,255,255,.8); }
+.community-fans-profile-categories button strong { font:600 19px 'Cormorant Garamond',Georgia,serif; color:#76635e; }
+.community-fans-profile-categories button small { color:#9b866e !important; font-size:13px !important; }
+.community-fans-profile-categories button.active {
+  border-color:#e5a5aa !important;
+  background:linear-gradient(135deg,rgba(247,213,214,.84),rgba(255,248,235,.82),rgba(216,235,225,.82)) !important;
+  box-shadow:0 0 0 2px rgba(229,165,170,.13),0 7px 22px rgba(171,131,124,.13) !important;
+}
+.community-fans-accordion {
+  background:rgba(255,252,245,.24) !important;
+  border:1px solid rgba(255,255,255,.82) !important;
+  box-shadow:0 8px 26px rgba(128,112,92,.08) !important;
+  color:#514d47 !important;
+}
+.community-fans-accordion h3 { color:#b77f82 !important; font-size:25px !important; }
+.community-fans-favorite-tabs button {
+  background:rgba(255,255,255,.52) !important;
+  color:#655b53 !important;
+  border-color:rgba(255,255,255,.94) !important;
+  font-size:15px !important;
+}
+.community-fans-favorite-tabs button.active { background:rgba(246,211,214,.78) !important; color:#8d626d !important; border-color:#e7a5ae !important; }
+.community-fans-favorite-grid { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:16px !important; }
+.community-fans-favorite-card {
+  background:rgba(255,252,245,.48) !important;
+  border:1px solid rgba(255,255,255,.92) !important;
+  color:#5e554f !important;
+  box-shadow:0 6px 18px rgba(130,111,91,.09) !important;
+}
+.community-fans-favorite-card strong { color:#62564f !important; font-size:18px !important; }
+.community-fans-favorite-card>small { color:#8b8172 !important; font-size:13px !important; }
+.community-fans-favorite-image { background:linear-gradient(135deg,#e9d5d5,#d9e5dc,#e9dfc7) !important; }
+.community-fans-favorite-grid.favorite-quote {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch;
+  gap:22px !important;
+}
+.community-fans-favorite-card.favorite-card-quote {
+  min-width:0;
+  min-height:340px;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:visible;
+}
+.community-fans-quote-paper {
+  width:100%;
+  height:100%;
+  min-height:340px !important;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+  padding:55px 54px 42px !important;
+  background-image:url('./community-quote-paper.png') !important;
+  background-size:100% 100% !important;
+  background-position:center;
+  background-repeat:no-repeat;
+  color:#554a49 !important;
+  text-align:center;
+}
+.community-fans-quote-paper span {
+  max-width:92%;
+  color:#51494a !important;
+  font:italic 24px/1.48 'Cormorant Garamond',Georgia,serif !important;
+  overflow-wrap:anywhere;
+}
+.community-fans-quote-paper small {
+  color:#a47778 !important;
+  font:17px 'Cormorant Garamond',Georgia,serif !important;
+}
+.community-fans-playlist-grid article,.community-fans-film-card {
+  background:rgba(255,251,242,.48) !important;
+  border:1px solid rgba(255,255,255,.92) !important;
+  box-shadow:0 7px 22px rgba(132,112,91,.10) !important;
+}
+.community-fans-playlist-head,.community-fans-film-head { color:#5e554f !important; }
+.community-fans-playlist-info strong,.community-fans-film-head strong { color:#65574f !important; font-size:19px !important; }
+.community-fans-playlist-info small,.community-fans-film-head small { color:#8b806f !important; font-size:13px !important; }
+.community-fans-track-row { color:#574e49 !important; border-bottom-color:rgba(179,145,121,.2) !important; }
+.community-fans-track-copy strong { color:#5a4f49 !important; font-size:17px !important; }
+.community-fans-track-copy small,.community-fans-track-row time { color:#8c7e70 !important; font-size:12px !important; }
+.community-fans-track-row button,.community-fans-play-all { background:rgba(247,218,216,.65) !important; color:#9b6c70 !important; border-color:#e5b4ad !important; }
+.community-fans-badges span { background:rgba(255,255,255,.62) !important; color:#88704e !important; border:1px solid rgba(255,255,255,.95) !important; font-size:15px !important; }
+.community-fans-motto { background:rgba(255,255,255,.25) !important; color:#8a6d7d !important; border-left-color:#b5d6dc !important; }
+.community-fans-more { background:rgba(255,252,245,.56) !important; color:#75675c !important; border-color:#fff !important; }
+.community-fans-loading,.community-fans-empty,.community-fans-error,.community-fans-no-items { color:#655b53 !important; font-size:16px !important; }
+@media(max-width:760px) {
+  .community-fans-grid { grid-template-columns:repeat(2,minmax(130px,1fr)) !important; gap:22px 12px !important; }
+  .community-fans-profile-categories { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .community-fans-favorite-grid.favorite-quote { grid-template-columns:1fr !important; }
+  .community-fans-favorite-card.favorite-card-quote,.community-fans-quote-paper { min-height:290px !important; }
+  .community-fans-quote-paper { padding:45px 34px 34px !important; }
+  .community-fans-quote-paper span { font-size:21px !important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .community-fans-ambient i { animation:none !important; }
+}
+
+
+/* --- Visual refinement: community palette, per-media proportions --- */
+.community-fans-page {
+  background: transparent !important;
+}
+.community-fans-ambient i {
+  width: 3px !important;
+  height: 3px !important;
+  opacity: .42 !important;
+  filter: blur(1px);
+  box-shadow: 0 0 9px 3px rgba(255,226,169,.42) !important;
+}
+.community-fans-avatar.no-avatar {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.92), transparent 40%),
+    linear-gradient(135deg, #f6d8d8 0%, #e8d8e9 48%, #d8e9e2 100%) !important;
+}
+.community-fans-avatar.no-avatar .community-fans-avatar-initial {
+  position: relative;
+  z-index: 2;
+  color: #fffaf4;
+  text-shadow: 0 1px 8px rgba(172,126,148,.42);
+}
+.community-fans-avatar.no-avatar .community-fans-avatar-dragonfly {
+  position: absolute;
+  z-index: 1;
+  width: 82%;
+  height: 82%;
+  inset: 9%;
+  object-fit: contain;
+  opacity: .22;
+  filter: drop-shadow(0 0 7px rgba(221,174,106,.85));
+  pointer-events: none;
+}
+.community-fans-expanded {
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(250,209,215,.32), transparent 42%),
+    radial-gradient(ellipse at 92% 88%, rgba(195,226,215,.36), transparent 46%),
+    rgba(255,250,244,.34) !important;
+  border-color: rgba(255,255,255,.94) !important;
+  box-shadow: 0 14px 42px rgba(156,119,130,.13),
+              0 0 22px rgba(240,180,190,.14),
+              inset 0 1px 0 rgba(255,255,255,.76) !important;
+  backdrop-filter: blur(12px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+}
+.community-fans-profile-categories button {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255,255,255,.74), transparent 46%),
+    linear-gradient(135deg, rgba(250,213,216,.56), rgba(255,250,238,.58) 52%, rgba(203,229,218,.60)) !important;
+  box-shadow: 0 7px 24px rgba(166,126,132,.12),
+              0 0 17px rgba(242,181,190,.16),
+              inset 0 1px 0 rgba(255,255,255,.88) !important;
+  backdrop-filter: blur(9px) saturate(125%);
+  -webkit-backdrop-filter: blur(9px) saturate(125%);
+}
+.community-fans-profile-categories button:hover,
+.community-fans-profile-categories button.active {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(235,166,183,.5),
+              0 0 24px rgba(232,159,184,.28),
+              0 10px 25px rgba(154,126,143,.15) !important;
+}
+.community-fans-accordion {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(249,213,216,.22), transparent 48%),
+    radial-gradient(ellipse at 100% 100%, rgba(202,230,219,.25), transparent 48%),
+    rgba(255,251,245,.30) !important;
+  border-color: rgba(255,255,255,.92) !important;
+  backdrop-filter: blur(11px) saturate(120%);
+  -webkit-backdrop-filter: blur(11px) saturate(120%);
+  box-shadow: 0 10px 30px rgba(155,125,120,.11),
+              0 0 20px rgba(235,181,189,.13),
+              inset 0 1px 0 rgba(255,255,255,.70) !important;
+}
+.community-fans-favorite-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 190px)) !important;
+  justify-content: start !important;
+  align-items: start !important;
+  gap: 18px !important;
+}
+.community-fans-favorite-card {
+  overflow: hidden;
+  border-radius: 18px !important;
+  background: rgba(255,252,246,.52) !important;
+  box-shadow: 0 7px 22px rgba(152,122,112,.12),
+              0 0 15px rgba(240,190,192,.12) !important;
+}
+.community-fans-favorite-image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border-radius: 13px;
+}
+.community-fans-favorite-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+/* Book and volume covers: portrait 9:16, image fills the frame without a colored mat. */
+.community-fans-favorite-grid.favorite-book,
+.community-fans-favorite-grid.favorite-volume {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 178px)) !important;
+}
+.community-fans-favorite-card.favorite-card-book .community-fans-favorite-image,
+.community-fans-favorite-card.favorite-card-volume .community-fans-favorite-image {
+  aspect-ratio: 9 / 16 !important;
+  background: transparent !important;
+  border-radius: 12px !important;
+}
+.community-fans-favorite-card.favorite-card-book .community-fans-favorite-image img,
+.community-fans-favorite-card.favorite-card-volume .community-fans-favorite-image img {
+  object-fit: cover !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* Tracks: square album artwork. */
+.community-fans-favorite-grid.favorite-track {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 178px)) !important;
+}
+.community-fans-favorite-card.favorite-card-track .community-fans-favorite-image {
+  aspect-ratio: 1 / 1 !important;
+}
+/* Characters: portrait cards; videos: landscape posters. */
+.community-fans-favorite-card.favorite-card-character .community-fans-favorite-image {
+  aspect-ratio: 3 / 4 !important;
+}
+.community-fans-favorite-card.favorite-card-video .community-fans-favorite-image {
+  aspect-ratio: 16 / 9 !important;
+}
+.community-fans-favorite-card.favorite-card-video .community-fans-favorite-image img {
+  object-fit: cover !important;
+}
+@media (max-width: 700px) {
+  .community-fans-favorite-grid,
+  .community-fans-favorite-grid.favorite-book,
+  .community-fans-favorite-grid.favorite-volume,
+  .community-fans-favorite-grid.favorite-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+
+/* FINAL FIX: restore the original watercolor paper background on the Fans page.
+   The transparent override must not expose the dark global/body background. */
+.community-page-v2.community-fans-page {
+  background-color: #f3eddf !important;
+  background-image: url("./community-background.png") !important;
+  background-position: center center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: #645b53 !important;
+}
+.community-page-v2.community-fans-page .community-v2-texture {
+  background: transparent !important;
+}
+
+/* Six single translucent pastel fills. No gradients inside the member circles:
+   the watercolor paper texture remains visible through the tint. */
+.community-fans-avatar.no-avatar {
+  background-image: none !important;
+  backdrop-filter: blur(0) !important;
+  -webkit-backdrop-filter: blur(0) !important;
+}
+.community-fans-avatar.palette-0 { background-color: rgba(246, 183, 198, .48) !important; }
+.community-fans-avatar.palette-1 { background-color: rgba(202, 184, 229, .48) !important; }
+.community-fans-avatar.palette-2 { background-color: rgba(174, 213, 193, .48) !important; }
+.community-fans-avatar.palette-3 { background-color: rgba(174, 207, 229, .48) !important; }
+.community-fans-avatar.palette-4 { background-color: rgba(242, 202, 166, .48) !important; }
+.community-fans-avatar.palette-5 { background-color: rgba(224, 216, 157, .48) !important; }
+
+.community-fans-avatar.no-avatar .community-fans-avatar-initial {
+  color: #fff !important;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: 54px !important;
+  font-weight: 500 !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,.98),
+    0 0 9px var(--fan-glow),
+    0 0 19px var(--fan-glow),
+    0 0 31px var(--fan-glow-soft) !important;
+}
+
+/* Keep the neon ring; remove any inherited fill gradient from the circle itself. */
+.community-fans-avatar {
+  background-image: none;
+  border-color: rgba(255,255,255,.98) !important;
+}
+
+/* Filter pills stay light on the paper background; the color is in their glow,
+   not a grey translucent fill. */
+.community-fans-filters button,
+.community-fans-search {
+  color: #76675d !important;
+  background: rgba(255, 250, 242, .70) !important;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.72),
+    0 0 9px rgba(239, 166, 188, .24),
+    0 0 17px rgba(181, 194, 205, .18),
+    0 4px 14px rgba(132, 112, 104, .09),
+    inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+.community-fans-filters button.active {
+  color: #8d626d !important;
+  background: rgba(247, 213, 218, .82) !important;
+  box-shadow:
+    0 0 0 1px rgba(238, 166, 187, .58),
+    0 0 10px rgba(239, 150, 180, .48),
+    0 0 22px rgba(239, 150, 180, .26),
+    0 5px 16px rgba(155, 117, 126, .12) !important;
+}
+.community-fans-search input {
+  color: #675d54 !important;
+}
+.community-fans-search input::placeholder {
+  color: #8c8177 !important;
+}
+
+
+/* === Fans: jemný 3D neon, průsvitné pastelové kruhy a Biro ovládací prvky === */
+/* Paleta je stabilně odvozená od ID člena v JSX, takže se při překreslení nemění. */
+.community-fans-avatar.palette-0 { --fan-glow: rgba(246, 157, 183, .82); --fan-glow-soft: rgba(246, 157, 183, .42); }
+.community-fans-avatar.palette-1 { --fan-glow: rgba(190, 157, 224, .82); --fan-glow-soft: rgba(190, 157, 224, .42); }
+.community-fans-avatar.palette-2 { --fan-glow: rgba(143, 199, 171, .84); --fan-glow-soft: rgba(143, 199, 171, .44); }
+.community-fans-avatar.palette-3 { --fan-glow: rgba(143, 190, 224, .84); --fan-glow-soft: rgba(143, 190, 224, .44); }
+.community-fans-avatar.palette-4 { --fan-glow: rgba(235, 183, 132, .84); --fan-glow-soft: rgba(235, 183, 132, .44); }
+.community-fans-avatar.palette-5 { --fan-glow: rgba(213, 202, 126, .84); --fan-glow-soft: rgba(213, 202, 126, .44); }
+
+.community-fans-avatar {
+  position: relative !important;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, .58) !important;
+  border-radius: 50% !important;
+  background-image: none !important;
+  box-shadow:
+    0 0 5px 1px var(--fan-glow, rgba(226, 183, 151, .72)),
+    0 0 15px 3px var(--fan-glow-soft, rgba(226, 183, 151, .34)),
+    0 9px 22px rgba(93, 83, 76, .13),
+    inset 0 2px 8px rgba(255, 255, 255, .52),
+    inset 0 -9px 18px rgba(105, 99, 112, .08) !important;
+  transition: transform .28s ease, box-shadow .28s ease, filter .28s ease !important;
+}
+.community-fans-avatar::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 3px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 5px rgba(255, 255, 255, .42),
+    inset 0 -2px 8px rgba(92, 82, 91, .07);
+}
+.community-fans-avatar.no-avatar.palette-0 { background-color: rgba(246, 183, 198, .34) !important; }
+.community-fans-avatar.no-avatar.palette-1 { background-color: rgba(202, 184, 229, .34) !important; }
+.community-fans-avatar.no-avatar.palette-2 { background-color: rgba(174, 213, 193, .34) !important; }
+.community-fans-avatar.no-avatar.palette-3 { background-color: rgba(174, 207, 229, .34) !important; }
+.community-fans-avatar.no-avatar.palette-4 { background-color: rgba(242, 202, 166, .34) !important; }
+.community-fans-avatar.no-avatar.palette-5 { background-color: rgba(224, 216, 157, .34) !important; }
+
+.community-fans-avatar.no-avatar .community-fans-avatar-initial {
+  color: #fff !important;
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, .98),
+    0 0 9px var(--fan-glow),
+    0 0 19px var(--fan-glow-soft) !important;
+}
+.community-fans-avatar.no-avatar .community-fans-avatar-dragonfly {
+  width: 94% !important;
+  height: 94% !important;
+  inset: 3% !important;
+  opacity: .58 !important;
+  mix-blend-mode: multiply;
+  filter:
+    sepia(.2)
+    saturate(1.65)
+    drop-shadow(0 0 2px rgba(255, 225, 157, .98))
+    drop-shadow(0 0 7px rgba(204, 151, 58, .78))
+    drop-shadow(0 0 13px rgba(224, 184, 104, .42)) !important;
+}
+
+/* Přezdívka: stejný rukopisný Biro jako ručně psané nadpisy Komunity. */
+.community-fans-member strong {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: .015em;
+  color: #bd829e !important;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, .95),
+    0 0 7px rgba(238, 164, 190, .72),
+    0 0 15px rgba(238, 164, 190, .42) !important;
+}
+
+/* Horní filtrovací pilulky a hledání: Biro + barevné, ale měkké neonové okraje. */
+.community-fans-filters button,
+.community-fans-search,
+.community-fans-search input {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: 16px !important;
+  letter-spacing: .01em;
+}
+.community-fans-filters button,
+.community-fans-search {
+  border: 1px solid rgba(255, 255, 255, .88) !important;
+  background: rgba(255, 250, 244, .56) !important;
+  box-shadow:
+    0 0 5px rgba(255, 255, 255, .92),
+    0 0 10px rgba(239, 166, 188, .34),
+    0 0 18px rgba(177, 198, 220, .24),
+    0 5px 16px rgba(132, 112, 104, .09),
+    inset 0 1px 0 rgba(255, 255, 255, .94) !important;
+  backdrop-filter: blur(10px) saturate(118%);
+  -webkit-backdrop-filter: blur(10px) saturate(118%);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.community-fans-filters button:hover,
+.community-fans-search:focus-within {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 7px rgba(255, 255, 255, .98),
+    0 0 13px rgba(239, 166, 188, .52),
+    0 0 23px rgba(177, 198, 220, .34),
+    0 7px 18px rgba(132, 112, 104, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .96) !important;
+}
+.community-fans-filters button.active {
+  background: rgba(247, 213, 218, .66) !important;
+  border-color: rgba(239, 166, 188, .86) !important;
+  box-shadow:
+    0 0 6px rgba(255, 255, 255, .98),
+    0 0 12px rgba(239, 150, 180, .58),
+    0 0 25px rgba(239, 150, 180, .34),
+    0 5px 16px rgba(155, 117, 126, .12),
+    inset 0 1px 0 rgba(255, 255, 255, .94) !important;
+}
+.community-fans-search input {
+  color: #675d54 !important;
+}
+.community-fans-search input::placeholder {
+  color: #8c8177 !important;
+  opacity: .9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-fans-avatar,
+  .community-fans-filters button,
+  .community-fans-search {
+    transition: none !important;
+  }
+}
+
+/* Search field aligned to exactly the same pill height as the member filters. */
+.community-fans-filters button,
+.community-fans-search {
+  box-sizing: border-box !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+.community-fans-search {
+  min-width: 210px;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+.community-fans-search input {
+  min-width: 0;
+  height: 100%;
+  line-height: 1 !important;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+}
+.community-fans-filters button {
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+}
+
+/* === Rozbalený profil přebírá pastelovou barvu avatara konkrétního člena === */
+.community-fans-member-wrap:has(.community-fans-avatar.palette-0) .community-fans-expanded {
+  --profile-tint: 246, 183, 198;
+  --profile-glow: 246, 157, 183;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-1) .community-fans-expanded {
+  --profile-tint: 202, 184, 229;
+  --profile-glow: 190, 157, 224;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-2) .community-fans-expanded {
+  --profile-tint: 174, 213, 193;
+  --profile-glow: 143, 199, 171;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-3) .community-fans-expanded {
+  --profile-tint: 174, 207, 229;
+  --profile-glow: 143, 190, 224;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-4) .community-fans-expanded {
+  --profile-tint: 242, 202, 166;
+  --profile-glow: 235, 183, 132;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-5) .community-fans-expanded {
+  --profile-tint: 224, 216, 157;
+  --profile-glow: 213, 202, 126;
+}
+.community-fans-expanded {
+  background: rgba(var(--profile-tint, 224, 216, 157), .10) !important;
+  border: 1px solid rgba(255, 255, 255, .72) !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--profile-glow, 213, 202, 126), .22),
+    0 0 24px rgba(var(--profile-glow, 213, 202, 126), .17),
+    0 12px 34px rgba(93, 83, 76, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .48) !important;
+  backdrop-filter: blur(3px) saturate(108%) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(108%) !important;
+}
+
+/* Přezdívky: bílé Biro písmo se září v barvě příslušného avatara. */
+.community-fans-member strong {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, .98),
+    0 0 7px var(--fan-glow, rgba(246, 157, 183, .85)),
+    0 0 16px var(--fan-glow-soft, rgba(246, 157, 183, .55)),
+    0 0 25px rgba(255, 255, 255, .22) !important;
+}
+
+
+/* Jména členů: větší Biro Script Plus a glow přesně podle barvy jejich avataru. */
+.community-fans-member strong {
+  display: block;
+  margin-top: 2px;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: 29px !important;
+  line-height: 1.22 !important;
+  font-weight: 400 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, .98),
+    0 0 8px var(--member-name-glow, rgba(246, 157, 183, .9)),
+    0 0 17px var(--member-name-glow-soft, rgba(246, 157, 183, .62)),
+    0 0 27px var(--member-name-glow-soft, rgba(246, 157, 183, .42)) !important;
+}
+.community-fans-member-wrap:has(.community-fans-avatar.palette-0) .community-fans-member strong { --member-name-glow: rgba(246, 157, 183, .95); --member-name-glow-soft: rgba(246, 157, 183, .62); }
+.community-fans-member-wrap:has(.community-fans-avatar.palette-1) .community-fans-member strong { --member-name-glow: rgba(190, 157, 224, .95); --member-name-glow-soft: rgba(190, 157, 224, .62); }
+.community-fans-member-wrap:has(.community-fans-avatar.palette-2) .community-fans-member strong { --member-name-glow: rgba(143, 199, 171, .96); --member-name-glow-soft: rgba(143, 199, 171, .64); }
+.community-fans-member-wrap:has(.community-fans-avatar.palette-3) .community-fans-member strong { --member-name-glow: rgba(143, 190, 224, .96); --member-name-glow-soft: rgba(143, 190, 224, .64); }
+.community-fans-member-wrap:has(.community-fans-avatar.palette-4) .community-fans-member strong { --member-name-glow: rgba(235, 183, 132, .96); --member-name-glow-soft: rgba(235, 183, 132, .64); }
+.community-fans-member-wrap:has(.community-fans-avatar.palette-5) .community-fans-member strong { --member-name-glow: rgba(213, 202, 126, .96); --member-name-glow-soft: rgba(213, 202, 126, .64); }
+
+@media (max-width: 760px) {
+  .community-fans-member strong { font-size: 22px !important; }
+}
+
+/* Quote panel: white neon lettering with oversized quote marks at both edges. */
+.community-fans-motto {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-height: 118px !important;
+  margin: 16px 0 0 !important;
+  padding: 26px clamp(58px, 8vw, 116px) !important;
+  border-left: 2px solid rgba(164, 226, 231, .78) !important;
+  border-right: 2px solid rgba(164, 226, 231, .38) !important;
+  background: rgba(255, 255, 255, .16) !important;
+  color: #fff !important;
+  text-align: center !important;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+  font-size: clamp(23px, 2.15vw, 34px) !important;
+  font-style: normal !important;
+  line-height: 1.35 !important;
+  text-shadow:
+    0 0 4px rgba(255,255,255,.98),
+    0 0 10px rgba(255,255,255,.88),
+    0 0 20px rgba(231,174,203,.72),
+    0 0 34px rgba(163,211,225,.48) !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+.community-fans-motto::before,
+.community-fans-motto::after {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-54%) !important;
+  color: #fff !important;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+  font-size: clamp(64px, 7vw, 104px) !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  line-height: .7 !important;
+  text-shadow:
+    0 0 5px rgba(255,255,255,1),
+    0 0 13px rgba(255,255,255,.95),
+    0 0 26px rgba(238,174,204,.88),
+    0 0 42px rgba(160,211,230,.62) !important;
+  pointer-events: none !important;
+}
+.community-fans-motto::before {
+  content: '“' !important;
+  left: clamp(15px, 3vw, 42px) !important;
+}
+.community-fans-motto::after {
+  content: '”' !important;
+  right: clamp(15px, 3vw, 42px) !important;
+}
+@media (max-width: 700px) {
+  .community-fans-motto {
+    min-height: 96px !important;
+    padding: 24px 48px !important;
+    font-size: clamp(20px, 5vw, 27px) !important;
+  }
+  .community-fans-motto::before,
+  .community-fans-motto::after {
+    font-size: 58px !important;
+  }
+}
+/* Citát v rozbaleném profilu – větší text a neon podle barvy avatara */
+.community-fans-motto {
+  position: relative !important;
+  color: #fff !important;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+  font-size: clamp(30px, 3vw, 46px) !important;
+  line-height: 1.35 !important;
+  font-weight: 400 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 9px var(--fan-glow, rgba(239, 166, 188, .9)),
+    0 0 20px var(--fan-glow, rgba(239, 166, 188, .75)),
+    0 0 36px var(--fan-glow-soft, rgba(239, 166, 188, .5)) !important;
+}
+
+/* Barva záře podle barevného kruhu vybraného uživatele */
+.community-fans-grid:has(.community-fans-member.selected .palette-0) .community-fans-expanded {
+  --fan-glow: rgba(246, 145, 180, .95);
+  --fan-glow-soft: rgba(246, 145, 180, .55);
+}
+
+.community-fans-grid:has(.community-fans-member.selected .palette-1) .community-fans-expanded {
+  --fan-glow: rgba(190, 145, 235, .95);
+  --fan-glow-soft: rgba(190, 145, 235, .55);
+}
+
+.community-fans-grid:has(.community-fans-member.selected .palette-2) .community-fans-expanded {
+  --fan-glow: rgba(125, 205, 165, .95);
+  --fan-glow-soft: rgba(125, 205, 165, .55);
+}
+
+.community-fans-grid:has(.community-fans-member.selected .palette-3) .community-fans-expanded {
+  --fan-glow: rgba(120, 190, 235, .95);
+  --fan-glow-soft: rgba(120, 190, 235, .55);
+}
+
+.community-fans-grid:has(.community-fans-member.selected .palette-4) .community-fans-expanded {
+  --fan-glow: rgba(245, 175, 115, .95);
+  --fan-glow-soft: rgba(245, 175, 115, .55);
+}
+
+.community-fans-grid:has(.community-fans-member.selected .palette-5) .community-fans-expanded {
+  --fan-glow: rgba(220, 205, 115, .95);
+  --fan-glow-soft: rgba(220, 205, 115, .55);
+}
+/* Citát – sytá barva a bílý neon */
+.community-fans-motto {
+  color: var(--fan-glow, #e58ba9) !important;
+  font-size: clamp(34px, 3.4vw, 52px) !important;
+  font-weight: 600 !important;
+
+  text-shadow:
+    0 0 2px #ffffff,
+    0 0 5px #ffffff,
+    0 0 11px rgba(255, 255, 255, 0.95),
+    0 0 20px rgba(255, 255, 255, 0.75),
+    0 0 32px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Sytější odstíny jednotlivých uživatelů */
+.community-fans-grid:has(.palette-0) .community-fans-expanded {
+  --fan-glow: #e65d91;
+}
+
+.community-fans-grid:has(.palette-1) .community-fans-expanded {
+  --fan-glow: #a477d8;
+}
+
+.community-fans-grid:has(.palette-2) .community-fans-expanded {
+  --fan-glow: #36a978;
+}
+
+.community-fans-grid:has(.palette-3) .community-fans-expanded {
+  --fan-glow: #369bd1;
+}
+
+.community-fans-grid:has(.palette-4) .community-fans-expanded {
+  --fan-glow: #e58b45;
+}
+
+.community-fans-grid:has(.palette-5) .community-fans-expanded {
+  --fan-glow: #b3a02e;
+}
+
+/* Velké uvozovky – čistě bílý neon */
+.community-fans-quote-mark {
+  color: #ffffff !important;
+  text-shadow:
+    0 0 3px #ffffff,
+    0 0 9px #ffffff,
+    0 0 18px rgba(255, 255, 255, 0.9),
+    0 0 30px rgba(255, 255, 255, 0.65) !important;
+}
+/* =========================================
+   PROFIL ČLENA – DUHOVÝ NEON
+   ========================================= */
+
+/* Avatar – výrazný duhový neonový kruh */
+.community-fans-profile-avatar {
+  border: 3px solid transparent !important;
+  background:
+    linear-gradient(#dfc9c1, #dfc9c1) padding-box,
+    conic-gradient(
+      from 0deg,
+      #ff9eb5,
+      #ffd69a,
+      #e9e99e,
+      #a8dfc1,
+      #9ed9ee,
+      #c4a9f1,
+      #f1a9d3,
+      #ff9eb5
+    ) border-box !important;
+
+  box-shadow:
+    0 0 5px rgba(255,255,255,.95),
+    0 0 12px rgba(255,150,190,.8),
+    0 0 22px rgba(177,166,238,.65),
+    0 0 34px rgba(143,211,219,.42),
+    0 0 48px rgba(255,205,153,.28) !important;
+}
+
+/* Jméno vlastníka – Biro, barevné a zářivé */
+.community-fans-profile-intro h2 {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: clamp(32px, 2.8vw, 42px) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+
+  background: linear-gradient(
+    100deg,
+    #df8da9 0%,
+    #d8a1d5 35%,
+    #91bdc7 70%,
+    #c5a0d7 100%
+  ) !important;
+
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+
+  filter:
+    drop-shadow(0 0 3px rgba(255,255,255,.95))
+    drop-shadow(0 0 7px rgba(235,165,197,.75))
+    drop-shadow(0 0 13px rgba(171,190,226,.45));
+}
+
+/* Popis a text pod jménem – zlatý */
+.community-fans-profile-intro p {
+  color: #1dd651 !important;
+  text-shadow: 0 0 5px rgba(255,239,195,.65) !important;
+}
+
+.community-fans-profile-intro span,
+.community-fans-profile-intro small {
+  color: #a88b58 !important;
+}
+
+/* Kategorie – velká písmena, bílé nápisy */
+.community-fans-profile-categories button {
+  text-transform: uppercase !important;
+  letter-spacing: .09em !important;
+
+  color: #fff !important;
+  background: rgba(255,255,255,.30) !important;
+
+  box-shadow:
+    0 0 5px rgba(255,255,255,.85),
+    0 0 11px rgba(242,165,194,.27),
+    0 0 17px rgba(170,184,229,.22),
+    0 0 23px rgba(157,220,203,.16),
+    inset 0 1px 0 rgba(255,255,255,.9) !important;
+
+  text-shadow:
+    0 0 3px rgba(255,255,255,.95),
+    0 0 8px rgba(239,174,205,.55),
+    0 0 13px rgba(174,192,231,.35) !important;
+}
+
+/* Názvy kategorií */
+.community-fans-profile-categories button strong {
+  color: #fff !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 19px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+
+  text-shadow:
+    0 0 3px #fff,
+    0 0 8px rgba(239,174,205,.65),
+    0 0 15px rgba(174,192,231,.4) !important;
+}
+
+/* Symboly – bílé s neonovou září */
+.community-fans-category-icon {
+  color: #fff !important;
+  font-size: 35px !important;
+
+  filter:
+    drop-shadow(0 0 3px rgba(255,255,255,1))
+    drop-shadow(0 0 7px rgba(255,255,255,.9))
+    drop-shadow(0 0 13px rgba(238,166,201,.8))
+    drop-shadow(0 0 20px rgba(165,194,231,.55));
+}
+
+/* Jemnější duhová záře při najetí */
+.community-fans-profile-categories button:hover,
+.community-fans-profile-categories button.active {
+  box-shadow:
+    0 0 5px rgba(255,255,255,1),
+    0 0 13px rgba(246,155,190,.55),
+    0 0 24px rgba(179,166,232,.42),
+    0 0 32px rgba(151,218,209,.3),
+    inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+/* === Tmavší, lépe čitelný rozbalený profil === */
+
+.community-fans-expanded {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(91, 76, 83, .16),
+      rgba(91, 76, 83, .10)
+    ),
+    rgba(var(--profile-tint, 202, 184, 229), .30) !important;
+
+  border: 1px solid rgba(255,255,255,.82) !important;
+
+  box-shadow:
+    0 0 0 1px rgba(var(--profile-glow, 190,157,224), .30),
+    0 0 22px rgba(var(--profile-glow, 190,157,224), .22),
+    0 14px 38px rgba(75, 62, 70, .14),
+    inset 0 1px 0 rgba(255,255,255,.65) !important;
+
+  backdrop-filter: blur(2px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(115%) !important;
+}
+
+/* Lepší kontrast textů uvnitř profilu */
+.community-fans-profile-intro p {
+  color: #65544d !important;
+  text-shadow: 0 1px 3px rgba(255,255,255,.45) !important;
+}
+
+.community-fans-profile-intro span,
+.community-fans-profile-intro small {
+  color: #8c754d !important;
+}
+
+/* Vnitřní kategorie – zachovat průhlednost */
+.community-fans-profile-categories button {
+  background: rgba(255,255,255,.38) !important;
+}
+
+/* Citát – lehce tmavší podklad pro lepší čitelnost */
+.community-fans-motto {
+  background: rgba(105, 89, 99, .09) !important;
+}
+/* === Zarovnání rozbaleného profilu === */
+.community-fans-expanded {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+/* Vnitřní obsah nesmí přetékat */
+.community-fans-expanded * {
+  box-sizing: border-box;
+}
+
+/* === Zlatý text pod jménem === */
+.community-fans-profile-intro p {
+  color: #f8faf5 !important;
+  font-size: 21px !important;
+  line-height: 1.55 !important;
+  font-weight: 500 !important;
+  text-shadow:
+    0 0 2px rgba(255, 239, 190, .9),
+    0 0 7px rgba(218, 177, 99, .35) !important;
+}
+
+/* Role a datum členství */
+.community-fans-profile-intro span,
+.community-fans-profile-intro small {
+  color: #a9874c !important;
+  font-size: 16px !important;
+  text-shadow: 0 0 5px rgba(255, 229, 174, .45) !important;
+}
+/* Jemné neonové pulzování symbolů */
+.community-fans-stat-icon {
+  animation: fansIconPulse 3s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, filter;
+}
+
+@keyframes fansIconPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.12);
+    filter: brightness(1.35);
+  }
+}
+
+/* Respektování omezení animací */
+@media (prefers-reduced-motion: reduce) {
+  .community-fans-stat-icon {
+    animation: none;
+  }
+}
+
+/* =========================================
+   HUDEBNÍ STOPY – BAREVNÉ ROZBALOVACÍ PLAYLISTY
+   ========================================= */
+.community-fans-playlists-accordion {
+  padding: 12px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 13px !important;
+  width: 100%;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-card {
+  --playlist-color: 246, 183, 198;
+  --playlist-accent: #c66f91;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  border-radius: 18px !important;
+  background: rgba(var(--playlist-color), .66) !important;
+  box-shadow: 0 5px 18px rgba(112,88,91,.10), 0 0 13px rgba(var(--playlist-color),.20), inset 0 1px 0 rgba(255,255,255,.75) !important;
+  backdrop-filter: blur(9px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(125%) !important;
+  transition: box-shadow .25s ease, background .25s ease !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-palette-0 { --playlist-color: 246,183,198; --playlist-accent: #c45e83; }
+.community-fans-playlists-accordion .community-fans-playlist-palette-1 { --playlist-color: 202,184,229; --playlist-accent: #8868b5; }
+.community-fans-playlists-accordion .community-fans-playlist-palette-2 { --playlist-color: 174,213,193; --playlist-accent: #548e75; }
+.community-fans-playlists-accordion .community-fans-playlist-palette-3 { --playlist-color: 174,207,229; --playlist-accent: #5286ad; }
+.community-fans-playlists-accordion .community-fans-playlist-palette-4 { --playlist-color: 242,202,166; --playlist-accent: #b77b49; }
+.community-fans-playlists-accordion .community-fans-playlist-palette-5 { --playlist-color: 224,216,157; --playlist-accent: #98883c; }
+
+.community-fans-playlists-accordion .community-fans-playlist-card:hover {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.85), 0 0 17px rgba(var(--playlist-color),.48), 0 8px 22px rgba(112,88,91,.12) !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 17px !important;
+  width: 100% !important;
+  min-height: 92px !important;
+  padding: 15px 20px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #594b4b !important;
+  text-align: left !important;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlist-note {
+  display: grid !important;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.45);
+  color: #dc83a7 !important;
+  font: 38px/1 Arial, sans-serif !important;
+  text-shadow: 0 0 3px #fff, 0 0 9px rgba(229,119,166,.8), 0 0 17px rgba(229,119,166,.45);
+  animation: communityPlaylistNoteSpin 8s linear infinite;
+}
+
+@keyframes communityPlaylistNoteSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-info {
+  display: grid !important;
+  flex: 1;
+  min-width: 0;
+  gap: 4px !important;
+  padding: 0 !important;
+  color: #594b4b !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-info strong {
+  color: #59464e !important;
+  font: 600 23px 'Cormorant Garamond', Georgia, serif !important;
+  text-shadow: 0 1px 2px rgba(255,255,255,.6) !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-info small {
+  color: #705e5b !important;
+  font: 15px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-info em {
+  color: var(--playlist-accent) !important;
+  font: italic 14px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-chevron {
+  flex: 0 0 auto;
+  color: var(--playlist-accent) !important;
+  font-size: 25px !important;
+  transition: transform .2s ease;
+}
+
+.community-fans-playlists-accordion .community-fans-playlist-card.is-open .community-fans-playlist-chevron {
+  transform: translateY(-2px);
+}
+
+.community-fans-playlists-accordion .community-fans-track-list {
+  padding: 9px 19px 17px !important;
+  border-top: 1px solid rgba(255,255,255,.65);
+  background: rgba(255,255,255,.27) !important;
+  animation: communityPlaylistOpen .22s ease-out;
+}
+
+@keyframes communityPlaylistOpen {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.community-fans-playlists-accordion .community-fans-track-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 48px;
+  padding: 7px 4px !important;
+  border-bottom: 1px solid rgba(255,255,255,.55) !important;
+  color: #594b4b !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-number {
+  flex: 0 0 28px;
+  color: var(--playlist-accent) !important;
+  font: 15px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.community-fans-playlists-accordion .community-fans-track-copy strong {
+  color: #55484a !important;
+  font: 600 17px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-copy small,
+.community-fans-playlists-accordion .community-fans-track-row time {
+  color: #776765 !important;
+  font: 13px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-row time {
+  font-size: 12px !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-row button,
+.community-fans-playlists-accordion .community-fans-play-all {
+  border: 1px solid rgba(255,255,255,.9) !important;
+  border-radius: 18px !important;
+  background: rgba(255,255,255,.55) !important;
+  color: var(--playlist-accent) !important;
+  cursor: pointer;
+}
+
+.community-fans-playlists-accordion .community-fans-track-row button {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  font-size: 13px !important;
+}
+
+.community-fans-playlists-accordion .community-fans-track-row button:hover,
+.community-fans-playlists-accordion .community-fans-play-all:hover {
+  background: rgba(255,255,255,.85) !important;
+}
+
+.community-fans-playlists-accordion .community-fans-play-all {
+  margin-top: 13px !important;
+  padding: 9px 16px !important;
+  font: 15px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+@media (max-width: 600px) {
+  .community-fans-playlists-accordion .community-fans-playlist-head {
+    min-height: 82px !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+  .community-fans-playlist-note {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 31px !important;
+  }
+  .community-fans-playlists-accordion .community-fans-playlist-info strong {
+    font-size: 19px !important;
+  }
+  .community-fans-playlists-accordion .community-fans-track-list {
+    padding: 8px 10px 14px !important;
+  }
+  .community-fans-playlists-accordion .community-fans-track-row {
+    gap: 7px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-fans-playlist-note {
+    animation: none !important;
+  }
+}
+
+
+
+/* =========================================
+   FILMOTEKA – ZELENE ROZBALOVACI SBIRKY
+   Navazuje na vzhled hudebnich playlistu, ale pouziva samostatnou zelenou paletu.
+   ========================================= */
+.community-fans-films-accordion {
+  padding: 12px 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.community-fans-films-accordion .community-fans-film-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 13px !important;
+  width: 100%;
+}
+
+.community-fans-films-accordion .community-fans-film-card {
+  --film-color: 174, 213, 193;
+  --film-accent: #548e75;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.96) !important;
+  border-radius: 18px !important;
+  background: rgba(var(--film-color), .68) !important;
+  box-shadow: 0 5px 18px rgba(79,112,91,.10), 0 0 13px rgba(var(--film-color),.23), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  backdrop-filter: blur(9px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(125%) !important;
+  transition: box-shadow .25s ease, background .25s ease !important;
+}
+
+.community-fans-films-accordion .community-fans-film-palette-0 { --film-color: 174,213,193; --film-accent: #477e65; }
+.community-fans-films-accordion .community-fans-film-palette-1 { --film-color: 190,222,190; --film-accent: #56834d; }
+.community-fans-films-accordion .community-fans-film-palette-2 { --film-color: 164,210,177; --film-accent: #3f8058; }
+.community-fans-films-accordion .community-fans-film-palette-3 { --film-color: 190,218,205; --film-accent: #548875; }
+.community-fans-films-accordion .community-fans-film-palette-4 { --film-color: 205,222,174; --film-accent: #788b43; }
+.community-fans-films-accordion .community-fans-film-palette-5 { --film-color: 166,211,194; --film-accent: #438775; }
+
+.community-fans-films-accordion .community-fans-film-card:hover {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 0 18px rgba(var(--film-color),.52), 0 8px 22px rgba(79,112,91,.13) !important;
+}
+
+.community-fans-films-accordion .community-fans-film-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 17px !important;
+  width: 100% !important;
+  min-height: 92px !important;
+  padding: 15px 20px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #46594c !important;
+  text-align: left !important;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-film-note {
+  display: grid !important;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.48);
+  color: #5b9c78 !important;
+  font: 34px/1 Arial, sans-serif !important;
+  text-shadow: 0 0 3px #fff, 0 0 9px rgba(93,163,121,.78), 0 0 17px rgba(93,163,121,.42);
+  animation: communityFilmIconPulse 3.8s ease-in-out infinite;
+}
+
+@keyframes communityFilmIconPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.10); filter: brightness(1.22); }
+}
+
+.community-fans-films-accordion .community-fans-film-info {
+  display: grid !important;
+  flex: 1;
+  min-width: 0;
+  gap: 4px !important;
+  padding: 0 !important;
+  color: #46594c !important;
+}
+
+.community-fans-films-accordion .community-fans-film-info strong {
+  color: #405d49 !important;
+  font: 600 23px 'Cormorant Garamond', Georgia, serif !important;
+  text-shadow: 0 1px 2px rgba(255,255,255,.68) !important;
+}
+
+.community-fans-films-accordion .community-fans-film-info small {
+  color: #5e7563 !important;
+  font: 15px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-films-accordion .community-fans-film-info em {
+  color: var(--film-accent) !important;
+  font: italic 14px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-films-accordion .community-fans-film-chevron {
+  flex: 0 0 auto;
+  color: var(--film-accent) !important;
+  font-size: 25px !important;
+  transition: transform .2s ease;
+}
+
+.community-fans-films-accordion .community-fans-film-card.is-open .community-fans-film-chevron {
+  transform: translateY(-2px);
+}
+
+.community-fans-films-accordion .community-fans-film-items {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px !important;
+  padding: 15px 19px 18px !important;
+  border-top: 1px solid rgba(255,255,255,.72);
+  background: rgba(255,255,255,.28) !important;
+  animation: communityPlaylistOpen .22s ease-out;
+}
+
+.community-fans-films-accordion .community-fans-film-items > a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  min-width: 0;
+  padding: 8px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.42) !important;
+  color: #46594c !important;
+  text-decoration: none !important;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.community-fans-films-accordion .community-fans-film-items > a:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,.72) !important;
+  box-shadow: 0 4px 14px rgba(70,112,83,.12);
+}
+
+.community-fans-films-accordion .community-fans-film-items > a img,
+.community-fans-film-poster-fallback {
+  display: grid;
+  flex: 0 0 76px;
+  width: 76px;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  object-fit: cover;
+  background: rgba(255,255,255,.55);
+  color: var(--film-accent);
+  font-size: 25px;
+}
+
+.community-fans-films-accordion .community-fans-film-item-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.community-fans-films-accordion .community-fans-film-item-copy strong {
+  overflow-wrap: anywhere;
+  color: #405846 !important;
+  font: 600 16px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-films-accordion .community-fans-film-item-copy small {
+  color: #6b806e !important;
+  font: 13px 'Cormorant Garamond', Georgia, serif !important;
+}
+
+.community-fans-films-accordion .community-fans-no-items {
+  color: #536d59 !important;
+}
+
+@media (max-width: 600px) {
+  .community-fans-films-accordion .community-fans-film-head {
+    min-height: 82px !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+  .community-fans-film-note {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 29px !important;
+  }
+  .community-fans-films-accordion .community-fans-film-info strong {
+    font-size: 19px !important;
+  }
+  .community-fans-films-accordion .community-fans-film-items {
+    grid-template-columns: 1fr;
+    padding: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-fans-film-note { animation: none !important; }
+}
+/* Bílá filmová klapka – kategorie */
+.community-fans-profile-categories button:nth-child(2)
+.community-fans-category-icon {
+  filter: grayscale(1) brightness(0) invert(1);
+  color: #fff !important;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 10px rgba(255,255,255,.9),
+    0 0 20px rgba(255,255,255,.55) !important;
+}
+
+/* Bílá klapka v rozbalené filmotéce */
+.community-fans-film-symbol {
+  filter: grayscale(1) brightness(0) invert(1);
+  color: #fff !important;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 10px rgba(255,255,255,.9),
+    0 0 18px rgba(255,255,255,.6) !important;
+}
+
+/* =========================================================
+   OBLÍBENÉ – kompaktní galerie, maximálně tři karty vedle sebe
+   ========================================================= */
+.community-fans-accordion .community-fans-favorite-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  justify-content: start !important;
+  align-items: start !important;
+  gap: 20px !important;
+  width: 100% !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+}
+
+.community-fans-accordion .community-fans-favorite-card {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+.community-fans-accordion .community-fans-favorite-image {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.community-fans-accordion .community-fans-favorite-image img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Zachovat správné proporce jednotlivých typů obálek. */
+.community-fans-accordion .favorite-card-book .community-fans-favorite-image,
+.community-fans-accordion .favorite-card-volume .community-fans-favorite-image {
+  aspect-ratio: 9 / 16 !important;
+}
+
+.community-fans-accordion .favorite-card-character .community-fans-favorite-image {
+  aspect-ratio: 3 / 4 !important;
+}
+
+.community-fans-accordion .favorite-card-track .community-fans-favorite-image {
+  aspect-ratio: 1 / 1 !important;
+}
+
+.community-fans-accordion .favorite-card-video .community-fans-favorite-image {
+  aspect-ratio: 16 / 9 !important;
+}
+
+/* Citáty také zůstávají v kompaktní třísloupcové mřížce. */
+.community-fans-accordion .community-fans-favorite-grid.favorite-quote {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+}
+
+.community-fans-accordion .community-fans-favorite-card.favorite-card-quote,
+.community-fans-accordion .community-fans-quote-paper {
+  min-width: 0 !important;
+  min-height: 250px !important;
+}
+
+/* Na menších obrazovkách dvě karty vedle sebe. */
+@media (max-width: 760px) {
+  .community-fans-accordion .community-fans-favorite-grid,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-book,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-volume,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-track,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-quote {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .community-fans-accordion .community-fans-favorite-grid,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-book,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-volume,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-track,
+  .community-fans-accordion .community-fans-favorite-grid.favorite-quote {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* =========================================================
+   POZADÍ PROFILU – pevné vůči viewportu, bez roztahování
+   při rozbalování obsahu profilu.
+   ========================================================= */
+.community-page-v2.community-fans-page {
+  position: relative !important;
+  isolation: isolate !important;
+  background: transparent !important;
+  background-image: none !important;
+  background-color: #f3eddf !important;
+}
+
+.community-page-v2.community-fans-page::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-color: #f3eddf !important;
+  background-image: url("./community-background.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.community-page-v2.community-fans-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* =========================================================
+   OBLÍBENÉ – fialová knihotéka
+   Rozložení karet zůstává beze změny.
+   ========================================================= */
+.community-fans-accordion:has(.community-fans-favorite-grid) {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(213,181,246,.24), transparent 48%),
+    radial-gradient(ellipse at 92% 100%, rgba(174,145,224,.20), transparent 48%),
+    rgba(249,244,255,.34) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow:
+    0 10px 30px rgba(105,76,139,.12),
+    inset 0 1px 0 rgba(255,255,255,.72) !important;
+}
+
+.community-fans-accordion:has(.community-fans-favorite-grid) .community-fans-favorite-tabs button {
+  color: #665477 !important;
+  background: rgba(249,243,255,.66) !important;
+  border-color: rgba(255,255,255,.96) !important;
+  box-shadow: 0 3px 12px rgba(119,87,153,.09) !important;
+}
+
+.community-fans-accordion:has(.community-fans-favorite-grid) .community-fans-favorite-tabs button.active {
+  color: #72518e !important;
+  background: rgba(224,203,246,.78) !important;
+  border-color: #c5a4e8 !important;
+  box-shadow: 0 0 14px rgba(190,151,235,.26) !important;
+}
+
+/* Karty jsou bez samostatných rámečků a barevných podkladů. */
+.community-fans-accordion .community-fans-favorite-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  overflow: visible !important;
+}
+
+.community-fans-accordion .community-fans-favorite-card:hover {
+  transform: translateY(-3px);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Knihy: větší bílý název s jasnou, ale čistou neonovou září. */
+.community-fans-accordion .favorite-card-book > strong {
+  display: block !important;
+  padding: 2px 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+  font-size: clamp(23px, 2vw, 30px) !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,.98),
+    0 0 9px rgba(226,202,255,.95),
+    0 0 18px rgba(190,145,244,.82),
+    0 0 30px rgba(157,111,221,.52) !important;
+}
+
+/* Svazky: písmo jako nadpis FANS a duhový přechod. */
+.community-fans-accordion .favorite-card-volume > strong {
+  display: block !important;
+  padding: 2px 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: transparent !important;
+  background-image: linear-gradient(
+    100deg,
+    #f3a8d7 0%,
+    #d9b1ff 24%,
+    #a9d8f1 48%,
+    #b8e5c6 68%,
+    #f5d59a 86%,
+    #f0a9c7 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive !important;
+  font-size: clamp(24px, 2.1vw, 32px) !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-shadow: 0 0 13px rgba(208,174,247,.35) !important;
+}
+
+/* Doplňkový text pod obálkou v jemné levandulové. */
+.community-fans-accordion .community-fans-favorite-card > small {
+  color: #9b86b2 !important;
+  text-align: center !important;
+}
+
+/* Fialový akcent kolem samotné obálky, bez změny její velikosti/poměru. */
+.community-fans-accordion .community-fans-favorite-image {
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 13px !important;
+  box-shadow:
+    0 7px 20px rgba(93,67,128,.16),
+    0 0 15px rgba(190,158,231,.16) !important;
+}
+
+.community-fans-accordion .community-fans-favorite-card:hover .community-fans-favorite-image {
+  box-shadow:
+    0 9px 24px rgba(93,67,128,.2),
+    0 0 22px rgba(190,158,231,.30) !important;
+}
+
+.community-fans-accordion .community-fans-no-items {
+  color: #756583 !important;
+}
+
+
+/* =========================================================
+   FINÁLNÍ TYPOGRAFIE OBLÍBENÝCH – Biro Script Plus
+   Vizuální tón odpovídá ručně psanému názvu Vespera.
+   ========================================================= */
+
+/* Samotný panel zůstává průsvitný; papírové pozadí stránky
+   se znovu propisuje i za rozbalenou knihotékou. */
+.community-fans-accordion:has(.community-fans-favorite-grid) {
+  background: rgba(255, 250, 244, .22) !important;
+  border-color: rgba(255,255,255,.78) !important;
+  box-shadow: 0 8px 26px rgba(128,112,92,.07) !important;
+  backdrop-filter: blur(3px) saturate(105%) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(105%) !important;
+}
+
+/* Všechny názvy a odkazy používají stejné rukopisné písmo jako Vespera. */
+.community-fans-accordion .community-fans-favorite-card strong,
+.community-fans-accordion .community-fans-parent-book-link {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  letter-spacing: .015em !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 4px !important;
+  display: block !important;
+}
+
+/* Knihy a svazky: jemná duha a světlá záře. */
+.community-fans-accordion .favorite-title-book,
+.community-fans-accordion .favorite-title-volume {
+  color: transparent !important;
+  background-image: linear-gradient(100deg,
+    #e7a5f4 0%, #c7a9ff 22%, #a9d9ff 44%,
+    #b8ebd0 64%, #f6dfaa 82%, #efaed4 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-size: clamp(24px, 2.1vw, 32px) !important;
+  text-shadow: 0 0 9px rgba(255,255,255,.88),
+               0 0 17px rgba(210,179,255,.65) !important;
+}
+
+/* Vespera si zachovává svůj bílý neonový podpis. */
+.community-fans-accordion .favorite-title-vespera {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+  font-size: clamp(25px, 2.2vw, 34px) !important;
+  text-shadow: 0 0 4px #fff,
+               0 0 12px rgba(255,255,255,.95),
+               0 0 23px rgba(232,203,255,.72) !important;
+}
+
+/* Postavy – teplá zlatá až medová záře. */
+.community-fans-accordion .favorite-title-character {
+  color: #ffe8a6 !important;
+  -webkit-text-fill-color: #ffe8a6 !important;
+  text-shadow: 0 0 4px rgba(255,244,199,.95),
+               0 0 12px rgba(255,205,93,.82),
+               0 0 24px rgba(227,155,44,.52) !important;
+  font-size: clamp(23px, 2vw, 30px) !important;
+}
+
+/* Písničky – rubínová a červená neonová záře. */
+.community-fans-accordion .favorite-title-track {
+  color: #ffd0d3 !important;
+  -webkit-text-fill-color: #ffd0d3 !important;
+  text-shadow: 0 0 4px rgba(255,235,235,.95),
+               0 0 12px rgba(255,105,119,.88),
+               0 0 24px rgba(205,37,64,.58) !important;
+  font-size: clamp(23px, 2vw, 30px) !important;
+}
+
+/* Videa – ledově modré písmo se světelným halo. */
+.community-fans-accordion .favorite-title-video {
+  color: #d8f1ff !important;
+  -webkit-text-fill-color: #d8f1ff !important;
+  text-shadow: 0 0 4px rgba(255,255,255,.98),
+               0 0 12px rgba(105,196,255,.88),
+               0 0 24px rgba(55,129,225,.60) !important;
+  font-size: clamp(23px, 2vw, 30px) !important;
+}
+
+/* Kniha uvedená pod písničkou/videem je samostatný skutečný proklik. */
+.community-fans-accordion .community-fans-parent-book-link {
+  width: fit-content !important;
+  max-width: 100% !important;
+  align-self: center !important;
+  margin: 0 auto !important;
+  color: transparent !important;
+  background-image: linear-gradient(100deg,
+    #e7a5f4 0%, #c7a9ff 22%, #a9d9ff 44%,
+    #b8ebd0 64%, #f6dfaa 82%, #efaed4 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-size: clamp(16px, 1.5vw, 20px) !important;
+  text-shadow: 0 0 8px rgba(255,255,255,.8),
+               0 0 14px rgba(197,164,244,.42) !important;
+  cursor: pointer !important;
+}
+.community-fans-accordion .community-fans-parent-book-link:hover {
+  filter: brightness(1.12) !important;
+  text-shadow: 0 0 10px rgba(255,255,255,.98),
+               0 0 19px rgba(197,164,244,.72) !important;
+}
+.community-fans-accordion .community-fans-parent-book-link.is-unlinked {
+  cursor: default !important;
+  opacity: .82;
+}
+
+/* Odkaz kolem obrázku a názvu nemění původní rozložení mřížky. */
+.community-fans-accordion .community-fans-favorite-main {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  color: inherit !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+.community-fans-accordion .community-fans-favorite-main:hover {
+  text-decoration: none !important;
+}
+.community-fans-accordion .community-fans-favorite-main:hover .community-fans-favorite-image {
+  filter: brightness(1.035);
+}
+.community-fans-accordion .community-fans-favorite-card > small {
+  color: #9b86b2 !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  text-align: center !important;
+}
+
+/* Kategorie profilu: stejné Biro písmo, barevné ladění podle sekce. */
+.community-fans-profile-categories button strong {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-size: clamp(20px, 1.7vw, 25px) !important;
+}
+.community-fans-profile-categories button:nth-child(1) strong {
+  color: #f2a2a8 !important;
+  text-shadow: 0 0 8px rgba(255,170,180,.58) !important;
+}
+.community-fans-profile-categories button:nth-child(2) strong {
+  color: #9bc9ee !important;
+  text-shadow: 0 0 8px rgba(128,190,245,.58) !important;
+}
+.community-fans-profile-categories button:nth-child(3) strong {
+  color: #d9b4f2 !important;
+  text-shadow: 0 0 8px rgba(201,160,244,.58) !important;
+}
+.community-fans-profile-categories button:nth-child(4) strong,
+.community-fans-profile-categories button:nth-child(5) strong {
+  color: #d7b36e !important;
+  text-shadow: 0 0 8px rgba(229,192,112,.52) !important;
+}
+
+/* Základní akordeon i stránka si ponechávají původní papírovou texturu. */
+.community-page-v2.community-fans-page::before {
+  background-color: #f3eddf !important;
+  background-image: url("./community-background.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+
+/* Záložky kategorií také přebírají rukopisný font a barvy svých sekcí. */
+.community-fans-accordion .community-fans-favorite-tabs button {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  font-size: 17px !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(2) {
+  color: #c99b42 !important;
+  text-shadow: 0 0 8px rgba(244,202,112,.48);
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(3) {
+  color: #d96d78 !important;
+  text-shadow: 0 0 8px rgba(255,126,139,.42);
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(4) {
+  color: #6ca9dc !important;
+  text-shadow: 0 0 8px rgba(117,185,241,.48);
+}
+
+
+/* =========================================================
+   FINÁLNÍ OPRAVA – bílé neonové kategorie + fialové knihy/svazky
+   Tyto deklarace jsou záměrně úplně na konci souboru, aby
+   přepsaly starší barevné varianty výše.
+   ========================================================= */
+
+/* Všech pět horních panelů: symbol, hlavní text i počitadlo bíle. */
+.community-fans-profile-categories button .community-fans-category-icon,
+.community-fans-profile-categories button strong,
+.community-fans-profile-categories button small {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,1),
+    0 0 9px rgba(255,255,255,.98),
+    0 0 18px rgba(255,255,255,.78),
+    0 0 29px rgba(255,255,255,.48) !important;
+}
+
+/* Sjednotit i případné emoji klapky do bílé světelné podoby. */
+.community-fans-profile-categories button .community-fans-category-icon {
+  filter: grayscale(1) brightness(2.4);
+}
+
+/* Knihy i jednotlivé svazky – jednotná sytá neonově fialová,
+   včetně Vespery; bez barevné duhy a bez rámečků kolem textu. */
+.community-fans-accordion .community-fans-favorite-card .favorite-title-book,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-volume,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-vespera,
+.community-fans-accordion .community-fans-favorite-card.favorite-card-book > strong,
+.community-fans-accordion .community-fans-favorite-card.favorite-card-volume > strong {
+  color: #e5c7ff !important;
+  -webkit-text-fill-color: #e5c7ff !important;
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-size: clamp(25px, 2.15vw, 34px) !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,.98),
+    0 0 8px rgba(231,202,255,.98),
+    0 0 17px rgba(190,133,255,.95),
+    0 0 30px rgba(151,83,232,.82),
+    0 0 44px rgba(126,65,210,.55) !important;
+  border: 0 !important;
+  padding: 2px 4px !important;
+}
+
+/* Odkazy na rodičovskou knihu/svazek u písniček a videí
+   mají stejné fialové rukopisné provedení. */
+.community-fans-accordion .community-fans-parent-book-link {
+  color: #e5c7ff !important;
+  -webkit-text-fill-color: #e5c7ff !important;
+  background: transparent !important;
+  background-image: none !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  font-size: clamp(17px, 1.55vw, 21px) !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,.98),
+    0 0 8px rgba(231,202,255,.95),
+    0 0 17px rgba(190,133,255,.78),
+    0 0 27px rgba(151,83,232,.58) !important;
+}
+.community-fans-accordion .community-fans-parent-book-link:hover {
+  color: #f4e7ff !important;
+  -webkit-text-fill-color: #f4e7ff !important;
+  filter: brightness(1.12) !important;
+}
+
+
+/* =========================================================
+   KONTRASTNÍ NEON – finální doladění podle aktuálního vzhledu
+   Zachovává barvy sekcí i rozložení; zesiluje čitelnost textu.
+   ========================================================= */
+
+/* Horní kategorie: bílé písmo s výrazným barevným neonovým
+   obrysem podle barvy konkrétní kategorie. */
+.community-fans-profile-categories button strong,
+.community-fans-profile-categories button small,
+.community-fans-profile-categories button .community-fans-category-icon {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  filter: none !important;
+  paint-order: stroke fill;
+}
+
+/* Hudební stopy – růžová */
+.community-fans-profile-categories button:nth-child(1) strong,
+.community-fans-profile-categories button:nth-child(1) small,
+.community-fans-profile-categories button:nth-child(1) .community-fans-category-icon {
+  -webkit-text-stroke: .45px rgba(255,139,177,.95) !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px rgba(255,255,255,.98),
+    0 0 9px rgba(255,143,184,1),
+    0 0 17px rgba(255,91,157,.98),
+    0 0 29px rgba(236,63,139,.78) !important;
+}
+
+/* Filmotéka – modrá */
+.community-fans-profile-categories button:nth-child(2) strong,
+.community-fans-profile-categories button:nth-child(2) small,
+.community-fans-profile-categories button:nth-child(2) .community-fans-category-icon {
+  -webkit-text-stroke: .45px rgba(119,194,255,.98) !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px rgba(255,255,255,.98),
+    0 0 9px rgba(135,207,255,1),
+    0 0 17px rgba(75,166,255,.98),
+    0 0 29px rgba(55,126,236,.8) !important;
+}
+
+/* Oblíbené – fialová */
+.community-fans-profile-categories button:nth-child(3) strong,
+.community-fans-profile-categories button:nth-child(3) small,
+.community-fans-profile-categories button:nth-child(3) .community-fans-category-icon {
+  -webkit-text-stroke: .45px rgba(207,154,255,.98) !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px rgba(255,255,255,.98),
+    0 0 9px rgba(218,174,255,1),
+    0 0 17px rgba(183,111,255,.98),
+    0 0 29px rgba(143,71,224,.82) !important;
+}
+
+/* Odznaky – zlatá */
+.community-fans-profile-categories button:nth-child(4) strong,
+.community-fans-profile-categories button:nth-child(4) small,
+.community-fans-profile-categories button:nth-child(4) .community-fans-category-icon {
+  -webkit-text-stroke: .45px rgba(255,207,112,.98) !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px rgba(255,255,255,.98),
+    0 0 9px rgba(255,222,151,1),
+    0 0 17px rgba(255,187,69,.98),
+    0 0 29px rgba(217,145,36,.82) !important;
+}
+
+/* Aktivita – mentolová */
+.community-fans-profile-categories button:nth-child(5) strong,
+.community-fans-profile-categories button:nth-child(5) small,
+.community-fans-profile-categories button:nth-child(5) .community-fans-category-icon {
+  -webkit-text-stroke: .45px rgba(139,231,204,.98) !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px rgba(255,255,255,.98),
+    0 0 9px rgba(168,255,226,1),
+    0 0 17px rgba(91,221,185,.98),
+    0 0 29px rgba(48,171,144,.82) !important;
+}
+
+/* Bílé symboly zůstávají bílé; barevný obrys a záře jim
+   dodají kontrast bez změny jejich tvaru. */
+.community-fans-profile-categories button .community-fans-category-icon {
+  font-size: 34px !important;
+  -webkit-text-stroke-width: .35px !important;
+}
+
+/* Názvy knih a svazků: sytější neonově fialová, nikoli
+   téměř bílá levandulová. Text zůstává rukopisný a bez rámečku. */
+.community-fans-accordion .community-fans-favorite-card .favorite-title-book,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-volume,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-vespera,
+.community-fans-accordion .community-fans-favorite-card.favorite-card-book > strong,
+.community-fans-accordion .community-fans-favorite-card.favorite-card-volume > strong {
+  color: #ffffff !important;
+-webkit-text-fill-color: #ffffff !important;
+-webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.9);
+
+text-shadow:
+  0 0 4px #ffffff,
+  0 0 8px #ffffff,
+  0 0 16px rgba(255, 255, 255, 0.95),
+  0 0 28px rgba(220, 180, 255, 0.9),
+  0 0 45px rgba(190, 130, 255, 0.7);
+}
+/* Rodičovské odkazy pod písničkami a videi zůstávají fialové,
+   ale mají stejný sytý odstín a jasnější neon. */
+.community-fans-accordion .community-fans-parent-book-link {
+  color: #c77aff !important;
+  -webkit-text-fill-color: #c77aff !important;
+  -webkit-text-stroke: .25px rgba(255,255,255,.8) !important;
+  text-shadow:
+    0 0 2px rgba(255,255,255,.98),
+    0 0 6px rgba(255,255,255,.92),
+    0 0 11px rgba(220,174,255,.98),
+    0 0 21px rgba(184,105,255,.9),
+    0 0 33px rgba(145,61,224,.72) !important;
+}
+
+
+/* Filmová klapka: čistě bílá silueta s modrým neonem. */
+.community-fans-category-icon.community-fans-clapper-icon,
+.community-fans-film-note.community-fans-clapper-icon {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  filter: grayscale(1) brightness(0) invert(1) !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,1),
+    0 0 8px rgba(255,255,255,.98),
+    0 0 16px rgba(105,177,255,.95),
+    0 0 28px rgba(65,139,255,.78) !important;
+  animation: communityBlueClapperPulse 3.6s ease-in-out infinite !important;
+}
+@keyframes communityBlueClapperPulse {
+  0%, 100% { filter: grayscale(1) brightness(0) invert(1) drop-shadow(0 0 4px rgba(119,183,255,.58)); }
+  50% { filter: grayscale(1) brightness(0) invert(1) drop-shadow(0 0 10px rgba(80,155,255,.95)); }
+}
+
+/* Book references remain visible as a separate line beneath tracks and videos. */
+.community-fans-track-copy .community-fans-parent-book-link,
+.community-fans-film-item .community-fans-parent-book-link {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 3px;
+}
+.community-fans-film-item {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.community-fans-film-video-link {
+  display: flex;
+  min-width: 0;
+}
+
+/* Film cards now have a wrapper so the movie link and its book link can sit together. */
+.community-fans-films-accordion .community-fans-film-item {
+  display: grid !important;
+  align-content: start;
+  gap: 6px !important;
+  min-width: 0;
+  padding: 8px !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.42) !important;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.community-fans-films-accordion .community-fans-film-item:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,.72) !important;
+  box-shadow: 0 4px 14px rgba(70,112,83,.12);
+}
+.community-fans-films-accordion .community-fans-film-video-link {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  min-width: 0;
+  color: #46594c !important;
+  text-decoration: none !important;
+}
+.community-fans-films-accordion .community-fans-film-video-link img,
+.community-fans-films-accordion .community-fans-film-video-link .community-fans-film-poster-fallback {
+  display: grid;
+  flex: 0 0 76px;
+  width: 76px;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  object-fit: cover;
+  background: rgba(255,255,255,.55);
+  color: #fff !important;
+  font-size: 25px;
+}
+.community-fans-film-item .community-fans-parent-book-link {
+  justify-self: start;
+  margin-left: 87px;
+}
+
+
+/* FINAL BACKGROUND FIX — Vite asset is colocated with CommunityFansPage.css in src/pages.
+   The paper texture stays fixed to the viewport and is never stretched with the profile. */
+.community-page-v2.community-fans-page {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 100vh !important;
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+.community-page-v2.community-fans-page::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+  background-color: #f3eddf !important;
+  background-image: url("./community-background.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+.community-page-v2.community-fans-page > * {
+  position: relative !important;
+  z-index: 1 !important;
+}
+.community-page-v2.community-fans-page > .community-v2-texture {
+  background: transparent !important;
+  background-image: none !important;
+  pointer-events: none !important;
+}
+
+
+/* DEFINITIVE BACKGROUND FIX:
+   Import the paper texture through Vite in JSX and render it as a fixed image.
+   This avoids CSS-relative URL resolution and keeps it behind all page content. */
+.community-page-v2.community-fans-page {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: 100vh !important;
+  background: #f3eddf !important;
+}
+.community-page-v2.community-fans-page::before {
+  content: none !important;
+  display: none !important;
+}
+.community-page-v2.community-fans-page > .community-fans-page-background {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.community-page-v2.community-fans-page > *:not(.community-fans-page-background) {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+
+/* JEDINÁ NOVÁ ÚPRAVA: všechny názvy v oblíbených kategoriích
+   sjednocené do bílé neonové barvy. Fonty, velikosti a rozložení zůstávají beze změny. */
+.community-fans-accordion .community-fans-favorite-card .favorite-title-book,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-volume,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-vespera,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-character,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-track,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-video,
+.community-fans-accordion .community-fans-track-copy strong,
+.community-fans-accordion .community-fans-film-video-link strong,
+.community-fans-accordion .community-fans-parent-book-link,
+.community-fans-accordion .community-fans-playlist-info strong,
+.community-fans-accordion .community-fans-film-info strong {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-stroke: .35px rgba(255,255,255,.95) !important;
+  text-shadow:
+    0 0 3px rgba(255,255,255,1),
+    0 0 8px rgba(255,255,255,.98),
+    0 0 16px rgba(255,255,255,.95),
+    0 0 27px rgba(220,180,255,.9),
+    0 0 42px rgba(190,130,255,.72) !important;
+}
+
+
+/* Klapka: jednoduchá bílá silueta s modrým neonovým obrysem. */
+.community-fans-category-icon.community-fans-clapper-icon,
+.community-fans-film-note.community-fans-clapper-icon {
+  position: relative !important;
+  display: inline-block !important;
+  flex: 0 0 auto;
+  width: 34px !important;
+  height: 25px !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 1.5px solid #fff !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  filter: none !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 3px #fff, 0 0 7px rgba(255,255,255,.98),
+              0 0 14px rgba(105,177,255,.98), 0 0 25px rgba(65,139,255,.82) !important;
+}
+.community-fans-category-icon.community-fans-clapper-icon::before,
+.community-fans-film-note.community-fans-clapper-icon::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -8px;
+  width: 100%;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, #fff 0 6px, rgba(255,255,255,.28) 6px 11px);
+  transform: skewY(-13deg);
+  transform-origin: left bottom;
+  box-shadow: 0 0 4px #fff, 0 0 10px rgba(105,177,255,.95), 0 0 18px rgba(65,139,255,.72);
+}
+
+/* Pouze rozbalená Historie mých (zlo)činů: nadpis Biro bíle se zeleným neonem,
+   ostatní texty bílé při zachování původního písma. */
+.community-fans-activity-accordion h3 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: italic !important;
+  text-shadow: 0 0 3px rgba(255,255,255,1),
+               0 0 8px rgba(255,255,255,.98),
+               0 0 15px rgba(145,255,190,.98),
+               0 0 27px rgba(70,235,139,.88),
+               0 0 40px rgba(35,190,105,.68) !important;
+}
+.community-fans-activity-accordion .community-fans-activity span,
+.community-fans-activity-accordion .community-fans-activity p,
+.community-fans-activity-accordion .community-fans-no-items {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: 0 0 3px rgba(255,255,255,.95), 0 0 9px rgba(255,255,255,.55) !important;
+}
+
+/* Náhradní náhled bez plakátu si zachovává původní rozměr; klapka je uprostřed. */
+.community-fans-film-poster-fallback {
+  position: relative !important;
+  filter: none !important;
+  color: transparent !important;
+  font-size: 0 !important;
+}
+.community-fans-film-poster-fallback::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 25px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  border-radius: 4px;
+  background: #fff;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 3px #fff, 0 0 7px rgba(255,255,255,.98), 0 0 14px rgba(105,177,255,.98), 0 0 25px rgba(65,139,255,.82);
+}
+.community-fans-film-poster-fallback::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 17px);
+  top: calc(50% - 16px);
+  width: 34px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg,#fff 0 6px,rgba(255,255,255,.28) 6px 11px);
+  transform: skewY(-13deg);
+  box-shadow: 0 0 4px #fff,0 0 10px rgba(105,177,255,.95),0 0 18px rgba(65,139,255,.72);
+}
+
+
+/* OBLÍBENÉ – bílé názvy s neonovou září podle typu položky.
+   Platí pouze uvnitř rozbalené sekce „Moje malé úchylky“.
+   Barvy panelů, obrázky, fonty a rozložení zůstávají beze změny. */
+.community-fans-accordion .community-fans-favorite-card .favorite-title-book,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-volume,
+.community-fans-accordion .community-fans-favorite-card .favorite-title-vespera {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-stroke: .25px rgba(255,255,255,.9) !important;
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.98),
+    0 0 15px rgba(194,139,255,.98), 0 0 27px rgba(155,91,232,.82) !important;
+}
+.community-fans-accordion .community-fans-favorite-card .favorite-title-character {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: .25px rgba(255,255,255,.9) !important;
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.98),
+    0 0 15px rgba(255,211,111,1), 0 0 27px rgba(220,157,48,.9) !important;
+}
+.community-fans-accordion .community-fans-favorite-card .favorite-title-track {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: .25px rgba(255,255,255,.9) !important;
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.98),
+    0 0 15px rgba(255,139,157,1), 0 0 27px rgba(224,62,91,.9) !important;
+}
+.community-fans-accordion .community-fans-favorite-card .favorite-title-video {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: .25px rgba(255,255,255,.9) !important;
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.98),
+    0 0 15px rgba(131,207,255,1), 0 0 27px rgba(61,143,239,.92) !important;
+}
+/* Citáty – jemný růžovofialový odstín. */
+.community-fans-accordion .community-fans-quote-paper span,
+.community-fans-accordion .community-fans-quote-paper small {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.98),
+    0 0 15px rgba(218,164,255,.95), 0 0 26px rgba(173,113,231,.82) !important;
+}
+/* Přepínače podkategorií: bílé popisky, barevná záře podle kategorie. */
+.community-fans-accordion .community-fans-favorite-tabs button {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-text-stroke: .15px rgba(255,255,255,.8) !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(1) {
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 15px rgba(194,139,255,.95), 0 0 24px rgba(155,91,232,.75) !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(2) {
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 15px rgba(255,211,111,1), 0 0 24px rgba(220,157,48,.8) !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(3) {
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 15px rgba(255,139,157,1), 0 0 24px rgba(224,62,91,.82) !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(4) {
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 15px rgba(131,207,255,1), 0 0 24px rgba(61,143,239,.82) !important;
+}
+.community-fans-accordion .community-fans-favorite-tabs button:nth-child(5) {
+  text-shadow: 0 0 3px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 15px rgba(218,164,255,.95), 0 0 24px rgba(173,113,231,.8) !important;
+}
+
+
+/* =========================================================
+   CITÁTY – dva papíry vedle sebe, textový blok uvnitř
+   skutečné plochy papíru. Dlouhý obsah se posouvá uvnitř,
+   obrázek zůstává v pevném poměru stran.
+   ========================================================= */
+.community-fans-accordion .community-fans-favorite-grid.favorite-quote {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 24px !important;
+}
+
+.community-fans-accordion .community-fans-favorite-card.favorite-card-quote {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1.72 / 1 !important;
+  padding: 0 !important;
+  background-image: url('./community-quote-paper.png') !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  overflow: hidden !important;
+
+  /* =====================================================
+     SNADNO UPRAVITELNÉ HODNOTY PRO CITÁTOVÝ PAPÍREK
+     Měň procenta podle polohy a velikosti obrázku papíru.
+     ===================================================== */
+  --quote-text-top: 38%;
+  --quote-text-left: 23%;
+  --quote-text-width: 68%;
+  --quote-text-height: 35%;
+  --quote-author-right: 12%;
+  --quote-author-bottom: 70%;
+  --quote-author-max-width: 55%;
+  --quote-text-size: clamp(14px, 1.22vw, 19px);
+  --quote-author-size: clamp(12px, 1.02vw, 16px);
+}
+
+/* Text sits on the ruled area, clear of the gingham tape and torn edges. */
+.community-fans-accordion .community-fans-quote-paper span {
+  position: absolute !important;
+  top: var(--quote-text-top) !important;
+  left: var(--quote-text-left) !important;
+  width: var(--quote-text-width) !important;
+  height: var(--quote-text-height) !important;
+  max-width: var(--quote-text-width) !important;
+  max-height: none !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  padding: 0 2% !important;
+  border: 1px dashed rgba(185, 72, 119, .82) !important;
+  border-radius: 3px !important;
+  background: rgba(255, 231, 239, .12) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  color: #a94f70 !important;
+  -webkit-text-fill-color: #a94f70 !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: var(--quote-text-size) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 1.34 !important;
+  letter-spacing: .015em !important;
+  text-align: center !important;
+  text-shadow: 0 1px 1.5px rgba(76, 35, 49, .34) !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  transform: rotate(-3deg) !important;
+  transform-origin: center center !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper span::-webkit-scrollbar {
+  display: none !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper small {
+  position: absolute !important;
+  right: var(--quote-author-right) !important;
+  bottom: var(--quote-author-bottom) !important;
+  left: auto !important;
+  width: auto !important;
+  max-width: var(--quote-author-max-width) !important;
+  display: block !important;
+  color: #a94f70 !important;
+  -webkit-text-fill-color: #a94f70 !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: var(--quote-author-size) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  text-align: right !important;
+  text-shadow: 0 1px 1.5px rgba(76, 35, 49, .32) !important;
+  transform: rotate(-2.7deg) !important;
+  transform-origin: center center !important;
+  overflow-wrap: anywhere !important;
+}
+
+@media (max-width: 700px) {
+  .community-fans-accordion .community-fans-favorite-grid.favorite-quote {
+    grid-template-columns: 1fr !important;
+  }
+  .community-fans-accordion .community-fans-quote-paper {
+    --quote-text-size: clamp(13px, 3.2vw, 17px);
+    --quote-author-size: clamp(11px, 2.8vw, 14px);
+    --quote-text-top: 30%;
+    --quote-text-height: 40%;
+  }
+}
+
+
+/* CÍLENA ÚPRAVA CITÁTŮ:
+   Zachovat posouvání dlouhého textu a odstranit pouze pomocný rámeček. */
+.community-fans-accordion .community-fans-quote-paper span {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(169, 79, 112, .72) rgba(255, 231, 239, .22) !important;
+  -ms-overflow-style: auto !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper span::-webkit-scrollbar {
+  display: block !important;
+  width: 7px !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper span::-webkit-scrollbar-track {
+  background: rgba(255, 231, 239, .22) !important;
+  border-radius: 8px !important;
+}
+
+.community-fans-accordion .community-fans-quote-paper span::-webkit-scrollbar-thumb {
+  background: rgba(169, 79, 112, .72) !important;
+  border-radius: 8px !important;
+}
+
+
+/* ZÁVĚREČNÉ DOLADĚNÍ NADPISU FANS A VÁŽKY:
+   Vážka má jemněji, ale zřetelněji prosvítat za písmeny.
+   Záře písma zůstává pouze těsně kolem znaků. */
+.community-fans-heading .community-v2-title {
+  text-shadow:
+    0 1px 4px rgba(255, 255, 255, .48),
+    0 0 8px rgba(232, 174, 178, .14) !important;
+}
+
+.community-fans-heading .community-fans-dragonfly {
+  z-index: 0 !important;
+  opacity: .46 !important;
+}
+
+.community-fans-heading .community-fans-dragonfly img {
+  opacity: 1 !important;
+  filter:
+    contrast(1.12)
+    saturate(1.12)
+    drop-shadow(0 0 3px rgba(218, 177, 104, .58))
+    drop-shadow(0 0 8px rgba(232, 191, 148, .24)) !important;
+}
+
+/* Badge collection in member profiles */
+.community-fans-badges{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px!important;margin-top:12px}
+.community-fans-badge-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:7px;padding:12px 9px;border:1px solid rgba(198,165,104,.45);border-radius:13px;background:rgba(12,24,43,.78);text-align:center}
+.community-fans-badge-card img{width:76px;height:76px;object-fit:contain;border-radius:10px}
+.community-fans-badge-card strong{color:#f0dfbd;font-size:12px;line-height:1.35}
+.community-fans-badge-card small{color:#aebbd0;font-size:10px;line-height:1.3}
+.community-fans-badge-fallback{display:grid;place-items:center;width:76px;height:76px;color:#e0c27d;font-size:34px}
+@media(max-width:520px){.community-fans-badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Badge collection in Fanoušci – same category progress and unlock treatment */
+.community-fans-badge-categories{display:flex;flex-direction:column;gap:38px}
+.community-fans-badge-category{--badge-accent:#7c8cff;--badge-accent-2:#31c6e8}
+.community-fans-badge-category.iu-badge-category-0{--badge-accent:#75c95c;--badge-accent-2:#d5dc59}
+.community-fans-badge-category.iu-badge-category-1{--badge-accent:#df75b8;--badge-accent-2:#f2a0c9}
+.community-fans-badge-category.iu-badge-category-2{--badge-accent:#7c66ff;--badge-accent-2:#31cde8}
+.community-fans-badge-category.iu-badge-category-3{--badge-accent:#e8a33d;--badge-accent-2:#f2d76b}
+.community-fans-badge-category.iu-badge-category-4{--badge-accent:#ef6671;--badge-accent-2:#f3a35f}
+.community-fans-badge-category.iu-badge-category-5{--badge-accent:#a77be8;--badge-accent-2:#ed85c2}
+.community-fans-badge-category.iu-badge-category-6{--badge-accent:#e8bf57;--badge-accent-2:#fff0a0}
+.community-fans-badge-category-header{display:flex;justify-content:center;align-items:center;min-height:82px;margin-bottom:8px}
+.community-fans-badge-category-header img{max-width:min(100%,420px);max-height:100px;object-fit:contain}
+.community-fans-badge-category-header h4{color:#e8d8b7;font-size:20px}
+.community-fans-badge-progress{height:19px;position:relative;margin:10px 4px 4px}
+.community-fans-badge-progress-track{position:absolute;left:0;right:0;top:8px;height:4px;background:linear-gradient(90deg,var(--badge-accent),var(--badge-accent-2))}
+.community-fans-badge-progress-track span{display:block;height:100%;background:rgba(255,255,255,.55);box-shadow:0 0 7px var(--badge-accent)}
+.community-fans-badge-progress-star{position:absolute;top:-4px;transform:translateX(-50%);color:#ffe36a;font-size:21px;line-height:24px;text-shadow:0 0 5px #f4c84d,0 0 10px var(--badge-accent);transition:left .7s}
+.community-fans-badge-count{text-align:right;color:#aab7ca;font-size:11px;margin:0 3px 14px}
+.community-fans-badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px}
+.community-fans-badge-item{min-width:0;text-align:center;padding:0 4px}
+.community-fans-badge-art{height:106px;display:flex;justify-content:center;align-items:center;margin-bottom:7px}
+.community-fans-badge-art img{width:102px;height:102px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.community-fans-badge-item.is-locked .community-fans-badge-art img{filter:grayscale(1) brightness(.66) contrast(.82);opacity:.62;image-rendering:pixelated}
+.community-fans-badge-item strong{display:block;color:#e8d8b7;font-size:13px;line-height:1.35;margin-bottom:5px}
+.community-fans-badge-condition,.community-fans-badge-comment{font-size:11px;line-height:1.45;margin:0 auto 4px;max-width:220px;color:#c5ccda}
+.community-fans-badge-comment{font-style:italic;color:#a9a0b7}
+.community-fans-badge-item small{display:block;color:#a8b5c8;font-size:9px;margin-top:6px}
+@media(max-width:620px){.community-fans-badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Fanoušci – sbírka odznaků ve světlém vzhledu původní komunity */
+.community-fans-badge-collection > h3 {
+  color: #a87578;
+  font: italic 25px "Biro Script Plus", "Segoe Print", cursive;
+  text-shadow: 0 0 5px rgba(232,157,167,.35);
+  margin: 0 0 22px;
+}
+.community-fans-badge-categories { display:flex; flex-direction:column; gap:28px; }
+.community-fans-badge-category {
+  --fans-badge-accent:#a77be8;
+  --fans-badge-accent-2:#ed85c2;
+  min-width:0;
+  padding:18px 16px 22px;
+  border:1px solid rgba(255,255,255,.82);
+  border-radius:18px;
+  background:rgba(255,255,255,.20);
+  box-shadow:0 4px 18px rgba(137,112,91,.055), inset 0 1px rgba(255,255,255,.5);
+}
+.community-fans-badge-key-fakt-posledni-stranka { --fans-badge-accent:#e99a43; --fans-badge-accent-2:#f6cb68; }
+.community-fans-badge-key-posledni-mozkova-bunka { --fans-badge-accent:#df75b8; --fans-badge-accent-2:#f2a0c9; }
+.community-fans-badge-key-plot-twist { --fans-badge-accent:#8066ff; --fans-badge-accent-2:#32c9ed; }
+.community-fans-badge-key-thetractorlvldk { --fans-badge-accent:#69b95b; --fans-badge-accent-2:#c9dc58; }
+.community-fans-badge-key-not-your-theo-official { --fans-badge-accent:#ef6671; --fans-badge-accent-2:#f3a35f; }
+.community-fans-badge-key-nech-me-domluvit { --fans-badge-accent:#a77be8; --fans-badge-accent-2:#ed85c2; }
+.community-fans-badge-key-omylem-legendarni { --fans-badge-accent:#e8bf57; --fans-badge-accent-2:#fff0a0; }
+
+.community-fans-badge-category-toggle {
+  position:relative;
+  width:100%;
+  min-height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 44px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  cursor:pointer;
+}
+.community-fans-badge-category-toggle > img {
+  display:block;
+  width:min(100%,460px);
+  height:112px;
+  object-fit:contain;
+  filter:drop-shadow(0 2px 7px color-mix(in srgb,var(--fans-badge-accent) 32%,transparent));
+  transition:filter .25s ease, transform .25s ease;
+}
+.community-fans-badge-category-toggle:hover > img {
+  filter:drop-shadow(0 0 6px var(--fans-badge-accent)) drop-shadow(0 0 13px var(--fans-badge-accent-2));
+  transform:translateY(-2px);
+}
+.community-fans-badge-category-fallback {
+  display:none;
+  color:#806b56;
+  font:500 27px "Cormorant Garamond",Georgia,serif;
+}
+.community-fans-badge-chevron {
+  position:absolute;
+  right:18px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#a98765;
+  font:28px "Cormorant Garamond",Georgia,serif;
+  transition:transform .25s ease;
+}
+.community-fans-badge-chevron.is-open { transform:translateY(-50%) rotate(180deg); }
+.community-fans-badge-progress { position:relative; height:25px; margin:12px 4px 4px; }
+.community-fans-badge-progress-track {
+  position:absolute; left:0; right:0; top:10px; height:4px;
+  border-radius:10px; background:rgba(171,151,128,.18); overflow:hidden;
+}
+.community-fans-badge-progress-track span {
+  display:block; height:100%; border-radius:inherit;
+  background:linear-gradient(90deg,var(--fans-badge-accent),var(--fans-badge-accent-2));
+  box-shadow:0 0 8px var(--fans-badge-accent);
+}
+.community-fans-badge-progress-star {
+  position:absolute; top:-1px; width:27px; height:27px;
+  object-fit:contain; transform:translateX(-50%);
+  filter:drop-shadow(0 0 4px rgba(245,198,66,.65));
+  pointer-events:none;
+}
+.community-fans-badge-count {
+  margin:0 3px 20px; text-align:right; color:#9b8b7a;
+  font:14px "Cormorant Garamond",Georgia,serif;
+}
+.community-fans-badge-grid {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:26px 20px; align-items:start;
+}
+.community-fans-badge-item {
+  min-width:0; padding:8px 8px 12px; text-align:center;
+}
+.community-fans-badge-art {
+  position:relative; isolation:isolate; height:156px;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 13px;
+}
+.community-fans-badge-art::before {
+  content:""; position:absolute; z-index:0; inset:12% 15%;
+  border-radius:50%;
+  background:radial-gradient(ellipse at center,var(--fans-badge-accent-2) 0%,var(--fans-badge-accent) 42%,transparent 75%);
+  opacity:0; filter:blur(21px); transform:scale(.82);
+  transition:opacity .28s ease,transform .32s ease; pointer-events:none;
+}
+.community-fans-badge-art img {
+  position:relative; z-index:1; display:block;
+  width:146px; height:146px; max-width:100%; object-fit:contain;
+  transition:filter .3s ease,transform .3s ease,opacity .3s ease;
+}
+.community-fans-badge-item.is-earned .community-fans-badge-art img { filter:none; opacity:1; }
+.community-fans-badge-item.is-locked .community-fans-badge-art img {
+  filter:blur(15px) brightness(.82) saturate(.82); opacity:.82;
+}
+.community-fans-badge-item:hover .community-fans-badge-art::before,
+.community-fans-badge-item:focus-within .community-fans-badge-art::before { opacity:.86; transform:scale(1.13); }
+.community-fans-badge-item.is-earned:hover .community-fans-badge-art img,
+.community-fans-badge-item.is-earned:focus-within .community-fans-badge-art img {
+  filter:drop-shadow(0 0 4px var(--fans-badge-accent)) drop-shadow(0 0 9px var(--fans-badge-accent-2)) drop-shadow(0 0 15px var(--fans-badge-accent));
+  transform:translateY(-2px);
+}
+.community-fans-badge-item.is-locked:hover .community-fans-badge-art img,
+.community-fans-badge-item.is-locked:focus-within .community-fans-badge-art img {
+  filter:blur(15px) brightness(.82) saturate(.82) drop-shadow(0 0 5px var(--fans-badge-accent)) drop-shadow(0 0 11px var(--fans-badge-accent-2));
+}
+.community-fans-badge-image-fallback {
+  display:none; position:absolute; inset:0; z-index:2;
+  place-items:center; color:var(--fans-badge-accent);
+  font-size:42px; text-shadow:0 0 12px var(--fans-badge-accent);
+}
+.community-fans-badge-condition {
+  max-width:300px; margin:0 auto 10px;
+  color:#ffffff; font:500 19px/1.45 "Cormorant Garamond",Georgia,serif;
+}
+.community-fans-badge-comment {
+  max-width:310px; margin:0 auto 10px;
+  color:var(--fans-badge-accent);
+  font:22px/1.4 "Biro Script Plus","Segoe Print",cursive;
+  text-shadow:0 0 2px rgba(255,255,255,.95),0 0 6px var(--fans-badge-accent),0 0 12px var(--fans-badge-accent-2);
+}
+.community-fans-badge-item > small {
+  display:block; margin-top:10px; color:#9b8b7a;
+  font:14px "Cormorant Garamond",Georgia,serif;
+}
+@media(max-width:950px) { .community-fans-badge-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:650px) {
+  .community-fans-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 8px; }
+  .community-fans-badge-art { height:126px; }
+  .community-fans-badge-art img { width:118px; height:118px; }
+  .community-fans-badge-category-toggle { min-height:88px; padding:4px 34px; }
+  .community-fans-badge-category-toggle > img { height:88px; }
+  .community-fans-badge-condition { font-size:17px; }
+  .community-fans-badge-comment { font-size:19px; }
+}
+
+
+/* Fanoušci – V2: bez vnitřního rámečku, výraznější Biro a jistější blur. */
+.community-fans-badge-category {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.community-fans-badge-comment {
+  font-size: 24px !important;
+  line-height: 1.45 !important;
+  text-shadow:
+    0 0 2px rgba(255,255,255,.95),
+    0 0 6px var(--fans-badge-accent),
+    0 0 13px var(--fans-badge-accent-2),
+    0 0 20px var(--fans-badge-accent) !important;
+}
+
+.community-fans-badge-item.is-locked .community-fans-badge-art img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: .88 !important;
+  filter: blur(17px) brightness(.88) saturate(.9) !important;
+  transform: scale(1.04);
+}
+
+.community-fans-badge-item.is-locked:hover .community-fans-badge-art img,
+.community-fans-badge-item.is-locked:focus-within .community-fans-badge-art img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: .92 !important;
+  filter:
+    blur(17px) brightness(.88) saturate(.9)
+    drop-shadow(0 0 5px var(--fans-badge-accent))
+    drop-shadow(0 0 11px var(--fans-badge-accent-2)) !important;
+}
+
+
+/* V3 – obnovit jemné karty kategorií jako v původním světlém návrhu. */
+.community-fans-badge-category {
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 20px !important;
+  background: rgba(255,255,255,.24) !important;
+  box-shadow:
+    0 5px 20px rgba(137,112,91,.07),
+    inset 0 1px 0 rgba(255,255,255,.72) !important;
+  padding: 18px 16px 24px !important;
+}
+
+/* Hvězdička je v public/odznaky uložená jako WEBP, ne WEBM video. */
+.community-fans-badge-progress-star {
+  display: block !important;
+  position: absolute !important;
+  z-index: 3;
+  top: -3px !important;
+  width: 30px !important;
+  height: 30px !important;
+  object-fit: contain !important;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 3px #ffe46b)
+    drop-shadow(0 0 7px rgba(255,204,64,.85)) !important;
+}
+
+
+/* FIX: Fanouškovská stránka nesmí přetékat doprava.
+   Původní width:100% + horizontální padding se počítaly mimo šířku
+   kontejneru, protože box-sizing nebyl nastaven na samotném <main>. */
+.community-page-v2.community-fans-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding-left: clamp(18px, 2.7vw, 44px) !important;
+  padding-right: clamp(18px, 2.7vw, 44px) !important;
+  overflow-x: clip !important;
+}
+
+.community-page-v2.community-fans-page > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .community-page-v2.community-fans-page {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+  }
+}
+
+
+/* CITÁTOVÝ PAPÍREK – název knihy a autor pod sebou, oba uvnitř papíru. */
+.community-fans-accordion .community-fans-quote-paper .community-fans-quote-meta {
+  position: absolute !important;
+  top: 22% !important;
+  right: 10% !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 58% !important;
+  max-width: 58% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  gap: 1px !important;
+  text-align: right !important;
+  color: #a94f70 !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-size: clamp(12px, 1.02vw, 16px) !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  transform: rotate(-2.7deg) !important;
+}
+.community-fans-accordion .community-fans-quote-paper .community-fans-quote-meta b,
+.community-fans-accordion .community-fans-quote-paper .community-fans-quote-meta i {
+  display: block !important;
+  max-width: 100% !important;
+  font: inherit !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  overflow-wrap: anywhere !important;
+}
+.community-fans-accordion .community-fans-quote-paper .community-fans-quote-meta i {
+  opacity: .94;
+}
+@media (max-width: 700px) {
+  .community-fans-accordion .community-fans-quote-paper .community-fans-quote-meta {
+    top: 8% !important;
+    right: 9% !important;
+    width: 62% !important;
+    max-width: 62% !important;
+    font-size: clamp(11px, 2.8vw, 14px) !important;
+  }
+}
+
+
+/* Sbírka důkazů v profilu člena – texty a jednotné řádkování */
+.community-fans-badge-intro {
+  max-width: 900px;
+  margin: 0 auto 30px;
+  text-align: center;
+  color: #675d54;
+  font: 21px/1.5 "Cormorant Garamond", Georgia, serif;
+}
+.community-fans-badge-intro-title {
+  margin: 0 0 10px;
+  font: 42px/1.2 "Biro Script Plus", "Segoe Print", cursive;
+  text-align: center;
+  background: linear-gradient(90deg,#ff4fb8 0%,#d99aff 24%,#bca5ff 42%,#72d89a 72%,#72c9ed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.55));
+}
+.community-fans-badge-intro p {
+  margin: 0 auto 8px;
+  font: 21px/1.5 "Cormorant Garamond", Georgia, serif;
+}
+.community-fans-badge-game-decor {
+  display: block;
+  width: 150px;
+  height: 130px;
+  max-width: 100%;
+  max-height: 130px;
+  object-fit: contain;
+  margin: 8px auto 10px;
+}
+.community-fans-badge-intro .community-fans-badge-intro-cta {
+  margin-top: 6px;
+  color: #9c8060;
+  font-size: 23px;
+}
+.community-fans-badge-category-description {
+  max-width: 850px;
+  margin: 2px auto 16px;
+  padding: 0 12px;
+  text-align: center;
+  color: var(--fans-badge-accent, #9d8758);
+  font: 21px/1.4 "Cormorant Garamond", Georgia, serif;
+}
+
+/* Každý odznak má stejnou výšku prostoru pro podmínku i komentář. */
+.community-fans-badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.community-fans-badge-art {
+  flex: 0 0 106px;
+  width: 100%;
+}
+.community-fans-badge-condition {
+  display: -webkit-box;
+  flex: 0 0 5.8em;
+  height: 5.8em;
+  min-height: 5.8em;
+  max-height: 5.8em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.community-fans-badge-comment {
+  display: -webkit-box;
+  flex: 0 0 5.8em;
+  height: 5.8em;
+  min-height: 5.8em;
+  max-height: 5.8em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.community-fans-badge-comment.is-empty {
+  visibility: hidden;
+}
+@media (max-width: 650px) {
+  .community-fans-badge-intro { font-size: 18px; }
+  .community-fans-badge-intro-title { font-size: 32px; }
+  .community-fans-badge-intro p { font-size: 18px; }
+  .community-fans-badge-category-description { font-size: 18px; }
+  .community-fans-badge-condition {
+    flex-basis: 6.2em; height: 6.2em; min-height: 6.2em; max-height: 6.2em;
+    -webkit-line-clamp: 4; line-clamp: 4;
+  }
+  .community-fans-badge-comment {
+    flex-basis: 6.2em; height: 6.2em; min-height: 6.2em; max-height: 6.2em;
+    -webkit-line-clamp: 4; line-clamp: 4;
+  }
+}

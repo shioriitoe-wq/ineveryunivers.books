@@ -1,3 +1,5 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Cinzel:wght@400;500;600&display=swap");
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -192,7 +194,7 @@ body,
 body {
   overflow-x: hidden;
   overflow-y: auto;
-} @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Cinzel:wght@400;500;600&display=swap");
+} 
 
 :root {
   --text: #6b6375;

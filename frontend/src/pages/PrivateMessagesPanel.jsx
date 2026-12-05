@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./PrivateMessagesPanel.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -18,7 +19,7 @@ function Avatar({ user, large = false }) {
   </div>;
 }
 
-export default function PrivateMessagesPanel({ userId }) {
+export default function PrivateMessagesPanel({ userId, initialRecipientId = null }) {
   const [conversations, setConversations] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -33,6 +34,7 @@ export default function PrivateMessagesPanel({ userId }) {
   const [notice, setNotice] = useState("");
   const [showNew, setShowNew] = useState(false);
   const conversationsRef = useRef([]);
+  const initialRecipientHandled = useRef(false);
   useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
 
   const token = () => sessionStorage.getItem("userToken");
@@ -103,6 +105,20 @@ export default function PrivateMessagesPanel({ userId }) {
   }, [selectedId, loadConversation]);
 
   const filteredMembers = useMemo(() => members, [members]);
+
+  useEffect(() => {
+    if (!initialRecipientId || initialRecipientHandled.current) return;
+    initialRecipientHandled.current = true;
+    (async () => {
+      try {
+        const data = await request("/messages/conversations", {
+          method: "POST", body: JSON.stringify({ recipient_id: Number(initialRecipientId) }),
+        });
+        await loadConversations();
+        setSelectedId(data.conversation_id);
+      } catch (err) { setError(err.message); }
+    })();
+  }, [initialRecipientId, request, loadConversations]);
 
   async function startConversation(member) {
     setError(""); setNotice("");
@@ -182,7 +198,7 @@ export default function PrivateMessagesPanel({ userId }) {
     </section> : <div className="iu-pm-layout">
       <aside className="iu-pm-inbox">
         <div className="iu-pm-inbox-title"><h3>Schránka</h3><button onClick={() => loadConversations()} title="Obnovit">↻</button></div>
-        {loading ? <p className="iu-pm-muted">Načítám konverzace…</p> : conversations.length ? conversations.map(item => <button key={item.id} className={`iu-pm-conversation${selectedId === item.id ? " active" : ""}`} onClick={() => { setSelectedId(item.id); setShowNew(false); setError(""); }}>
+        {loading ? <div className="iu-pm-loading-state"><DragonflyLoader size={58} /></div> : conversations.length ? conversations.map(item => <button key={item.id} className={`iu-pm-conversation${selectedId === item.id ? " active" : ""}`} onClick={() => { setSelectedId(item.id); setShowNew(false); setError(""); }}>
           <Avatar user={item.other_user}/><span className="iu-pm-conversation-copy"><strong>{item.other_user.display_name || item.other_user.username}</strong><small>{item.last_message || "Zatím bez zpráv"}</small><em>{formatDate(item.last_message_at)}</em></span>{item.unread_count > 0 && <b className="iu-pm-unread">{item.unread_count}</b>}
         </button>) : <div className="iu-pm-empty"><span>✉</span><strong>Schránka je zatím prázdná</strong><p>Až si s někým napíšeš, objeví se vaše konverzace tady.</p><button onClick={() => { setShowNew(true); setSelectedId(null); }}>Napsat první zprávu</button></div>}
       </aside>
@@ -190,7 +206,7 @@ export default function PrivateMessagesPanel({ userId }) {
         {selectedId ? <>
           <header className="iu-pm-chat-header"><div><Avatar user={otherUser} /><span><strong>{otherUser?.display_name || otherUser?.username || "Konverzace"}</strong><small>Soukromá konverzace 1 : 1</small></span></div><div className="iu-pm-chat-actions"><button onClick={blockUser}>Zablokovat</button><button onClick={archiveConversation}>Archivovat</button></div></header>
           <div className="iu-pm-message-list">
-            {chatLoading ? <p className="iu-pm-muted">Načítám zprávy…</p> : messages.length ? messages.map(item => <article key={item.id} className={`iu-pm-message${item.sender_id === Number(userId) ? " mine" : ""}`}>
+            {chatLoading ? <div className="iu-pm-loading-state iu-pm-loading-state--messages"><DragonflyLoader size={58} /></div> : messages.length ? messages.map(item => <article key={item.id} className={`iu-pm-message${item.sender_id === Number(userId) ? " mine" : ""}`}>
               <div>{item.body}</div><small>{formatDate(item.created_at)}{item.edited_at ? " · upraveno" : ""}</small>{item.sender_id !== Number(userId) && <button className="iu-pm-report" onClick={() => reportMessage(item)}>Nahlásit</button>}
             </article>) : <div className="iu-pm-empty"><span>✧</span><strong>Začni konverzaci</strong><p>Tahle schránka zatím neobsahuje žádné zprávy.</p></div>}
           </div>
@@ -201,3 +217,4 @@ export default function PrivateMessagesPanel({ userId }) {
     <p className="iu-pm-privacy-note">Soukromé zprávy jsou určeny pouze dvěma účastníkům konverzace. Pokud narazíš na nevhodnou zprávu, můžeš ji nahlásit moderátorům.</p>
   </div>;
 }
+

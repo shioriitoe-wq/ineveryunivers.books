@@ -1,12 +1,14 @@
 /* Kompaktní globální přehrávač: šipka | název | kniha | ovládání.
    Na stránkách soundtracků se přehrávač skrývá; tam je vlastní player. */
 .global-music-player {
-  position: fixed;
-  z-index: 1000;
-  /* POZICE PŘEHRÁVAČE: top = nahoru/dolů; left + transform = vodorovné umístění. */
-  top: 600px;
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  /* Přehrávač je připnutý k oknu, nikoli k výšce obsahu stránky.
+     Rozbalený panel se proto rozšiřuje směrem nahoru a zámky ani obsah
+     stránky nemohou změnit jeho svislou pozici. */
+  top: auto !important;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
   left: 50%;
-  bottom: auto;
   transform: translateX(-50%);
   width: min(500px, calc(100vw - 24px));
   box-sizing: border-box;
@@ -224,8 +226,8 @@ text-align: left;
 .global-player-error { margin: 4px 0 0; color: #ff9caa; font-size: 10px; }
 
 .global-player-reopen {
-  position: fixed;
-  z-index: 1001;
+  position: fixed !important;
+  z-index: 2147483001 !important;
   top: 8px;
   right: 12px;
   width: 29px;
@@ -241,7 +243,7 @@ text-align: left;
 }
 
 @media (max-width: 600px) {
-  .global-music-player { top: 5px; width: calc(100vw - 12px); padding: 1px 2px; }
+  .global-music-player { top: auto !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; width: calc(100vw - 12px); padding: 1px 2px; }
   .global-player-main { gap: 3px; min-height: 24px; height: 25px; }
   .global-player-back { flex-basis: 16px; width: 16px; height: 23px; font-size: 21px !important; }
   .global-player-track { flex: 0 1 32%; min-width: 45px; }

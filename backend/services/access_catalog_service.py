@@ -22,6 +22,7 @@ def _upsert(cursor, key, label, resource_type, parent_id=None, source_type=None,
              label = EXCLUDED.label,
              resource_type = EXCLUDED.resource_type,
              parent_resource_id = EXCLUDED.parent_resource_id,
+             is_active = TRUE,
              source_type = COALESCE(EXCLUDED.source_type, access_resources.source_type),
              source_id = COALESCE(EXCLUDED.source_id, access_resources.source_id),
              discovered_at = COALESCE(access_resources.discovered_at, NOW()),
@@ -30,12 +31,181 @@ def _upsert(cursor, key, label, resource_type, parent_id=None, source_type=None,
         (key, label, resource_type, parent_id, source_type, str(source_id) if source_id is not None else None),
     )
     return int(cursor.fetchone()["id"])
+def sync_book_resource(cursor, book_id):
+    """Synchronize one book and its section parent."""
+    cursor.execute(
+        "SELECT id, title FROM books WHERE id = ?",
+        (book_id,),
+    )
+    book = cursor.fetchone()
+    if book is None:
+        return None
+
+    root_id = _upsert(cursor, "section:books", "Knihy", "section")
+
+    return _upsert(
+        cursor,
+        f"book:{book_id}",
+        book["title"],
+        "book",
+        root_id,
+        "book",
+        book_id,
+    )
+
+
+def sync_volume_resource(cursor, book_id, volume_id):
+    """Synchronize one volume and its book parent."""
+    cursor.execute(
+        """
+        SELECT id, number, title
+        FROM volumes
+        WHERE id = ? AND book_id = ?
+        """,
+        (volume_id, book_id),
+    )
+    volume = cursor.fetchone()
+    if volume is None:
+        return None
+
+    parent_id = sync_book_resource(cursor, book_id)
+    if parent_id is None:
+        raise ValueError("Nadřazená kniha nebyla nalezena.")
+
+    label = volume["title"] or f"Svazek {volume['number'] or volume['id']}"
+
+    return _upsert(
+        cursor,
+        f"volume:{volume_id}",
+        label,
+        "volume",
+        parent_id,
+        "volume",
+        volume_id,
+    )
+
+
+def sync_part_resource(cursor, book_id, part_id):
+    """Synchronize one part and its actual parent."""
+    cursor.execute(
+        """
+        SELECT id, volume_id, number, title
+        FROM parts
+        WHERE id = ? AND book_id = ?
+        """,
+        (part_id, book_id),
+    )
+    part = cursor.fetchone()
+    if part is None:
+        return None
+
+    parent_id = None
+    if part["volume_id"] is not None:
+        parent_id = sync_volume_resource(
+            cursor, book_id, part["volume_id"]
+        )
+    if parent_id is None:
+        parent_id = sync_book_resource(cursor, book_id)
+
+    if parent_id is None:
+        raise ValueError("Nadřazený zdroj části nebyl nalezen.")
+
+    label = part["title"] or f"Část {part['number'] or part['id']}"
+
+    return _upsert(
+        cursor,
+        f"part:{part_id}",
+        label,
+        "part",
+        parent_id,
+        "part",
+        part_id,
+    )
+
+
+def sync_chapter_resource(cursor, book_id, chapter_id):
+    """Synchronize one chapter and its actual parent."""
+    cursor.execute(
+        """
+        SELECT id, volume_id, part_id, number, title
+        FROM chapters
+        WHERE id = ? AND book_id = ?
+        """,
+        (chapter_id, book_id),
+    )
+    chapter = cursor.fetchone()
+    if chapter is None:
+        return None
+
+    parent_id = None
+    if chapter["part_id"] is not None:
+        parent_id = sync_part_resource(
+            cursor, book_id, chapter["part_id"]
+        )
+    if parent_id is None and chapter["volume_id"] is not None:
+        parent_id = sync_volume_resource(
+            cursor, book_id, chapter["volume_id"]
+        )
+    if parent_id is None:
+        parent_id = sync_book_resource(cursor, book_id)
+
+    if parent_id is None:
+        raise ValueError("Nadřazený zdroj kapitoly nebyl nalezen.")
+
+    return _upsert(
+        cursor,
+        f"chapter:{chapter_id}",
+        chapter["title"] or f"Kapitola {chapter['number']}",
+        "chapter",
+        parent_id,
+        "chapter",
+        chapter_id,
+    )
+
+def deactivate_access_resource_subtree(cursor, resource_key):
+    """Deactivate a deleted content resource and its catalog descendants.
+
+    Access rules are retained for audit/history. If live descendants remain
+    after a database delete, their CRUD handlers can synchronize them again.
+    """
+    cursor.execute(
+        """
+        WITH RECURSIVE resource_tree AS (
+            SELECT id
+            FROM access_resources
+            WHERE resource_key = ?
+
+            UNION ALL
+
+            SELECT child.id
+            FROM access_resources child
+            JOIN resource_tree parent
+              ON child.parent_resource_id = parent.id
+        )
+        UPDATE access_resources
+        SET is_active = FALSE, updated_at = NOW()
+        WHERE id IN (SELECT id FROM resource_tree)
+        """,
+        (resource_key,),
+    )
 
 
 def sync_access_catalog(cursor):
     root_ids = {}
     for key, label, kind in ROOTS:
         root_ids[key] = _upsert(cursor, key, label, kind)
+
+    # Independent download permissions live below their media sections.
+    # Track/video playback resources remain siblings, so download rules do not
+    # accidentally restrict ordinary playback.
+    _upsert(
+        cursor, "media:download:soundtrack", "Stahování skladeb", "other",
+        root_ids["section:soundtrack"],
+    )
+    _upsert(
+        cursor, "media:download:videos", "Stahování videí", "other",
+        root_ids["section:filmoteka"],
+    )
 
     # Community capabilities are stable application areas rather than rows in one content table.
     community_items = [
@@ -54,6 +224,51 @@ def sync_access_catalog(cursor):
     for row in cursor.fetchall():
         rid = _upsert(cursor, f"book:{row['id']}", row["title"], "book", root_ids["section:books"], "book", row["id"])
         book_ids[int(row["id"])] = rid
+
+    # Stable, individually manageable panels shown on each book landing page.
+    # These are real catalog resources, not UI-only flags; their rules therefore
+    # participate in the same hierarchical access decision as books/chapters.
+    book_panels = {
+        1: [
+            ("characters", "Postavy"),
+            ("chapters", "Kapitoly"),
+            ("videos", "Videa"),
+            ("soundtrack", "Soundtrack"),
+        ],
+        2: [
+            ("characters", "Postavy"),
+            ("chapters", "Kapitoly"),
+            ("soundtrack", "Soundtrack"),
+            ("videos", "Videa"),
+            ("map", "Mapa"),
+            ("dictionary", "Slovník"),
+            ("races", "Rasy"),
+        ],
+        3: [
+            ("characters", "Postavy"),
+            ("chapters", "Kapitoly"),
+            ("soundtrack", "Soundtrack"),
+            ("videos", "Videa"),
+            ("map", "Mapa"),
+            ("dictionary", "Slovník"),
+            ("documents", "Dokumenty"),
+        ],
+    }
+    for book_id, panels in book_panels.items():
+        parent_id = book_ids.get(book_id)
+        if parent_id is None:
+            continue
+        for panel_key, panel_label in panels:
+            _upsert(
+                cursor,
+                f"panel:book:{book_id}:{panel_key}",
+                panel_label,
+                "panel",
+                parent_id,
+                "book_panel",
+                f"{book_id}:{panel_key}",
+            )
+
 
     cursor.execute("SELECT id, book_id, number, title FROM volumes ORDER BY book_id, number NULLS LAST, id")
     volume_ids = {}

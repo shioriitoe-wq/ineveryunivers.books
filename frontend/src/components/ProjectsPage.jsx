@@ -11,6 +11,7 @@ import ProjectForm from "../components/ProjectForm";
 import BookStructure from "../components/BookStructure";
 
 import "./ProjectsPage.css";
+import DragonflyLoader from "./DragonflyLoader";
 
 function ProjectsPage() {
   const [projects, setProjects] = useState([]);
@@ -120,9 +121,7 @@ function ProjectsPage() {
   if (loading) {
     return (
       <main className="admin-page">
-        <div className="admin-loading">
-          Načítám knihy...
-        </div>
+        <div className="admin-loading"><DragonflyLoader size={58} /></div>
       </main>
     );
   }

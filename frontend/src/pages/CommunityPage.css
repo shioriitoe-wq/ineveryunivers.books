@@ -455,3 +455,5 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
 @media (max-width: 700px) {
   .community-v2-panel-icon { width: 36px; height: 36px; }
 }
+
+.community-v2-panel-link{text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}

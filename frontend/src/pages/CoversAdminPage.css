@@ -355,3 +355,39 @@
   color: #10182a !important;
   border-color: #dfc17d !important;
 }
+
+
+/* Admin pages use the site's dark navy and muted gold admin palette. */
+.covers-admin {
+  color: #eee8da !important;
+  background:
+    radial-gradient(ellipse at 50% -15%, #263d65 0, #111f3b 38%, #080f20 78%, #050a14 100%) !important;
+}
+.covers-admin .covers-admin-eyebrow { color: #d0b477 !important; }
+.covers-admin .covers-admin-heading h1 { color: #f0dfbd !important; }
+.covers-admin .covers-admin-heading p:last-child,
+.covers-admin .covers-admin-muted { color: #aeb8c8 !important; }
+.covers-admin .covers-admin-controls,
+.covers-admin .covers-admin-preview {
+  background: rgba(12,24,45,.94) !important;
+  border: 1px solid rgba(199,169,107,.38) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04) !important;
+}
+.covers-admin .covers-admin-controls label,
+.covers-admin .covers-admin-upload label { color: #d8c28e !important; }
+.covers-admin .covers-admin-controls select,
+.covers-admin .covers-admin-controls input,
+.covers-admin .covers-admin-controls textarea,
+.covers-admin .covers-admin-upload input {
+  background: #081326 !important;
+  color: #eee8da !important;
+  border: 1px solid rgba(199,169,107,.46) !important;
+}
+.covers-admin .covers-admin-message {
+  background: rgba(13,29,51,.88) !important;
+  border-color: rgba(199,169,107,.38) !important;
+  color: #e6ddc9 !important;
+}
+.covers-admin button {
+  border-color: rgba(199,169,107,.55);
+}

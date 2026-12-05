@@ -21,16 +21,18 @@ import Runakhar from "../assets/images/AEIL/races/Runakhar.png";
 import Shaver from "../assets/images/AEIL/races/Shaver.png";
 import Nerei from "../assets/images/AEIL/races/Nerei.png";
 
-import SuccubusScroll from "../assets/images/AEIL/races/succubus-svitek.png";
-import DrakonosScroll from "../assets/images/AEIL/races/Drakonos-svitek.png";
-import KostejScroll from "../assets/images/AEIL/races/Kostej-svitek.png";
-import ClovekScroll from "../assets/images/AEIL/races/Clovek-svitek.png";
-import SsakarScroll from "../assets/images/AEIL/races/Ssakar-svitek.png";
-import KhessorScroll from "../assets/images/AEIL/races/Khessor-svitek.png";
-import MoraScroll from "../assets/images/AEIL/races/Mora-svitek.png";
-import RunakharScroll from "../assets/images/AEIL/races/Runakhar-svitek.png";
-import ShaverScroll from "../assets/images/AEIL/races/Shaver-svitek.png";
-import NereiScroll from "../assets/images/AEIL/races/Nerei-svitek.png";
+import SuccubusScroll from "../assets/images/AEIL/races/succubus-svitek.webp";
+import DrakonosScroll from "../assets/images/AEIL/races/Drakonos-svitek.webp";
+import KostejScroll from "../assets/images/AEIL/races/Kostej-svitek.webp";
+import ClovekScroll from "../assets/images/AEIL/races/Clovek-svitek.webp";
+import SsakarScroll from "../assets/images/AEIL/races/Ssakar-svitek.webp";
+import KhessorScroll from "../assets/images/AEIL/races/Khessor-svitek.webp";
+import MoraScroll from "../assets/images/AEIL/races/Mora-svitek.webp";
+import RunakharScroll from "../assets/images/AEIL/races/Runakhar-svitek.webp";
+import ShaverScroll from "../assets/images/AEIL/races/Shaver-svitek.webp";
+import NereiScroll from "../assets/images/AEIL/races/Nerei-svitek.webp";
+import CommentPanel from "../components/CommentPanel";
+import comments4Image from "../assets/images/comments4.png";
 
 
 const races = [
@@ -369,6 +371,20 @@ export default function AEILRacesPage() {
                 </div>
 
             )}
+
+            <CommentPanel
+                targetType="aeil_races"
+                targetId={1}
+                theme="aeil"
+                triggerClassName="character-comments-trigger aeil-comments-trigger"
+                triggerContent={
+                    <img
+                        src={comments4Image}
+                        alt="Komentáře"
+                        className="character-comments-trigger-image"
+                    />
+                }
+            />
 
         </main>
     );

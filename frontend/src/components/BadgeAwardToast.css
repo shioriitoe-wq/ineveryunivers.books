@@ -1,0 +1,87 @@
+ .iu-badge-award-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(5, 7, 15, 0.48);
+  animation: iu-badge-award-fade-in 220ms ease-out both;
+}
+
+.iu-badge-award-trigger {
+  position: relative;
+  display: block;
+  width: min(78vw, 850px);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iu-badge-award-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  pointer-events: none;
+}
+
+.iu-badge-award-title {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 48%;
+  max-height: 20%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  color: #861b25;
+  font-family: "Courier New", monospace;
+  font-size: clamp(12px, 2.1vw, 25px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 0 #f6e8c9, -1px -1px 0 #f6e8c9;
+  pointer-events: none;
+}
+
+@keyframes iu-badge-award-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  .iu-badge-award-overlay { padding: 8px; }
+  .iu-badge-award-trigger { width: 92vw; }
+  .iu-badge-award-title { width: 46%; top: 57%; font-size: clamp(10px, 3vw, 16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iu-badge-award-overlay { animation: none; }
+}
+
+/* Badge artwork is shown in the center of the award animation. */
+.iu-badge-award-image {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: min(16%, 125px);
+  height: min(28%, 125px);
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 600px) {
+  .iu-badge-award-image {
+    width: min(20%, 104px);
+    height: min(30%, 104px);
+    top: 57%;
+  }
+}

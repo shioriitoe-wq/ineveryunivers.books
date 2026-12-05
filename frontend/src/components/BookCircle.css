@@ -1,3 +1,12 @@
+@font-face {
+    font-family: "Biro Script Plus";
+    src: url("../assets/fonts/biro-script-plus.woff2") format("woff2"),
+         url("../assets/fonts/biro-script-plus.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 .book-link{
 
     text-decoration:none;
@@ -338,7 +347,8 @@
 }
 .book-title-hover {
     font-size: 0.65em;
-    font-family: "Biro Script Plus", cursive;
+    font-family: "Biro Script Plus", cursive !important;
+    font-weight: 400;
 }
 
 
@@ -468,4 +478,127 @@
 
     }
 
+}
+
+/* ------------------------------------------------ */
+/* CENTRAL ACCESS LOCK – small centered lock + message below the book */
+/* ------------------------------------------------ */
+
+.book-link-locked {
+    position: relative;
+    display: block;
+    width: 320px;
+    height: 320px;
+    flex: 0 0 320px;
+    cursor: not-allowed;
+}
+
+.book-circle-locked .book-lock-mark {
+    position: absolute;
+    z-index: 65;
+    left: 50%;
+    top: 50%;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%) scale(.88);
+    border: 1px solid rgba(220, 184, 105, .78);
+    border-radius: 50%;
+    color: #e3bd70;
+    background: rgba(19, 13, 12, .20);
+    box-shadow: 0 0 10px rgba(210, 166, 83, .18), inset 0 0 6px rgba(210, 166, 83, .08);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
+
+.book-link-locked:hover .book-lock-mark,
+.book-link-locked:focus-visible .book-lock-mark {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.book-lock-mark svg {
+    width: 33px;
+    height: 33px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Message sits below the complete circular book panel, never over the artwork. */
+.book-lock-message {
+    position: absolute;
+    z-index: 70;
+    top: calc(100% + 10px);
+    left: 50%;
+    width: max-content;
+    max-width: min(290px, 85vw);
+    min-height: 48px;
+    margin-top: 0;
+    padding: 7px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    border: 1px solid rgba(205, 170, 99, .38);
+    border-radius: 10px;
+    color: #f0dfbd;
+    background: rgba(17, 13, 13, .52);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.02rem;
+    line-height: 1.16;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity .18s ease, visibility .18s ease;
+}
+
+.book-lock-message strong {
+    color: #e3bd70;
+    font-weight: 600;
+}
+
+.book-lock-message small {
+    margin-top: 4px;
+    color: #c9b99c;
+    font-size: .82em;
+}
+
+.book-link-locked:hover .book-lock-message,
+.book-link-locked:focus-visible .book-lock-message {
+    opacity: 1;
+    visibility: visible;
+}
+
+.book-link-locked:focus-visible {
+    outline: 1px solid #d8b56f;
+    outline-offset: 8px;
+}
+
+@media (hover: none) {
+    .book-link-locked:active .book-lock-mark,
+    .book-link-locked:focus .book-lock-mark {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    .book-link-locked:active .book-lock-message,
+    .book-link-locked:focus .book-lock-message {
+        opacity: 1;
+        visibility: visible;
+    }
 }

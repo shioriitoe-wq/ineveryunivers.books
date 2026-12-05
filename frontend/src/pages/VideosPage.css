@@ -258,3 +258,10 @@
     animation: none !important;
   }
 }
+
+.videos-download-area{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 4px}.videos-download-area button{border:1px solid rgba(166,126,65,.75);border-radius:6px;padding:10px 14px;color:#d8bd83;background:rgba(30,25,22,.24);font:10px Arial,sans-serif;letter-spacing:1px;cursor:pointer}.videos-download-area button:hover{box-shadow:0 0 14px rgba(166,126,65,.22)}.videos-download-area p{flex-basis:100%;margin:0;color:#d8bd83;font-size:13px;line-height:1.5}
+
+
+/* Lock icon appears only inside the login-required download notice */
+.videos-download-area p{display:flex;align-items:center;gap:9px;}
+.download-notice-lock{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:#d8bd83;filter:drop-shadow(0 0 4px rgba(166,126,65,.35));}

@@ -3,7 +3,7 @@ import json
 from flask import Blueprint, jsonify, request
 
 from database.database import get_connection
-from routes.authorization import filter_accessible_rows, resource_is_accessible, require_permission
+from routes.authorization import annotate_resource_access_rows, filter_accessible_rows, resource_is_accessible, require_permission
 from routes.user_auth import _current_user_id
 
 
@@ -1182,8 +1182,12 @@ def get_characters(book_id):
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "character:" + str(row["id"]), user_id)
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "character:" + str(row["id"]), user_id
+    )
 
+    active_rows = [row for row in rows if row["access_status"] == "active"]
+    locked_rows = [row for row in rows if row["access_status"] == "locked"]
 
     # =====================================================
     # HROMADNÉ NAČTENÍ
@@ -1197,14 +1201,24 @@ def get_characters(book_id):
     # Nyní se navazující data načtou dávkově.
     #
 
-    result = get_character_payloads_bulk(
-        cursor,
-        rows
-    )
+    result = get_character_payloads_bulk(cursor, active_rows)
+    result.extend({
+        "id": row["id"],
+        "book_id": row["book_id"],
+        "name": row["name"],
+        "sort_order": row["sort_order"],
+        "access_status": "locked",
+        "locked_message": row.get("locked_message"),
+    } for row in locked_rows)
 
+    # Preserve the database ordering after combining active and locked cards.
+    order_by_id = {int(row["id"]): index for index, row in enumerate(rows)}
+    result.sort(key=lambda item: order_by_id.get(int(item["id"]), 10**9))
+    for item in result:
+        item.setdefault("access_status", "active")
+        item.setdefault("locked_message", None)
 
     connection.close()
-
 
     return jsonify(result)
 

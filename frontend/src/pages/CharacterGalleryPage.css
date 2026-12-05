@@ -1,4 +1,4 @@
-@font-face {
+﻿@font-face {
   font-family: "Italianno";
   src: url("../assets/fonts/Italianno/Italianno-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -7,7 +7,7 @@
 }
 
 /* =========================================================
-   SAMOSTATNÁ GALERIE POSTAVY
+   SAMOSTATNĂ GALERIE POSTAVY
 ========================================================= */
 
 .character-gallery-page {
@@ -24,7 +24,7 @@
 .character-gallery-background {
   position: fixed;
   inset: 0;
-  background-image: url("../assets/images/characterall.png");
+  background-image: url("../assets/images/Nezacalo-to/characterall.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -258,3 +258,4 @@
     height: 280px;
   }
 }
+

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import "./VesperaCharacterGalleryPage.css";
 
 import vesperaCharactersBack from "../assets/images/Vespera/Characters/vespera-characters-back.png";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
@@ -86,9 +87,7 @@ export default function VesperaCharacterGalleryPage() {
           ←
         </button>
 
-        <div className="vespera-character-gallery-message">
-          Načítání galerie…
-        </div>
+        <div className="vespera-character-gallery-message"><DragonflyLoader size={58} /></div>
       </main>
     );
   }

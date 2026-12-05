@@ -3,6 +3,7 @@
 import hashlib
 import re
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 
@@ -20,6 +21,17 @@ USERNAME_RE = re.compile(r"^[\w.-]{3,30}$", re.UNICODE)
 
 def _token_hash(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _request_bearer_token():
+    """Read and validate the bearer token without opening a database connection."""
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer "):
+        return None
+    token = header[7:].strip()
+    if not token or len(token) > 512:
+        return None
+    return token
 
 
 def _public_user(row):
@@ -53,13 +65,7 @@ def _load_user(cursor, user_id):
 
 
 def _current_user_id():
-    """Resolve the bearer session once per HTTP request.
-
-    The central site guard and the route handler both need the current user.
-    Previously each call repeated the same remote session SELECT and updated
-    last_seen_at again. Flask's request-local ``g`` safely shares this result
-    only within the current request; it is never cached across users/requests.
-    """
+    """Resolve the bearer session once per HTTP request."""
     if hasattr(g, "_ineveryunivers_user_id_resolved"):
         return g._ineveryunivers_user_id
 
@@ -69,38 +75,63 @@ def _current_user_id():
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         return None
+
     token = header[7:].strip()
     if not token or len(token) > 512:
         return None
 
     token_hash = _token_hash(token)
+    auth_started = time.perf_counter()
+    connect_started = time.perf_counter()
     connection = get_connection()
+    connect_ms = (time.perf_counter() - connect_started) * 1000
+
     try:
         cursor = connection.cursor()
+        query_started = time.perf_counter()
         cursor.execute(
             """
-            SELECT s.user_id
-            FROM app_user_sessions s
-            JOIN app_users u ON u.id = s.user_id
-            WHERE s.token_hash = ?
-              AND s.revoked_at IS NULL
-              AND s.expires_at > NOW()
-              AND u.account_status = 'active'
+            WITH valid_session AS MATERIALIZED (
+                SELECT s.user_id, s.token_hash
+                FROM app_user_sessions s
+                JOIN app_users u ON u.id = s.user_id
+                WHERE s.token_hash = ?
+                  AND s.revoked_at IS NULL
+                  AND s.expires_at > NOW()
+                  AND u.account_status = 'active'
+                LIMIT 1
+            ),
+            touch_session AS (
+                UPDATE app_user_sessions s
+                SET last_seen_at = NOW()
+                FROM valid_session v
+                WHERE s.token_hash = v.token_hash
+                  AND s.last_seen_at < NOW() - INTERVAL '5 minutes'
+                RETURNING s.token_hash
+            )
+            SELECT user_id
+            FROM valid_session
             LIMIT 1
             """,
             (token_hash,),
         )
+
         row = cursor.fetchone()
+        query_ms = (time.perf_counter() - query_started) * 1000
+
         if row:
             g._ineveryunivers_user_id = row["user_id"]
-            cursor.execute(
-                "UPDATE app_user_sessions SET last_seen_at = NOW() WHERE token_hash = ?",
-                (token_hash,),
-            )
             connection.commit()
+
         return g._ineveryunivers_user_id
+
     finally:
         connection.close()
+        total_ms = (time.perf_counter() - auth_started) * 1000
+        print(
+            f"[AUTH-PERF] session connect={connect_ms:.1f} ms "
+            f"query={locals().get('query_ms', 0):.1f} ms total={total_ms:.1f} ms"
+        )
 
 
 def require_user(function):
@@ -173,10 +204,8 @@ def register():
             "INSERT INTO app_user_roles (user_id, role_id) SELECT ?, id FROM app_roles WHERE role_key = 'member'",
             (user_id,),
         )
-        cursor.execute(
-            "INSERT INTO app_user_badges (user_id, badge_id) SELECT ?, id FROM app_badges WHERE badge_key = 'first_steps' ON CONFLICT DO NOTHING",
-            (user_id,),
-        )
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, user_id, "registration", reference_key="account-created")
         token = _issue_session(cursor, user_id)
         # Import locally: notifications depends on require_user from this module.
         from routes.notifications import create_notification
@@ -219,6 +248,8 @@ def login():
 
         token = _issue_session(cursor, row["id"])
         cursor.execute("UPDATE app_users SET last_login_at = NOW(), updated_at = NOW() WHERE id = ?", (row["id"],))
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, row["id"], "login", reference_key=_token_hash(token))
         connection.commit()
         user = _load_user(cursor, row["id"])
         return jsonify({"user": _public_user(user), "token": token, "expires_in_days": SESSION_DAYS})
@@ -227,11 +258,54 @@ def login():
 
 
 @user_auth_bp.route("/api/auth/me", methods=["GET"])
-@require_user
 def me():
+    """Validate the session and load the public user profile in one DB round trip."""
+    token = _request_bearer_token()
+    if token is None:
+        return jsonify({"message": "Pro pokračování se přihlas."}), 401
+
     connection = get_connection()
     try:
-        user = _load_user(connection.cursor(), request.user_id)
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+            WITH valid_session AS MATERIALIZED (
+                SELECT s.user_id, s.token_hash
+                FROM app_user_sessions s
+                JOIN app_users u ON u.id = s.user_id
+                WHERE s.token_hash = ?
+                  AND s.revoked_at IS NULL
+                  AND s.expires_at > NOW()
+                  AND u.account_status = 'active'
+                LIMIT 1
+            ),
+            touch_session AS (
+                UPDATE app_user_sessions s
+                SET last_seen_at = NOW()
+                FROM valid_session v
+                WHERE s.token_hash = v.token_hash
+                  AND s.last_seen_at < NOW() - INTERVAL '5 minutes'
+                RETURNING s.token_hash
+            )
+            SELECT u.id, u.email, u.username, u.display_name, u.avatar_url,
+                   u.account_status, u.created_at,
+                   COALESCE(
+                       array_agg(DISTINCT r.role_key)
+                           FILTER (WHERE r.role_key IS NOT NULL),
+                       ARRAY[]::text[]
+                   ) AS roles
+            FROM valid_session v
+            JOIN app_users u ON u.id = v.user_id
+            LEFT JOIN app_user_roles ur ON ur.user_id = u.id
+            LEFT JOIN app_roles r ON r.id = ur.role_id
+            GROUP BY u.id
+            """,
+            (_token_hash(token),),
+        )
+        user = cursor.fetchone()
+        connection.commit()
+        if not user:
+            return jsonify({"message": "Přihlášení vypršelo."}), 401
         return jsonify({"user": _public_user(user)})
     finally:
         connection.close()
@@ -331,6 +405,123 @@ def my_badges():
         for row in cursor.fetchall():
             badges.append({"badge_key":row["badge_key"],"title":row["title"],"description":row["description"],"icon":row["icon"],"rarity":row["rarity"],"earned":bool(row["earned"]),"awarded_at":row["awarded_at"].isoformat() if row["awarded_at"] else None})
         return jsonify({"badges":badges})
+    finally:
+        connection.close()
+
+@user_auth_bp.route("/api/auth/badge-awards/pending", methods=["GET"])
+def pending_badge_awards():
+    """Validate the session and load pending badge awards in one DB round trip."""
+    total_started = time.perf_counter()
+    token = _request_bearer_token()
+    if token is None:
+        return jsonify({"message": "Pro pokračování se přihlas."}), 401
+
+    connect_started = time.perf_counter()
+    connection = get_connection()
+    connect_ms = (time.perf_counter() - connect_started) * 1000
+    query_ms = 0.0
+    try:
+        cursor = connection.cursor()
+        query_started = time.perf_counter()
+        cursor.execute(
+            """
+            WITH valid_session AS MATERIALIZED (
+                SELECT s.user_id, s.token_hash
+                FROM app_user_sessions s
+                JOIN app_users u ON u.id = s.user_id
+                WHERE s.token_hash = ?
+                  AND s.revoked_at IS NULL
+                  AND s.expires_at > NOW()
+                  AND u.account_status = 'active'
+                LIMIT 1
+            ),
+            touch_session AS (
+                UPDATE app_user_sessions s
+                SET last_seen_at = NOW()
+                FROM valid_session v
+                WHERE s.token_hash = v.token_hash
+                  AND s.last_seen_at < NOW() - INTERVAL '5 minutes'
+                RETURNING s.token_hash
+            )
+            SELECT v.user_id, n.id, b.badge_key, b.title, b.icon,
+                   b.image_url, b.rarity, n.created_at
+            FROM valid_session v
+            LEFT JOIN app_badge_award_notifications n
+              ON n.user_id = v.user_id AND n.acknowledged_at IS NULL
+            LEFT JOIN app_badges b ON b.id = n.badge_id
+            ORDER BY n.created_at ASC NULLS LAST, n.id ASC NULLS LAST
+            LIMIT 10
+            """,
+            (_token_hash(token),),
+        )
+        rows = cursor.fetchall()
+        query_ms = (time.perf_counter() - query_started) * 1000
+        connection.commit()
+
+        if not rows:
+            return jsonify({"message": "Přihlášení vypršelo."}), 401
+
+        awards = []
+        for row in rows:
+            if row["id"] is None:
+                continue
+            awards.append({
+                "id": row["id"],
+                "badge_key": row["badge_key"],
+                "title": row["title"],
+                "icon": row["icon"],
+                "image_url": row["image_url"],
+                "rarity": row["rarity"],
+                "created_at": row["created_at"].isoformat() if row["created_at"] else None,
+            })
+        return jsonify({"awards": awards})
+    finally:
+        connection.close()
+        total_ms = (time.perf_counter() - total_started) * 1000
+        print(
+            "[BADGE-PERF] pending "
+            f"connect={connect_ms:.1f} ms query={query_ms:.1f} ms "
+            f"total={total_ms:.1f} ms",
+            flush=True,
+        )
+
+
+@user_auth_bp.route("/api/auth/badge-awards/acknowledge", methods=["POST"])
+@require_user
+def acknowledge_badge_awards():
+    """Mark only this user's displayed badge popups as acknowledged."""
+    data = request.get_json(silent=True) or {}
+    raw_ids = data.get("ids", [])
+    if not isinstance(raw_ids, list):
+        return jsonify({"message": "Neplatný seznam oznámení."}), 400
+    ids = []
+    for value in raw_ids[:20]:
+        try:
+            item_id = int(value)
+        except (TypeError, ValueError):
+            continue
+        if item_id > 0 and item_id not in ids:
+            ids.append(item_id)
+    if not ids:
+        return jsonify({"acknowledged": 0})
+
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        placeholders = ",".join(["?"] * len(ids))
+        cursor.execute(
+            f"""UPDATE app_badge_award_notifications
+                SET acknowledged_at=NOW()
+                WHERE user_id=? AND acknowledged_at IS NULL
+                  AND id IN ({placeholders})""",
+            tuple([request.user_id] + ids),
+        )
+        count = cursor.rowcount
+        connection.commit()
+        return jsonify({"acknowledged": count})
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         connection.close()
 

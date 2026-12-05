@@ -4,6 +4,7 @@ import {
   getCharacters,
   addCharacter,
 } from "../services/charactersService";
+import DragonflyLoader from "./DragonflyLoader";
 
 /* =========================================================
    AEIL – POZADÍ KAPITOL
@@ -322,9 +323,7 @@ function ImagePicker({
           }}
         >
           {loadingImages ? (
-            <span style={{ color: "#777d75" }}>
-              {allowVideo ? "Načítám obrázky a videa..." : "Načítám obrázky..."}
-            </span>
+            <div><DragonflyLoader size={58} /></div>
           ) : images.length === 0 ? (
             <span style={{ color: "#777d75" }}>
               {allowVideo
@@ -508,9 +507,7 @@ function VideoPicker({ label, value, onChange, bookId }) {
           }}
         >
           {loadingVideos ? (
-            <span style={{ color: "#777d75" }}>
-              Načítám videa...
-            </span>
+            <div style={{ color: "#777d75" }}><DragonflyLoader size={58} /></div>
           ) : videos.length === 0 ? (
             <span style={{ color: "#777d75" }}>
               Ve složce characters nejsou žádná videa.
@@ -1733,7 +1730,7 @@ function AEILCharacterForm({
         </div>
 
         {loadingCharacters ? (
-          <p>Načítám postavy...</p>
+          <div><DragonflyLoader size={58} /></div>
         ) : relationships.length === 0 ? (
           <p>Zatím nejsou přidané žádné vztahy.</p>
         ) : (

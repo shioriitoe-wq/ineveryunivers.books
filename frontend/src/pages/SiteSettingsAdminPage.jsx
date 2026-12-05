@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./SiteSettingsAdminPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE =
   window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
@@ -77,6 +78,8 @@ const CATALOG_GROUPS = {
   character: "Postavy",
   track: "Skladby",
   video: "Videa",
+  other: "Stahování",
+  panel: "Panely knihy",
 };
 
 function groupCatalogChildren(children = [], parentNode = {}) {
@@ -93,7 +96,7 @@ function groupCatalogChildren(children = [], parentNode = {}) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(child);
   });
-  const preferredOrder = ["volume", "part", "chapter", "character", "track", "video", "community_members", "community_communication"];
+  const preferredOrder = ["other", "panel", "volume", "part", "chapter", "character", "track", "video", "community_members", "community_communication"];
   return [...groups.entries()].sort((a, b) => {
     const ai = preferredOrder.indexOf(a[0]);
     const bi = preferredOrder.indexOf(b[0]);
@@ -101,22 +104,29 @@ function groupCatalogChildren(children = [], parentNode = {}) {
   });
 }
 
-function CatalogNode({ node, depth = 0, onSave, roles = [], profiles = [], savingKey = "", activeKey, setActiveKey }) {
+function CatalogNode({ node, depth = 0, onSave, roles = [], users = [], profiles = [], savingKey = "", activeKey, setActiveKey }) {
   const children = Array.isArray(node.children) ? node.children : [];
   const groups = groupCatalogChildren(children, node);
   const hasChildren = children.length > 0;
   const [mode, setMode] = useState(node.access_mode || "inherit");
   const [allowedRoles, setAllowedRoles] = useState(node.allowed_roles || []);
+  const [allowedUsers, setAllowedUsers] = useState((node.allowed_users || []).map(String));
   const [profileKey, setProfileKey] = useState(node.access_profile_key || "");
   const [message, setMessage] = useState(node.locked_message || "Tento obsah je momentálně uzamčen.");
   useEffect(() => {
     setMode(node.access_mode || "inherit");
     setAllowedRoles(node.allowed_roles || []);
+    setAllowedUsers((node.allowed_users || []).map(String));
     setProfileKey(node.access_profile_key || "");
     setMessage(node.locked_message || "Tento obsah je momentálně uzamčen.");
-  }, [node.access_mode, node.allowed_roles, node.access_profile_key, node.locked_message]);
+  }, [node.access_mode, node.allowed_roles, node.allowed_users, node.access_profile_key, node.locked_message]);
   const toggleRole = (role) => setAllowedRoles((current) =>
     current.includes(role) ? current.filter((item) => item !== role) : [...current, role]
+  );
+  const toggleUser = (userId) => setAllowedUsers((current) =>
+    current.includes(String(userId))
+      ? current.filter((item) => item !== String(userId))
+      : [...current, String(userId)]
   );
   const statusLabel = {
     inherit: "Dědí nastavení",
@@ -149,7 +159,8 @@ function CatalogNode({ node, depth = 0, onSave, roles = [], profiles = [], savin
             <option value="public">Aktivní – veřejný přístup</option>
             <option value="authenticated">Aktivní – registrovaní členové</option>
             <option value="profile">Aktivní – podle profilu</option>
-            <option value="roles">Aktivní – vybrané role</option>
+            <option value="roles">Aktivní – vybrané role / uživatelé</option>
+            <option value="users">Aktivní – vybraní uživatelé</option>
             <option value="locked">Zamčené</option>
             <option value="hidden">Skryté</option>
           </select>
@@ -166,6 +177,18 @@ function CatalogNode({ node, depth = 0, onSave, roles = [], profiles = [], savin
             ))}</div>
           </div>
         )}
+        {(mode === "users" || mode === "roles" || mode === "hidden") && (
+          <div className="access-catalog-role-picker">
+            <strong>{mode === "hidden" ? "Výjimky – konkrétní uživatelé" : "Povolit také konkrétním uživatelům"}</strong>
+            <div>{users.map((user) => (
+              <label key={user.id}>
+                <input type="checkbox" checked={allowedUsers.includes(String(user.id))} onChange={() => toggleUser(user.id)} />
+                {user.label}
+              </label>
+            ))}</div>
+            {users.length === 0 && <p className="access-catalog-help">Nejsou dostupní žádní aktivní uživatelé.</p>}
+          </div>
+        )}
         {mode === "profile" && (
           <label>Přístupový profil
             <select value={profileKey} onChange={(event) => setProfileKey(event.target.value)}>
@@ -180,7 +203,7 @@ function CatalogNode({ node, depth = 0, onSave, roles = [], profiles = [], savin
           </label>
         )}
         <div className="access-catalog-rule-actions">
-          <button type="button" className="site-settings-button is-primary" disabled={savingKey === node.key} onClick={() => onSave(node, { mode, allowedRoles, profileKey, message })}>
+          <button type="button" className="site-settings-button is-primary" disabled={savingKey === node.key} onClick={() => onSave(node, { mode, allowedRoles, allowedUsers, profileKey, message })}>
             {savingKey === node.key ? "Ukládám…" : "Uložit pravidlo"}
           </button>
         </div>
@@ -194,7 +217,7 @@ function CatalogNode({ node, depth = 0, onSave, roles = [], profiles = [], savin
                 <span>{items.length}</span>
               </div>
               <div className="access-catalog-group-items">
-                {items.map((child) => <CatalogNode key={child.id} node={child} depth={depth + 1} onSave={onSave} roles={roles} profiles={profiles} savingKey={savingKey} activeKey={activeKey} setActiveKey={setActiveKey} />)}
+                {items.map((child) => <CatalogNode key={child.id} node={child} depth={depth + 1} onSave={onSave} roles={roles} profiles={profiles} users={users} savingKey={savingKey} activeKey={activeKey} setActiveKey={setActiveKey} />)}
               </div>
             </section>
           ))}
@@ -230,6 +253,7 @@ export default function SiteSettingsAdminPage() {
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogError, setCatalogError] = useState("");
   const [accessRoles, setAccessRoles] = useState([]);
+  const [accessUsers, setAccessUsers] = useState([]);
   const [accessProfiles, setAccessProfiles] = useState([]);
   const [savingAccessKey, setSavingAccessKey] = useState("");
   const [activeAccessKey, setActiveAccessKey] = useState("");
@@ -267,6 +291,7 @@ export default function SiteSettingsAdminPage() {
       ]);
       setAccessCatalog(data.roots || []);
       setAccessRoles(adminData.roles || []);
+      setAccessUsers(adminData.users || []);
       setAccessProfiles(adminData.profiles || []);
     } catch (err) {
       setCatalogError(err.message || "Katalog obsahu se nepodařilo načíst.");
@@ -288,9 +313,10 @@ export default function SiteSettingsAdminPage() {
           parent_resource_key: node.parent_key || null,
           access_mode: values.mode,
           allowed_roles: values.allowedRoles,
+          allowed_users: values.allowedUsers || [],
           access_profile_key: values.profileKey || null,
           locked_message: values.message,
-          is_active: true,
+          is_active: node.is_active !== false,
         }),
       });
       setNotice(`Pravidlo pro „${node.label}“ bylo uloženo.`);
@@ -414,7 +440,7 @@ export default function SiteSettingsAdminPage() {
   }
 
   if (loading) {
-    return <div className="site-settings-loading">Načítám centrální nastavení…</div>;
+    return <div className="site-settings-loading"><DragonflyLoader size={58} /></div>;
   }
 
   if (!settings) {
@@ -522,7 +548,7 @@ export default function SiteSettingsAdminPage() {
             <article><strong>Skryté</strong><p>Položka se nezobrazuje uživatelům mimo povolené role nebo účty.</p></article>
           </div>
           {catalogError && <div className="site-settings-alert is-error" role="alert">{catalogError}</div>}
-          {catalogLoading && accessCatalog.length === 0 ? <p className="site-settings-note">Načítám obsah z databáze…</p> : null}
+          {catalogLoading && accessCatalog.length === 0 ? <div className="site-settings-note"><DragonflyLoader size={58} /></div> : null}
           {!catalogLoading && !catalogError && accessCatalog.length === 0 ? <p className="site-settings-note">Katalog zatím neobsahuje žádné položky.</p> : null}
           <label className="access-catalog-search">
             <span>Vyhledat knihu, kapitolu, postavu nebo jiný obsah</span>
@@ -532,7 +558,7 @@ export default function SiteSettingsAdminPage() {
           <div className="access-catalog-grid">
             {visibleAccessCatalog.map((root) => <article className="access-catalog-root" key={root.id}>
               <div className="access-catalog-root-heading"><strong>{root.label}</strong><span>{getRootCountLabel(root)}</span></div>
-              <div className="access-catalog-tree"><CatalogNode node={root} onSave={saveAccessRule} roles={accessRoles} profiles={accessProfiles} savingKey={savingAccessKey} activeKey={activeAccessKey} setActiveKey={setActiveAccessKey} /></div>
+              <div className="access-catalog-tree"><CatalogNode node={root} onSave={saveAccessRule} roles={accessRoles} users={accessUsers} profiles={accessProfiles} savingKey={savingAccessKey} activeKey={activeAccessKey} setActiveKey={setActiveAccessKey} /></div>
             </article>)}
           </div>
           <p className="site-settings-note">Pravidla se ukládají centrálně. Položky bez vlastního pravidla dědí nastavení nejbližší nadřazené položky. Před nasazením nových restrikcí je nutné ověřit pokrytí všech veřejných API daného typu obsahu.</p>

@@ -9,9 +9,12 @@ from database.database import get_connection
 from routes.authorization import filter_accessible_rows, resource_is_accessible
 from routes.user_auth import _current_user_id
 from routes.admin_users import require_permission
+from routes.authorization import can_access_resource
+from services.private_media_storage import stream_private
 
 videos_bp = Blueprint("videos", __name__)
 BUCKET = "ineveryunivers-media"
+PRIVATE_BUCKET = "ineveryunivers-private-media"
 MAX_VIDEO_SIZE = 50 * 1024 * 1024
 ALLOWED = {
     ".mp4": {"video/mp4"},
@@ -33,6 +36,9 @@ def _storage():
 def _video(row):
     item = dict(row)
     item["published"] = bool(item.get("published"))
+    item["allow_download"] = bool(item.get("allow_download"))
+    if str(item.get("storage_path", "")).startswith("private://"):
+        item["public_url"] = f"{request.host_url.rstrip('/')}/api/media/videos/{item['id']}/play"
     for field in ("tracks", "books", "characters"):
         item[field] = item.get(field) or []
     for field in ("genre_tags", "mood_tags"):
@@ -61,7 +67,7 @@ def create_upload_url():
     try:
         supabase_url, key = _storage()
         path = f"videos/{uuid.uuid4().hex}{ext}"
-        endpoint = f"{supabase_url}/storage/v1/object/upload/sign/{BUCKET}/{path}"
+        endpoint = f"{supabase_url}/storage/v1/object/upload/sign/{PRIVATE_BUCKET}/{path}"
         response = requests.post(endpoint, headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
         if not response.ok:
             return jsonify({"message": "Nepodařilo se připravit zabezpečené nahrávání.", "storage_status": response.status_code}), 502
@@ -70,9 +76,9 @@ def create_upload_url():
         token = payload.get("token")
         if not signed and not token:
             return jsonify({"message": "Úložiště nevrátilo nahrávací odkaz."}), 502
-        upload_url = signed if signed and signed.startswith("http") else (f"{supabase_url}{signed}" if signed else f"{supabase_url}/storage/v1/object/upload/sign/{BUCKET}/{path}?token={token}")
-        public_url = f"{supabase_url}/storage/v1/object/public/{BUCKET}/{path}"
-        return jsonify({"upload_url": upload_url, "public_url": public_url, "storage_path": path, "mime_type": mime}), 200
+        upload_url = signed if signed and signed.startswith("http") else (f"{supabase_url}{signed}" if signed else f"{supabase_url}/storage/v1/object/upload/sign/{PRIVATE_BUCKET}/{path}?token={token}")
+        private_marker = f"private://{path}"
+        return jsonify({"upload_url": upload_url, "public_url": private_marker, "storage_path": private_marker, "mime_type": mime}), 200
     except (requests.RequestException, RuntimeError, ValueError) as exc:
         return jsonify({"message": str(exc) or "Chyba při přípravě nahrávání."}), 502
 
@@ -119,7 +125,7 @@ def admin_list_videos():
         cur = conn.cursor()
         cur.execute("""
             SELECT v.id, v.title, v.description, v.storage_path, v.public_url, v.mime_type,
-                   v.file_size, v.duration_seconds, v.published, v.sort_order, v.created_at,
+                   v.file_size, v.duration_seconds, v.published, v.allow_download, v.sort_order, v.created_at,
                    v.author_comment, v.poster_url, v.genre_tags, v.mood_tags,
                    COALESCE((SELECT json_agg(json_build_object('id', t.id, 'title', t.title, 'role', a.role))
                      FROM media_video_tracks a JOIN music_tracks t ON t.id=a.track_id WHERE a.video_id=v.id), '[]'::json) AS tracks,
@@ -143,13 +149,13 @@ def create_video():
     url = str(data.get("public_url", "")).strip()
     mime = str(data.get("mime_type", "")).strip()
     size = int(data.get("file_size", 0) or 0)
-    if not title or not path.startswith("videos/") or not url or not mime or size < 1 or size > MAX_VIDEO_SIZE:
+    if not title or not path.startswith("private://videos/") or url != path or not mime or size < 1 or size > MAX_VIDEO_SIZE:
         return jsonify({"message": "Doplň název a platné údaje nahraného videa."}), 400
     conn = get_connection()
     try:
         cur = conn.cursor()
-        cur.execute("""INSERT INTO media_videos (title, description, storage_path, public_url, mime_type, file_size, duration_seconds, published, sort_order)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""",
+        cur.execute("""INSERT INTO media_videos (title, description, storage_path, public_url, mime_type, file_size, duration_seconds, published, sort_order, allow_download)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, FALSE) RETURNING id""",
           (title, str(data.get("description", "")), path, url, mime, size, int(data.get("duration_seconds", 0) or 0), bool(data.get("published", False)), int(data.get("sort_order", 0) or 0)))
         row = cur.fetchone(); conn.commit()
         return jsonify({"id": row[0], "message": "Video bylo přidáno do knihovny."}), 201
@@ -166,8 +172,8 @@ def update_video(video_id):
     conn = get_connection()
     try:
         cur = conn.cursor()
-        cur.execute("UPDATE media_videos SET title=?, description=?, author_comment=?, poster_url=?, genre_tags=?, mood_tags=?, duration_seconds=?, published=?, sort_order=?, updated_at=NOW() WHERE id=?",
-          (str(data.get("title", "")).strip(), str(data.get("description", "")), str(data.get("author_comment", "")), str(data.get("poster_url", "")), json.dumps(data.get("genre_tags", []) or [], ensure_ascii=False), json.dumps(data.get("mood_tags", []) or [], ensure_ascii=False), int(data.get("duration_seconds", 0) or 0), bool(data.get("published", False)), int(data.get("sort_order", 0) or 0), video_id))
+        cur.execute("UPDATE media_videos SET title=?, description=?, author_comment=?, poster_url=?, genre_tags=?, mood_tags=?, duration_seconds=?, published=?, allow_download=?, sort_order=?, updated_at=NOW() WHERE id=?",
+          (str(data.get("title", "")).strip(), str(data.get("description", "")), str(data.get("author_comment", "")), str(data.get("poster_url", "")), json.dumps(data.get("genre_tags", []) or [], ensure_ascii=False), json.dumps(data.get("mood_tags", []) or [], ensure_ascii=False), int(data.get("duration_seconds", 0) or 0), bool(data.get("published", False)), bool(data.get("allow_download", False)), int(data.get("sort_order", 0) or 0), video_id))
         if cur.rowcount == 0:
             return jsonify({"message": "Video nebylo nalezeno."}), 404
         conn.commit(); return jsonify({"message": "Video bylo upraveno."})
@@ -224,13 +230,15 @@ def delete_video(video_id):
         if not row:
             return jsonify({"message": "Video nebylo nalezeno."}), 404
         path = row[0]
+        is_private = str(path or "").startswith("private://")
+        object_path = str(path)[len("private://"):] if is_private else str(path)
         cur.execute("SELECT COUNT(*) FROM media_video_tracks WHERE video_id=?", (video_id,)); track_refs = cur.fetchone()[0]
         cur.execute("SELECT COUNT(*) FROM media_video_books WHERE video_id=?", (video_id,)); book_refs = cur.fetchone()[0]
         cur.execute("SELECT COUNT(*) FROM media_video_characters WHERE video_id=?", (video_id,)); character_refs = cur.fetchone()[0]
         if track_refs or book_refs or character_refs:
             return jsonify({"message": "Nejprve odeber všechna přiřazení videa."}), 409
         supabase_url, key = _storage()
-        response = requests.delete(f"{supabase_url}/storage/v1/object/{BUCKET}", headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"prefixes": [path]}, timeout=30)
+        response = requests.delete(f"{supabase_url}/storage/v1/object/{PRIVATE_BUCKET if is_private else BUCKET}", headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"prefixes": [object_path]}, timeout=30)
         if not response.ok:
             return jsonify({"message": "Soubor v úložišti se nepodařilo odstranit."}), 502
         cur.execute("DELETE FROM media_videos WHERE id=?", (video_id,)); conn.commit()
@@ -283,6 +291,9 @@ def _public_payload(cur, rows, user_id=None):
         character_rows = filter_accessible_rows(cur, cur.fetchall(), lambda x: "character:" + str(x["id"]), user_id)
         item["characters"] = [dict(x) for x in character_rows]
         item["published"] = bool(item.get("published"))
+        item["allow_download"] = bool(item.get("allow_download"))
+        if str(item.get("storage_path", "")).startswith("private://"):
+            item["public_url"] = f"{request.host_url.rstrip('/')}/api/media/videos/{item['id']}/play"
         result.append(item)
     return result
 
@@ -307,5 +318,54 @@ def public_videos():
         rows = filter_accessible_rows(cur, rows, lambda row: "video:" + str(row["id"]), user_id)
         rows = [row for row in rows if _video_contexts_accessible(cur, row["id"], user_id)]
         return jsonify(_public_payload(cur, rows, user_id))
+    finally:
+        conn.close()
+
+
+@videos_bp.route("/api/media/videos/<int:video_id>/play", methods=["GET"])
+def play_private_video(video_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT storage_path, mime_type, title, published FROM media_videos WHERE id=?", (video_id,))
+        row = cur.fetchone()
+        if not row or not row["published"]:
+            return jsonify({"message": "Video nebylo nalezeno."}), 404
+        user_id = _current_user_id()
+        if not resource_is_accessible(cur, f"video:{video_id}", user_id) or not _video_contexts_accessible(cur, video_id, user_id):
+            return jsonify({"message": "K tomuto videu nemáš přístup."}), 403
+        stored = str(row["storage_path"] or "")
+        if not stored.startswith("private://"):
+            return jsonify({"message": "Video ještě nebylo přesunuto do soukromého úložiště."}), 409
+        if user_id:
+            from services.badge_awards import record_badge_event
+            record_badge_event(cur, user_id, "video_play", subject_key=row["id"])
+            conn.commit()
+        return stream_private(stored[len("private://"):], row["mime_type"], f"{row['title']}", False)
+    finally:
+        conn.close()
+
+
+@videos_bp.route("/api/media/videos/<int:video_id>/download", methods=["GET"])
+def download_private_video(video_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT storage_path, mime_type, title, published, allow_download FROM media_videos WHERE id=?", (video_id,))
+        row = cur.fetchone()
+        if not row or not row["published"]:
+            return jsonify({"message": "Video nebylo nalezeno."}), 404
+        user_id = _current_user_id()
+        if not resource_is_accessible(cur, f"video:{video_id}", user_id) or not _video_contexts_accessible(cur, video_id, user_id):
+            return jsonify({"message": "K tomuto videu nemáš přístup."}), 403
+        if not row["allow_download"]:
+            return jsonify({"message": "Stažení tohoto videa není povolené."}), 403
+        if not can_access_resource(cur, user_id, "media:download:videos"):
+            return jsonify({"message": "Odemkni si cestu do dalších světů. Přihlas se ke svému účtu."}), 403
+        stored = str(row["storage_path"] or "")
+        if not stored.startswith("private://"):
+            return jsonify({"message": "Video ještě nebylo přesunuto do soukromého úložiště."}), 409
+        suffix = Path(stored[len("private://"):]).suffix or ".mp4"
+        return stream_private(stored[len("private://"):], row["mime_type"], f"{row['title']}{suffix}", True)
     finally:
         conn.close()

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./RolePages.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -110,7 +111,7 @@ export default function ModeratorPage({ embedded = false }) {
     }
   }
 
-  if (state === "loading") return <section className={`iu-moderation ${embedded ? "is-embedded" : ""}`}><p>Ověřuji přístup…</p></section>;
+  if (state === "loading") return <section className={`iu-moderation ${embedded ? "is-embedded" : ""}`}><div><DragonflyLoader size={58} /></div></section>;
   if (state === "denied") return <section className={`iu-moderation ${embedded ? "is-embedded" : ""}`}><h2>Moderace komunity</h2><p>{error || "Tato část je dostupná pouze moderátorům, administrátorům a vlastníkovi webu."}</p>{!embedded && <Link to="/account">Přejít k účtu</Link>}</section>;
 
   return (
@@ -137,7 +138,7 @@ export default function ModeratorPage({ embedded = false }) {
           <div className="iu-report-workspace">
             <aside className="iu-report-list">
               <div className="iu-report-list-head">{reportFilter === "closed" ? "Uzavřená hlášení" : "Čekající hlášení"} <span>{reports.length}</span></div>
-              {loadingReports && reports.length === 0 ? <p className="iu-report-empty">Načítám hlášení…</p> : reports.length === 0 ? <div className="iu-report-empty"><span>✧</span><strong>{reportFilter === "closed" ? "Žádná vyřešená hlášení" : "Žádná otevřená hlášení"}</strong><small>{reportFilter === "closed" ? "Uzavřená hlášení se budou ukládat zde." : "Nová hlášení soukromých zpráv se objeví zde."}</small></div> : reports.map(report => (
+              {loadingReports && reports.length === 0 ? <div className="iu-report-empty"><DragonflyLoader size={58} /></div> : reports.length === 0 ? <div className="iu-report-empty"><span>✧</span><strong>{reportFilter === "closed" ? "Žádná vyřešená hlášení" : "Žádná otevřená hlášení"}</strong><small>{reportFilter === "closed" ? "Uzavřená hlášení se budou ukládat zde." : "Nová hlášení soukromých zpráv se objeví zde."}</small></div> : reports.map(report => (
                 <button type="button" key={report.id} className={`iu-report-list-item ${selectedId === report.id ? "selected" : ""}`} onClick={() => setSelectedId(report.id)}>
                   <span className="iu-report-item-title">{report.sender_username || "Neznámý uživatel"}</span>
                   <span className="iu-report-item-reason">{REASON_LABELS[report.reason] || report.reason}</span>

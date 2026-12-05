@@ -1,0 +1,133 @@
+@font-face{font-family:"Biro Script Plus";src:url("../assets/fonts/biro-script-plus.woff2") format("woff2"),url("../assets/fonts/biro-script-plus.woff") format("woff");font-display:swap}
+.iu-community-editor{margin-top:28px;padding:22px;border:1px solid rgba(198,165,104,.35);border-radius:12px;background:rgba(10,24,45,.55)}
+.iu-community-editor-heading h2{margin:5px 0;color:#f0dfbd;font:400 27px 'Cormorant Garamond',Georgia,serif}
+.iu-community-editor-heading p,.iu-community-favorites>p{margin:4px 0 17px;color:#aebbd0;font-size:12px;line-height:1.6}
+.iu-community-editor-kicker{color:#d2b675;font-size:9px;letter-spacing:2px}
+.iu-community-editor-tabs,.iu-community-type-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 20px;padding-bottom:13px;border-bottom:1px solid rgba(198,165,104,.2)}
+.iu-community-editor-tabs button,.iu-community-type-tabs button{border:1px solid rgba(198,165,104,.28);border-radius:22px;padding:9px 14px;background:rgba(15,31,54,.7);color:#b9c4d5;font:inherit;font-size:11px;cursor:pointer}
+.iu-community-editor-tabs button.active,.iu-community-type-tabs button.active{border-color:#d7b66e;background:linear-gradient(110deg,#a9854d,#d8bb7d);color:#101728}
+.iu-community-type-tabs small{margin-left:5px;opacity:.75}
+.iu-community-editor-form{display:grid;gap:14px;max-width:760px}
+.iu-community-editor-form label,.iu-community-privacy>label{display:grid;gap:7px;color:#e7dfd3;font-size:12px}
+.iu-community-editor-form input,.iu-community-editor-form textarea,.iu-community-editor-form select,.iu-community-privacy select{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #42516b;border-radius:7px;background:#071225;color:#fff;font:inherit}
+.iu-community-editor-form textarea{min-height:86px;resize:vertical}
+.iu-community-editor-form .iu-community-motto{font-family:'Biro Script Plus','Segoe Print',cursive;font-size:18px}
+.iu-community-editor-hint{margin:0;color:#91a0b8;font-size:11px;line-height:1.6}
+.iu-community-catalog-list,.iu-community-track-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:330px;overflow:auto;padding:3px}
+.iu-community-catalog-list>label,.iu-community-track-picker>label{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(198,165,104,.2);border-radius:8px;background:rgba(7,18,37,.65);color:#dce3ed;cursor:pointer}
+.iu-community-catalog-list>label.selected{border-color:#d2b675;background:rgba(63,75,83,.35)}
+.iu-community-catalog-list input,.iu-community-track-picker input,.iu-community-visibility-list input{width:16px;height:16px;accent-color:#c9a762}
+.iu-community-catalog-list span,.iu-community-track-picker span{display:grid;gap:3px;font-size:12px}
+.iu-community-catalog-list small,.iu-community-track-picker small{color:#91a0b8;font-size:10px}
+.iu-community-playlists{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px}
+.iu-community-playlists h3{margin:0 0 12px;color:#ead8b0;font:400 22px 'Cormorant Garamond',Georgia,serif}
+.iu-community-existing-playlists article{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(198,165,104,.18)}
+.iu-community-existing-playlists article div{display:grid;gap:4px;color:#e6dfd1;font-size:12px}
+.iu-community-existing-playlists article small{color:#91a0b8;font-size:10px}
+.iu-community-existing-playlists article button{border:1px solid #80515a;border-radius:6px;background:transparent;color:#e6a6a6;padding:7px 9px;cursor:pointer;font-size:10px}
+.iu-community-track-picker{grid-template-columns:1fr;max-height:220px}
+.iu-community-track-picker>strong{grid-column:1/-1;color:#e7dfd3;font-size:12px}
+.iu-community-privacy{display:grid;gap:17px;max-width:680px}
+.iu-community-visibility-list{display:grid;gap:0;border-top:1px solid rgba(198,165,104,.2)}
+.iu-community-visibility-list label{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 2px;border-bottom:1px solid rgba(198,165,104,.15);color:#dce3ed;font-size:12px}
+.iu-community-editor-loading{margin-top:25px;color:#aebbd0;font-size:12px}
+@media(max-width:850px){.iu-community-playlists{grid-template-columns:1fr}.iu-community-catalog-list{grid-template-columns:1fr}}
+.iu-community-playlist-actions,.iu-community-playlist-form-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.iu-community-playlist-form-actions>button[type=button]{border:1px solid rgba(198,165,104,.3);border-radius:7px;padding:10px 13px;background:transparent;color:#d9c9a5;cursor:pointer}
+
+
+/* Profile editor belongs to the account/admin area: retain the navy + gold identity. */
+.iu-community-editor { background:rgba(8,20,39,.88) !important;border:1px solid rgba(199,169,107,.42) !important;box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035) !important;color:#e8e3d7 !important; }
+.iu-community-editor-heading h2,.iu-community-playlists h3 { color:#ead9b4 !important; }
+.iu-community-editor-heading p,.iu-community-favorites>p { color:#aebbd0 !important; }
+.iu-community-editor-kicker { color:#d0b477 !important; }
+.iu-community-editor-tabs button,.iu-community-type-tabs button { background:rgba(15,31,54,.9) !important;color:#c5cfdd !important;border-color:rgba(199,169,107,.35) !important;font:13px Inter,Arial,sans-serif !important; }
+.iu-community-editor-tabs button.active,.iu-community-type-tabs button.active { background:linear-gradient(110deg,#a9854d,#d8bb7d) !important;color:#101728 !important;border-color:#dfc17d !important; }
+.iu-community-editor-form label,.iu-community-privacy>label { color:#e7dfd3 !important; }
+.iu-community-editor-form input,.iu-community-editor-form textarea,.iu-community-editor-form select,.iu-community-privacy select { background:#071225 !important;border-color:#53617a !important;color:#f1eee7 !important; }
+.iu-community-editor-hint,.iu-community-catalog-list small,.iu-community-track-picker small { color:#aebbd0 !important; }
+.iu-community-catalog-list>label,.iu-community-track-picker>label { background:rgba(7,18,37,.82) !important;color:#dce3ed !important;border-color:rgba(199,169,107,.25) !important; }
+.iu-community-catalog-list>label.selected { background:rgba(63,75,83,.55) !important;border-color:#d2b675 !important; }
+.iu-community-catalog-thumb { background:linear-gradient(135deg,#1c3150,#293e5e) !important;color:#d9bd7b !important; }
+.iu-community-catalog-copy strong,.iu-community-playlists h3,.iu-community-existing-playlists article div,.iu-community-track-picker>strong { color:#ead9b4 !important; }
+.iu-community-existing-playlists article small { color:#aebbd0 !important; }
+.iu-community-visibility-list label { color:#dce3ed !important; }
+.iu-community-editor-loading { color:#b3bfd1 !important; }
+.iu-community-cover-preview { display:block;max-width:180px;max-height:180px;object-fit:cover;border:1px solid rgba(199,169,107,.5);border-radius:10px; }
+
+/* Compact profile-favorites catalog cards: keep covers contained and readable. */
+.iu-community-catalog-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 9px;
+  max-height: 360px;
+  overflow: auto;
+  padding: 4px;
+}
+.iu-community-catalog-list > label {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 104px;
+  padding: 8px;
+  gap: 10px;
+  align-items: center;
+  overflow: hidden;
+}
+.iu-community-catalog-thumb {
+  display: flex !important;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 88px;
+  min-width: 76px;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+.iu-community-catalog-thumb img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+.iu-community-catalog-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.iu-community-catalog-copy strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.iu-community-catalog-copy small {
+  line-height: 1.35;
+}
+.iu-community-quote-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.iu-community-quote-filters label {
+  display: grid;
+  gap: 4px;
+  min-width: min(220px, 100%);
+  color: #d9c79e;
+  font-size: 11px;
+}
+.iu-community-quote-filters select {
+  min-width: 220px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(199,169,107,.35);
+  border-radius: 7px;
+  background: #071225;
+  color: #e8e3d7;
+  font: inherit;
+}
+@media (max-width: 650px) {
+  .iu-community-catalog-list { grid-template-columns: 1fr; }
+  .iu-community-quote-filters label,
+  .iu-community-quote-filters select { width: 100%; min-width: 0; }
+}

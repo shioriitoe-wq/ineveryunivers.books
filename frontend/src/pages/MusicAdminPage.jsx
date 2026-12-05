@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./MusicAdminPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE =
   window.location.hostname === "localhost" ||
@@ -742,7 +743,7 @@ function MusicAdminPage() {
       </div>
 
       {loading ? (
-        <p className="music-admin-empty">Načítám skladby…</p>
+        <div className="music-admin-empty"><DragonflyLoader size={58} /></div>
       ) : filteredTracks.length === 0 ? (
         <p className="music-admin-empty">
           {tracks.length ? "Žádné skladby neodpovídají hledání." : "Zatím tu nejsou žádné skladby. Můžeš přidat první."}

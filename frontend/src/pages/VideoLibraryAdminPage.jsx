@@ -23,6 +23,7 @@ export default function VideoLibraryAdminPage() {
   const [posterUrl, setPosterUrl] = useState("");
   const [posterUploading, setPosterUploading] = useState(false);
   const [published, setPublished] = useState(false);
+  const [allowDownload, setAllowDownload] = useState(false);
   const [trackAssignments, setTrackAssignments] = useState([]);
   const [bookAssignments, setBookAssignments] = useState([]);
   const [characterAssignments, setCharacterAssignments] = useState([]);
@@ -86,6 +87,7 @@ export default function VideoLibraryAdminPage() {
     setMoodTags(Array.isArray(video.mood_tags) ? video.mood_tags : []);
     setPosterUrl(video.poster_url || "");
     setPublished(!!video.published);
+    setAllowDownload(!!video.allow_download);
     setTrackAssignments((video.tracks || []).map(x => ({ id: x.id, role: x.role || "karaoke" })));
     setBookAssignments((video.books || []).map(x => ({ id: x.id, volume_id: x.volume_id || "" })));
     setCharacterAssignments((video.characters || []).map(x => x.id));
@@ -160,7 +162,7 @@ export default function VideoLibraryAdminPage() {
     if (!selected) return;
     setSaving(true); setError(""); setMessage("");
     try {
-      await api(`/admin/videos/${selected.id}`, { method: "PUT", body: JSON.stringify({ title, description, author_comment: authorComment, poster_url: posterUrl, genre_tags: genreTags, mood_tags: moodTags, published }) });
+      await api(`/admin/videos/${selected.id}`, { method: "PUT", body: JSON.stringify({ title, description, author_comment: authorComment, poster_url: posterUrl, genre_tags: genreTags, mood_tags: moodTags, published, allow_download: allowDownload }) });
       await api(`/admin/videos/${selected.id}/assignments`, { method: "PUT", body: JSON.stringify({ tracks: trackAssignments, books: bookAssignments, characters: characterAssignments.map(id => ({ id })) }) });
       await load();
       const fresh = (await api("/admin/videos")).find(v => v.id === selected.id);
@@ -207,7 +209,8 @@ export default function VideoLibraryAdminPage() {
       <h3>Nálada</h3><p className="video-admin-hint">Můžeš vybrat více nálad.</p><div className="video-admin-tag-grid">{MOOD_OPTIONS.map(tag => <label key={tag} className={`video-admin-tag ${moodTags.includes(tag) ? "selected" : ""}`}><input type="checkbox" checked={moodTags.includes(tag)} onChange={() => toggleTag(setMoodTags, tag)} />{tag}</label>)}</div>
       <h3>Přiřadit postavy</h3><p className="video-admin-hint">Zobrazí se postavy z knih, které jsou přiřazené k tomuto videu.</p><div className="video-admin-checks">{availableCharacters.length ? availableCharacters.map(c => <div className="video-admin-checkrow" key={c.id}><label><input type="checkbox" checked={selectedCharacterIds.has(c.id)} onChange={() => toggleCharacter(c.id)} />{c.name}</label><small className="video-admin-character-book">{books.find(b => b.id === c.book_id)?.title || "Kniha"}</small></div>) : <p className="video-admin-empty">Nejprve přiřaď alespoň jednu knihu s postavami.</p>}</div>
       <label className="video-admin-comment">Poznámka autorky<textarea value={authorComment} onChange={e => setAuthorComment(e.target.value)} rows="4" placeholder="Osobní komentář k videu…" /></label>
-      <label className="video-admin-publish"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Zveřejnit video</label><div className="video-admin-actions"><button onClick={save} disabled={saving}>{saving ? "Ukládám…" : "Uložit změny"}</button><button className="danger" onClick={remove}>Smazat video</button></div><small className="video-admin-storage">Soubor: {selected.storage_path} · {fmt(selected.file_size)}</small>
+      <label className="video-admin-publish"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Zveřejnit video</label>
+      <label className="video-admin-publish"><input type="checkbox" checked={allowDownload} onChange={e => setAllowDownload(e.target.checked)} /> Povolit stažení videa (podle centrálních přístupových práv)</label><div className="video-admin-actions"><button onClick={save} disabled={saving}>{saving ? "Ukládám…" : "Uložit změny"}</button><button className="danger" onClick={remove}>Smazat video</button></div><small className="video-admin-storage">Soubor: {selected.storage_path} · {fmt(selected.file_size)}</small>
     </section> : <section className="video-admin-editor video-admin-placeholder">Vyber video z knihovny nebo nahraj nové.</section>}</div>
   </main>;
 }

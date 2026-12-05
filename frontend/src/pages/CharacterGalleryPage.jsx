@@ -5,6 +5,7 @@ import { getCharacter } from "../services/charactersService";
 import { resolveCharacterAsset } from "../utils/characterAssetPaths";
 
 import "./CharacterGalleryPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 
 /* =========================================================
@@ -125,9 +126,7 @@ function CharacterGalleryPage() {
   if (loading) {
     return (
       <main className="character-gallery-page">
-        <div className="character-gallery-state">
-          Načítám galerii...
-        </div>
+        <div className="character-gallery-state"><DragonflyLoader size={58} /></div>
       </main>
     );
   }

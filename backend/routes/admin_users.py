@@ -1,12 +1,16 @@
 """Role-protected user administration endpoints."""
 from functools import wraps
 import json
+import uuid
+from urllib.parse import quote
 
+import requests
 from flask import Blueprint, jsonify, request
 
 from database.database import get_connection
 from routes.authorization import has_permission, require_permission
 from routes.notifications import create_notification
+from services.private_media_storage import storage_credentials
 
 admin_users_bp = Blueprint("admin_users", __name__)
 
@@ -396,14 +400,314 @@ def update_user_permissions(user_id):
         connection.close()
 
 
+@admin_users_bp.route("/api/admin/badges/upload", methods=["POST"])
+@require_permission("users.manage")
+def upload_badge_image():
+    image = request.files.get("file")
+    if not image or not image.filename:
+        return jsonify({"message": "Vyber obrázek odznaku z počítače."}), 400
+    allowed = {"image/jpeg": ("jpg", b"\xff\xd8\xff"), "image/png": ("png", b"\x89PNG\r\n\x1a\n"), "image/webp": ("webp", None)}
+    file_type = allowed.get(image.mimetype or "")
+    if not file_type:
+        return jsonify({"message": "Podporujeme pouze PNG, JPG a WEBP."}), 400
+    extension, signature = file_type
+    content = image.read(5 * 1024 * 1024 + 1)
+    if not content or len(content) > 5 * 1024 * 1024:
+        return jsonify({"message": "Obrázek musí mít nejvýše 5 MB."}), 400
+    valid = content.startswith(signature) if signature else (content.startswith(b"RIFF") and content[8:12] == b"WEBP")
+    if not valid:
+        return jsonify({"message": "Soubor neodpovídá deklarovanému typu obrázku."}), 400
+    try:
+        base, apikey, service_key = storage_credentials()
+        bucket = "ineveryunivers-media"
+        path = f"badges/{uuid.uuid4().hex}.{extension}"
+        encoded = quote(path, safe="/")
+        response = requests.post(
+            f"{base}/storage/v1/object/{bucket}/{encoded}",
+            headers={"apikey": apikey, "Authorization": f"Bearer {service_key}", "Content-Type": image.mimetype, "x-upsert": "false"},
+            data=content, timeout=45,
+        )
+        if not response.ok:
+            return jsonify({"message": "Obrázek se nepodařilo uložit do úložiště."}), 502
+        image_url = f"{base}/storage/v1/object/public/{bucket}/{encoded}"
+        return jsonify({"image_url": image_url, "message": "Obrázek odznaku byl nahrán."}), 201
+    except RuntimeError as exc:
+        return jsonify({"message": str(exc)}), 503
+    except requests.RequestException:
+        return jsonify({"message": "Úložiště obrázků není momentálně dostupné."}), 502
+
+
 @admin_users_bp.route("/api/admin/badges", methods=["GET"])
 @require_permission("users.view")
 def list_badges():
     connection = get_connection()
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT badge_key,title,description,icon,rarity,is_hidden,is_active FROM app_badges ORDER BY created_at ASC")
-        return jsonify({"badges":[dict(row) for row in cursor.fetchall()]})
+        cursor.execute("""SELECT b.badge_key,b.title,b.description,b.icon,b.rarity,b.is_hidden,b.is_active,
+                                 b.image_url,b.category_id,b.condition_config,b.conditions,b.max_awards,b.starts_at,b.ends_at,
+                                 c.category_key,c.title AS category_title
+                          FROM app_badges b LEFT JOIN app_badge_categories c ON c.id=b.category_id
+                          ORDER BY c.sort_order NULLS LAST,b.created_at ASC""")
+        badges = []
+        for row in cursor.fetchall():
+            item = dict(row)
+            if item.get("starts_at"):
+                item["starts_at"] = item["starts_at"].isoformat()
+            if item.get("ends_at"):
+                item["ends_at"] = item["ends_at"].isoformat()
+            badges.append(item)
+        return jsonify({"badges": badges})
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badge-categories", methods=["GET"])
+@require_permission("users.view")
+def list_badge_categories():
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""SELECT c.id,c.category_key,c.title,c.description,c.sort_order,
+                                 COUNT(b.id) FILTER (WHERE b.is_active=TRUE) AS badge_count
+                          FROM app_badge_categories c LEFT JOIN app_badges b ON b.category_id=c.id
+                          GROUP BY c.id ORDER BY c.sort_order,c.title""")
+        return jsonify({"categories": [dict(row) for row in cursor.fetchall()]})
+    finally:
+        connection.close()
+
+
+def _badge_text(value, field, limit, required=False):
+    if value is None:
+        value = ""
+    if not isinstance(value, str):
+        raise ValueError(f"Pole {field} musí být text.")
+    value = value.strip()
+    if required and not value:
+        raise ValueError(f"Vyplň pole {field}.")
+    if len(value) > limit:
+        raise ValueError(f"Pole {field} je příliš dlouhé.")
+    return value
+
+
+def _badge_category_payload(data):
+    import re
+    key = _badge_text(data.get("category_key"), "klíč kategorie", 80, True).lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", key):
+        raise ValueError("Klíč kategorie může obsahovat pouze malá písmena bez diakritiky, čísla, pomlčky a podtržítka.")
+    title = _badge_text(data.get("title"), "název", 120, True)
+    description = _badge_text(data.get("description"), "popis", 500)
+    try:
+        sort_order = int(data.get("sort_order", 0))
+    except (TypeError, ValueError):
+        raise ValueError("Pořadí musí být celé číslo.")
+    return key, title, description, sort_order
+
+
+@admin_users_bp.route("/api/admin/badge-categories", methods=["POST"])
+@require_permission("users.manage")
+def create_badge_category():
+    data = request.get_json(silent=True) or {}
+    try:
+        values = _badge_category_payload(data)
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""INSERT INTO app_badge_categories(category_key,title,description,sort_order)
+                          VALUES(?,?,?,?) RETURNING id,category_key,title,description,sort_order""", values)
+        row = dict(cursor.fetchone())
+        connection.commit()
+        return jsonify({"category": row, "message": "Kategorie byla vytvořena."}), 201
+    except Exception as error:
+        connection.rollback()
+        if "unique" in str(error).lower():
+            return jsonify({"message": "Kategorie s tímto klíčem už existuje."}), 409
+        raise
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badge-categories/<int:category_id>", methods=["PUT"])
+@require_permission("users.manage")
+def update_badge_category(category_id):
+    data = request.get_json(silent=True) or {}
+    try:
+        values = _badge_category_payload(data)
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""UPDATE app_badge_categories SET category_key=?,title=?,description=?,sort_order=?,updated_at=NOW()
+                          WHERE id=? RETURNING id,category_key,title,description,sort_order""", (*values, category_id))
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"message": "Kategorie nebyla nalezena."}), 404
+        connection.commit()
+        return jsonify({"category": dict(row), "message": "Kategorie byla uložena."})
+    except Exception as error:
+        connection.rollback()
+        if "unique" in str(error).lower():
+            return jsonify({"message": "Kategorie s tímto klíčem už existuje."}), 409
+        raise
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badge-categories/<int:category_id>", methods=["DELETE"])
+@require_permission("users.manage")
+def delete_badge_category(category_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) AS total FROM app_badges WHERE category_id=?", (category_id,))
+        if cursor.fetchone()["total"]:
+            return jsonify({"message": "Kategorie obsahuje odznaky. Nejdřív je přesuň do jiné kategorie."}), 409
+        cursor.execute("DELETE FROM app_badge_categories WHERE id=?", (category_id,))
+        if not cursor.rowcount:
+            return jsonify({"message": "Kategorie nebyla nalezena."}), 404
+        connection.commit()
+        return jsonify({"message": "Kategorie byla odstraněna."})
+    finally:
+        connection.close()
+
+
+def _badge_payload(data):
+    import re
+    key = _badge_text(data.get("badge_key"), "interní klíč", 100, True).lower()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", key):
+        raise ValueError("Interní klíč může obsahovat pouze malá písmena bez diakritiky, čísla, pomlčky a podtržítka.")
+    title = _badge_text(data.get("title"), "název", 120, True)
+    description = _badge_text(data.get("description"), "komentář", 1000)
+    conditions = _badge_text(data.get("conditions"), "podmínky získání", 2000)
+    icon = _badge_text(data.get("icon", "✧"), "symbol", 20) or "✧"
+    image_url = _badge_text(data.get("image_url"), "cesta k obrázku", 1000)
+    rarity = data.get("rarity", "common")
+    if rarity not in {"common", "rare", "epic", "legendary"}:
+        raise ValueError("Neplatná vzácnost odznaku.")
+    category_id = data.get("category_id")
+    if category_id in ("", None):
+        category_id = None
+    else:
+        try:
+            category_id = int(category_id)
+        except (TypeError, ValueError):
+            raise ValueError("Vyber platnou kategorii.")
+    max_awards = data.get("max_awards")
+    if max_awards in ("", None):
+        max_awards = None
+    else:
+        try:
+            max_awards = int(max_awards)
+            if max_awards < 1:
+                raise ValueError()
+        except (TypeError, ValueError):
+            raise ValueError("Maximální počet držitelů musí být kladné celé číslo.")
+    condition = data.get("condition_config") or {}
+    if isinstance(condition, str):
+        try:
+            condition = json.loads(condition or "{}")
+        except json.JSONDecodeError:
+            raise ValueError("Podmínky musí být platný JSON.")
+    if not isinstance(condition, dict):
+        raise ValueError("Nastavení podmínek musí být objekt JSON.")
+    return (key, title, description, conditions, icon, rarity, bool(data.get("is_hidden", False)),
+            bool(data.get("is_active", True)), image_url, category_id,
+            json.dumps(condition, ensure_ascii=False), max_awards,
+            data.get("starts_at") or None, data.get("ends_at") or None)
+
+
+@admin_users_bp.route("/api/admin/badges", methods=["POST"])
+@require_permission("users.manage")
+def create_badge():
+    data = request.get_json(silent=True) or {}
+    try:
+        values = _badge_payload(data)
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""INSERT INTO app_badges
+            (badge_key,title,description,conditions,icon,rarity,is_hidden,is_active,image_url,category_id,condition_config,max_awards,starts_at,ends_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?::jsonb,?,?::timestamptz,?::timestamptz)
+            RETURNING badge_key,title,description,conditions,icon,rarity,is_hidden,is_active,image_url,category_id,condition_config,max_awards""", values)
+        badge = dict(cursor.fetchone())
+        connection.commit()
+        return jsonify({"badge": badge, "message": "Odznak byl vytvořen."}), 201
+    except Exception as error:
+        connection.rollback()
+        if "unique" in str(error).lower():
+            return jsonify({"message": "Odznak s tímto interním klíčem už existuje."}), 409
+        raise
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badges/<badge_key>", methods=["PUT"])
+@require_permission("users.manage")
+def update_badge(badge_key):
+    data = request.get_json(silent=True) or {}
+    try:
+        values = _badge_payload(data)
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""UPDATE app_badges SET badge_key=?,title=?,description=?,conditions=?,icon=?,rarity=?,is_hidden=?,is_active=?,
+                          image_url=?,category_id=?,condition_config=?::jsonb,max_awards=?,starts_at=?::timestamptz,ends_at=?::timestamptz,updated_at=NOW()
+                          WHERE badge_key=? RETURNING badge_key,title,description,conditions,icon,rarity,is_hidden,is_active,image_url,category_id,condition_config,max_awards""",
+                       (*values, badge_key))
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"message": "Odznak nebyl nalezen."}), 404
+        connection.commit()
+        return jsonify({"badge": dict(row), "message": "Odznak byl uložen."})
+    except Exception as error:
+        connection.rollback()
+        if "unique" in str(error).lower():
+            return jsonify({"message": "Odznak s tímto interním klíčem už existuje."}), 409
+        raise
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badges/<badge_key>", methods=["PATCH"])
+@require_permission("users.manage")
+def deactivate_badge(badge_key):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("UPDATE app_badges SET is_active=FALSE,updated_at=NOW() WHERE badge_key=?", (badge_key,))
+        if not cursor.rowcount:
+            return jsonify({"message": "Odznak nebyl nalezen."}), 404
+        connection.commit()
+        return jsonify({"message": "Odznak byl deaktivován. Historie získání zůstala zachována."})
+    finally:
+        connection.close()
+
+
+@admin_users_bp.route("/api/admin/badges/<badge_key>", methods=["DELETE"])
+@require_permission("users.manage")
+def permanently_delete_badge(badge_key):
+    """Permanently remove a badge and all user awards associated with it."""
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT id, title FROM app_badges WHERE badge_key=? FOR UPDATE", (badge_key,))
+        badge = cursor.fetchone()
+        if not badge:
+            return jsonify({"message": "Odznak nebyl nalezen."}), 404
+        cursor.execute("DELETE FROM app_user_badges WHERE badge_id=?", (badge["id"],))
+        removed_awards = cursor.rowcount
+        cursor.execute("DELETE FROM app_badges WHERE id=?", (badge["id"],))
+        connection.commit()
+        return jsonify({"message": f"Odznak {badge['title']} byl trvale smazán. Odebraná získání: {removed_awards}.", "removed_awards": removed_awards})
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         connection.close()
 
@@ -443,7 +747,19 @@ def award_user_badge(user_id):
         badge = cursor.fetchone()
         if not badge:
             return jsonify({"message":"Odznak nebyl nalezen."}), 404
-        cursor.execute("INSERT INTO app_user_badges(user_id,badge_id,awarded_by) VALUES(?,?,?) ON CONFLICT(user_id,badge_id) DO NOTHING", (user_id,badge["id"],request.user_id))
+        cursor.execute(
+            """INSERT INTO app_user_badges(user_id,badge_id,awarded_by)
+               VALUES(?,?,?) ON CONFLICT(user_id,badge_id) DO NOTHING
+               RETURNING badge_id""",
+            (user_id,badge["id"],request.user_id),
+        )
+        newly_awarded = cursor.fetchone()
+        if newly_awarded:
+            cursor.execute(
+                """INSERT INTO app_badge_award_notifications(user_id,badge_id)
+                   VALUES(?,?)""",
+                (user_id,badge["id"]),
+            )
         cursor.execute("INSERT INTO app_user_admin_log(actor_user_id,target_user_id,action,details) VALUES(?,?, 'badge_awarded', jsonb_build_object('badge_key',?))", (request.user_id,user_id,badge_key.strip()))
         connection.commit()
         return jsonify({"message":"Odznak byl uživateli přidělen."})

@@ -11,6 +11,8 @@ from database.database import get_connection
 from routes.authorization import filter_accessible_rows, resource_is_accessible
 from routes.user_auth import _current_user_id
 from routes.admin_users import require_permission
+from routes.authorization import can_access_resource
+from services.private_media_storage import PRIVATE_MEDIA_BUCKET, upload_private, stream_private
 
 soundtracks_bp = Blueprint("soundtracks", __name__)
 
@@ -335,7 +337,11 @@ def list_soundtracks():
         )
         rows = cursor.fetchall()
         rows = filter_accessible_rows(cursor, rows, lambda row: "track:" + str(row["id"]), _current_user_id())
-        return jsonify([_serialize_track(row) for row in rows])
+        payload = [_serialize_track(row) for row in rows]
+        for item in payload:
+            if str(item.get("audio_url", "")).startswith("private://"):
+                item["audio_url"] = f"{request.host_url.rstrip('/')}/api/media/soundtracks/{item['id']}/play"
+        return jsonify(payload)
     finally:
         connection.close()
 
@@ -356,7 +362,10 @@ def get_soundtrack(slug):
         if not resource_is_accessible(cursor, "track:" + str(row["id"]), _current_user_id()):
             return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
 
-        return jsonify(_serialize_track(row))
+        payload = _serialize_track(row)
+        if str(payload.get("audio_url", "")).startswith("private://"):
+            payload["audio_url"] = f"{request.host_url.rstrip('/')}/api/media/soundtracks/{payload['id']}/play"
+        return jsonify(payload)
     finally:
         connection.close()
 
@@ -553,6 +562,7 @@ def admin_upload_media_file():
             "mimetypes": {"audio/mpeg", "audio/mp3"},
             "folder": "music",
             "max_size": 25 * 1024 * 1024,
+            "private": True,
         },
         "cover": {
             "extensions": {".jpg", ".jpeg", ".png", ".webp"},
@@ -601,43 +611,71 @@ def admin_upload_media_file():
         return jsonify({"message": "Úložiště není nakonfigurováno."}), 500
 
     object_path = f'{config["folder"]}/{uuid.uuid4().hex}{extension}'
-    upload_url = (
-        f"{supabase_url}/storage/v1/object/"
-        f"ineveryunivers-media/{object_path}"
-    )
-
     try:
-        response = requests.post(
-            upload_url,
-            headers={
-                "Authorization": f"Bearer {supabase_key}",
-                "apikey": supabase_key,
-                "Content-Type": uploaded_file.mimetype,
-                "x-upsert": "false",
-            },
-            data=file_bytes,
-            timeout=60,
-        )
+        if config.get("private"):
+            stored_value = upload_private(file_bytes, object_path, uploaded_file.mimetype)
+            return jsonify({"message": "Soubor byl nahrán do soukromého úložiště.",
+                            "url": stored_value, "path": object_path, "type": file_type}), 201
 
+        upload_url = f"{supabase_url}/storage/v1/object/ineveryunivers-media/{object_path}"
+        response = requests.post(upload_url, headers={
+            "Authorization": f"Bearer {supabase_key}", "apikey": supabase_key,
+            "Content-Type": uploaded_file.mimetype, "x-upsert": "false",
+        }, data=file_bytes, timeout=60)
         if not response.ok:
-            return jsonify({
-                "message": "Nahrávání do úložiště selhalo.",
-                "status": response.status_code,
-            }), 502
+            return jsonify({"message": "Nahrávání do úložiště selhalo.", "status": response.status_code}), 502
+        public_url = f"{supabase_url}/storage/v1/object/public/ineveryunivers-media/{object_path}"
+        return jsonify({"message": "Soubor byl nahrán.", "url": public_url, "path": object_path, "type": file_type}), 201
 
-        public_url = (
-            f"{supabase_url}/storage/v1/object/public/"
-            f"ineveryunivers-media/{object_path}"
-        )
-
-        return jsonify({
-            "message": "Soubor byl nahrán.",
-            "url": public_url,
-            "path": object_path,
-            "type": file_type,
-        }), 201
-
-    except requests.RequestException:
+    except (requests.RequestException, RuntimeError):
         return jsonify({
             "message": "Úložiště se nepodařilo kontaktovat."
         }), 502
+
+@soundtracks_bp.route("/api/media/soundtracks/<int:track_id>/play", methods=["GET", "HEAD"])
+def play_private_soundtrack(track_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT audio_url, title, published FROM music_tracks WHERE id = ?", (track_id,))
+        row = cursor.fetchone()
+        if not row or not row["published"]:
+            return jsonify({"message": "Skladba nebyla nalezena."}), 404
+        if not resource_is_accessible(cursor, f"track:{track_id}", _current_user_id()):
+            return jsonify({"message": "K této skladbě nemáš přístup."}), 403
+        stored = str(row["audio_url"] or "")
+        if not stored.startswith("private://"):
+            return jsonify({"message": "Skladba ještě nebyla přesunuta do soukromého úložiště."}), 409
+        path = stored[len("private://"):]
+        user_id = _current_user_id()
+        if user_id and request.method == "GET":
+            from services.badge_awards import record_badge_event
+            record_badge_event(cursor, user_id, "soundtrack_play", subject_key=row["id"])
+            connection.commit()
+        return stream_private(path, "audio/mpeg", f"{row['title']}.mp3", False)
+    finally:
+        connection.close()
+
+
+@soundtracks_bp.route("/api/media/soundtracks/<int:track_id>/download", methods=["GET"])
+def download_private_soundtrack(track_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT audio_url, title, published, allow_download FROM music_tracks WHERE id = ?", (track_id,))
+        row = cursor.fetchone()
+        if not row or not row["published"]:
+            return jsonify({"message": "Skladba nebyla nalezena."}), 404
+        user_id = _current_user_id()
+        if not resource_is_accessible(cursor, f"track:{track_id}", user_id):
+            return jsonify({"message": "K této skladbě nemáš přístup."}), 403
+        if not row["allow_download"]:
+            return jsonify({"message": "Stažení této skladby není povolené."}), 403
+        if not can_access_resource(cursor, user_id, "media:download:soundtrack"):
+            return jsonify({"message": "Odemkni si cestu do dalších světů. Přihlas se ke svému účtu."}), 403
+        stored = str(row["audio_url"] or "")
+        if not stored.startswith("private://"):
+            return jsonify({"message": "Skladba ještě nebyla přesunuta do soukromého úložiště."}), 409
+        return stream_private(stored[len("private://"):], "audio/mpeg", f"{row['title']}.mp3", True)
+    finally:
+        connection.close()

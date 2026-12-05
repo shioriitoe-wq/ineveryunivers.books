@@ -8,66 +8,61 @@ function BookCircle({
   frame,
   watercolor,
   splatter,
-  link
+  link,
+  accessStatus = "active",
+  lockedMessage = null,
 }) {
-  return (
-    <Link to={link} className="book-link">
+  const locked = accessStatus === "locked";
+  const content = (
+    <article className={`book-circle${locked ? " book-circle-locked" : ""}`}>
+      <img src={splatter} className="book-splatter splatter-a" alt="" />
+      <img src={watercolor} className="book-watercolor" alt="" />
+      <img src={image} className="book-image book-image-color" alt={title} />
+      <img src={image} className="book-image book-image-faded" alt="" aria-hidden="true" />
+      <img src={frame} className="book-frame" alt="" />
 
-      <article className="book-circle">
+      <h2 className="book-title">
+        <span className="book-title-normal">{title}</span>
+        <span className="book-title-hover">{hoverTitle}</span>
+      </h2>
 
-        {/* CÁKANEC */}
-        <img
-          src={splatter}
-          className="book-splatter splatter-a"
-          alt=""
-        />
-
-        {/* AKVAREL */}
-        <img
-          src={watercolor}
-          className="book-watercolor"
-          alt=""
-        />
-
-        {/* OBRÁZEK */}
-        <img
-          src={image}
-          className="book-image book-image-color"
-          alt={title}
-        />
-
-        {/* VYBLEDLÁ KOPIE */}
-        <img
-          src={image}
-          className="book-image book-image-faded"
-          alt=""
-          aria-hidden="true"
-        />
-
-        {/* RÁMEČEK */}
-        <img
-          src={frame}
-          className="book-frame"
-          alt=""
-        />
-
-        {/* TEXT */}
-        <h2 className="book-title">
-
-          <span className="book-title-normal">
-            {title}
-          </span>
-
-          <span className="book-title-hover">
-            {hoverTitle}
-          </span>
-
-        </h2>
-
-      </article>
-
-    </Link>
+      {locked && (
+        <span className="book-lock-mark" aria-label="Uzamčený obsah">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 10V7.5a5.5 5.5 0 0 1 11 0V10" />
+            <rect x="4.5" y="10" width="15" height="11" rx="2" />
+            <path d="M12 14v3" />
+          </svg>
+        </span>
+      )}
+    </article>
   );
+
+  const lockMessage = locked && (
+    <span className="book-lock-message" role="tooltip">
+      <strong>Každý příběh má svůj čas.</strong>
+      <span>Tenhle ještě nenastal.</span>
+      {lockedMessage && lockedMessage !== "Tento obsah je momentálně uzamčen." && (
+        <small>{lockedMessage}</small>
+      )}
+    </span>
+  );
+
+  if (locked) {
+    return (
+      <div
+        className="book-link book-link-locked"
+        aria-disabled="true"
+        tabIndex={0}
+        aria-label={`${title}. Uzamčeno. Každý příběh má svůj čas. Tenhle ještě nenastal.`}
+      >
+        {content}
+        {lockMessage}
+      </div>
+    );
+  }
+
+  return <Link to={link} className="book-link">{content}</Link>;
 }
 
 export default BookCircle;

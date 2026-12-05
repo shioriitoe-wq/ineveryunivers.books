@@ -15,6 +15,7 @@ export function MusicPlayerProvider({ children }) {
   const [repeat, setRepeat] = useState("off");
   const [playRequested, setPlayRequested] = useState(false);
   const [playError, setPlayError] = useState("");
+  const [playerOpenRequest, setPlayerOpenRequest] = useState(0);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
@@ -76,6 +77,7 @@ export function MusicPlayerProvider({ children }) {
     setCurrentTrack(track);
     setPlayRequested(Boolean(track.audio_url));
     setPlayError("");
+    setPlayerOpenRequest((value) => value + 1);
   }, []);
 
   const togglePlay = useCallback(() => {
@@ -152,9 +154,9 @@ export function MusicPlayerProvider({ children }) {
 
   const value = useMemo(() => ({
     currentTrack, queue, queueIndex, isPlaying, currentTime, duration, volume,
-    shuffle, repeat, playError, selectTrack, playTrack, setPlaybackQueue, togglePlay, seek, next, previous,
+    shuffle, repeat, playError, playerOpenRequest, selectTrack, playTrack, setPlaybackQueue, togglePlay, seek, next, previous,
     setVolume, setShuffle, setRepeat,
-  }), [currentTrack, queue, queueIndex, isPlaying, currentTime, duration, volume, shuffle, repeat, playError, selectTrack, playTrack, setPlaybackQueue, togglePlay, seek, next, previous]);
+  }), [currentTrack, queue, queueIndex, isPlaying, currentTime, duration, volume, shuffle, repeat, playError, playerOpenRequest, selectTrack, playTrack, setPlaybackQueue, togglePlay, seek, next, previous]);
 
   return (
     <MusicPlayerContext.Provider value={value}>

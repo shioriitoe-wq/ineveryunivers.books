@@ -1,3 +1,5 @@
+import time
+import os
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -17,8 +19,10 @@ from routes.videos import videos_bp
 from routes.admin_auth import admin_auth_bp
 from routes.user_auth import user_auth_bp
 from routes.admin_users import admin_users_bp
+from routes.member_profiles import member_profiles_bp
 from routes.private_messages import private_messages_bp
 from routes.notifications import notifications_bp
+from routes.comments import comments_bp
 from routes.site_settings import site_settings_bp
 from routes.access_control import access_control_bp
 from routes.authorization import has_permission, user_roles
@@ -44,7 +48,9 @@ def _central_section_for_path(path):
     """Map existing API routes to the matching central section key."""
     if path.startswith("/api/admin/site-settings"):
         return None  # Keep the owner control plane available for recovery.
-    if path.startswith("/api/community/members"):
+    if path.startswith("/api/comments"):
+        return "books"
+    if path.startswith(("/api/community/members", "/api/community/directory")):
         return "fans"
     if path.startswith("/api/community/"):
         return "community"
@@ -149,9 +155,13 @@ def enforce_central_site_availability():
 
     runtime = get_runtime_site_settings()
     status = runtime["site_status"]
-    user_id = _current_user_id()
+    # Do not validate the user's session on every public API request.
+    # Most requests only need the cached site/section status; resolve the
+    # session lazily when a restricted site or section actually requires it.
+    user_id = None
 
     if status != "active":
+        user_id = _current_user_id()
         roles = []
         if user_id is not None:
             connection = get_connection()
@@ -181,6 +191,9 @@ def enforce_central_site_availability():
 
     section_key = _central_section_for_path(path)
     if section_key:
+        section = get_section_runtime_setting(section_key)
+        if section and section.get("status") != "active" and user_id is None:
+            user_id = _current_user_id()
         return _central_section_denial(section_key, user_id)
 
     return None
@@ -195,6 +208,7 @@ def protect_api_mutations_by_permission():
             or request.path.startswith("/api/admin/users")
             or request.path.startswith("/api/messages/")
             or request.path.startswith("/api/notifications")
+            or request.path.startswith("/api/comments")
             or request.path.startswith("/api/moderation/private-message-reports")):
 
         return None
@@ -246,8 +260,10 @@ app.register_blueprint(videos_bp)
 app.register_blueprint(admin_auth_bp)
 app.register_blueprint(user_auth_bp)
 app.register_blueprint(admin_users_bp)
+app.register_blueprint(member_profiles_bp)
 app.register_blueprint(private_messages_bp)
 app.register_blueprint(notifications_bp)
+app.register_blueprint(comments_bp)
 app.register_blueprint(site_settings_bp)
 app.register_blueprint(access_control_bp)
 
@@ -261,4 +277,20 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Flask's debug reloader starts a parent process and a serving child.
+    # Warm the PostgreSQL pool only in the serving child so the first browser
+    # requests do not all block while Neon connections are being established.
+    debug_mode = True
+    is_reloader_child = os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+
+    if not debug_mode or is_reloader_child:
+        warmup_started = time.perf_counter()
+        warmup_connection = get_connection()
+        warmup_connection.close()
+        warmup_ms = (time.perf_counter() - warmup_started) * 1000
+        print(
+            f"[DB-PERF] Database pool ready before serving "
+            f"({warmup_ms:.1f} ms)"
+        )
+
+    app.run(debug=debug_mode)

@@ -9,6 +9,7 @@ import libraryLogo from "../assets/images/library-logo.png";
 
 import BookAccessGate from "../components/BookAccessGate";
 import "./AEILChaptersPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const BOOK_ID = 2;
 
@@ -102,9 +103,7 @@ function AEILChaptersPageContent() {
                     `url(${aeilCharactersBack})`,
             }}
         >
-                <div className="aeil-chapters-loading">
-                    Načítám kapitoly…
-                </div>
+                <div className="aeil-chapters-loading"><DragonflyLoader size={58} /></div>
             </main>
         );
     }

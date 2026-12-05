@@ -486,8 +486,16 @@ class PostgresConnection:
 
 _POSTGRES_POOLS = {}
 _POSTGRES_POOL_LOCK = Lock()
-_POSTGRES_POOL_MIN = 1
-_POSTGRES_POOL_MAX = int(os.getenv("DATABASE_POOL_MAX", "12"))
+# Keep a small number of PostgreSQL connections ready. ThreadedConnectionPool
+# creates additional connections while holding its internal lock; when the
+# pool starts with only one connection, a burst of concurrent requests can
+# serialize several remote Neon connection handshakes. Both values remain
+# configurable for deployments with different database connection limits.
+_POSTGRES_POOL_MIN = max(1, int(os.getenv("DATABASE_POOL_MIN", "4")))
+_POSTGRES_POOL_MAX = max(
+    _POSTGRES_POOL_MIN,
+    int(os.getenv("DATABASE_POOL_MAX", "12")),
+)
 
 
 def _get_postgres_pool(database_url):

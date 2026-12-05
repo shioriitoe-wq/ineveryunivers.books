@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from database.database import get_connection
-from routes.authorization import filter_accessible_rows, resource_is_accessible, require_permission
+from routes.authorization import annotate_resource_access_rows, filter_accessible_rows, resource_is_accessible, require_permission
 from routes.user_auth import _current_user_id
 
 
@@ -107,13 +107,23 @@ def get_characters():
     )
 
     rows = cursor.fetchall()
-    rows = filter_accessible_rows(cursor, rows, lambda row: "vespera_character:" + str(row["id"]), user_id)
+    rows = annotate_resource_access_rows(
+        cursor, rows, lambda row: "vespera_character:" + str(row["id"]), user_id
+    )
 
     connection.commit()
     connection.close()
 
     return jsonify([
-        character_payload(row)
+        (character_payload(row) | {
+            "access_status": "active", "locked_message": None,
+        }) if row["access_status"] == "active" else {
+            "id": row["id"], "book_id": row["book_id"],
+            "case_number": row.get("case_number"), "name": row["name"],
+            "published": bool(row.get("published")),
+            "access_status": "locked",
+            "locked_message": row.get("locked_message"),
+        }
         for row in rows
     ])
 

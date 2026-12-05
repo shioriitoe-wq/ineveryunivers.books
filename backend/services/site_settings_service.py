@@ -6,14 +6,29 @@ from database.database import get_connection
 from threading import Lock
 
 _RUNTIME_CACHE_LOCK = Lock()
-_RUNTIME_CACHE_FILL_LOCK = Lock()
-_RUNTIME_CACHE_TTL = 1.0
+_RUNTIME_CACHE_FILL_LOCKS = {}
+# Settings rarely change. Admin mutations invalidate the local cache immediately;
+# the TTL also bounds staleness when another worker/process changes a setting.
+_RUNTIME_CACHE_TTL = 15.0
+_FEATURE_CACHE_TTL = 3.0
 _RUNTIME_CACHE = {
     "site": None,
     "site_at": 0.0,
     "sections": {},
     "sections_at": {},
+    "features": {},
+    "features_at": {},
 }
+
+
+def _cache_fill_lock(key):
+    """Return a per-key lock so unrelated cache misses do not serialize."""
+    with _RUNTIME_CACHE_LOCK:
+        lock = _RUNTIME_CACHE_FILL_LOCKS.get(key)
+        if lock is None:
+            lock = Lock()
+            _RUNTIME_CACHE_FILL_LOCKS[key] = lock
+        return lock
 
 
 def _invalidate_site_cache():
@@ -31,6 +46,16 @@ def _invalidate_section_cache(section_keys=None):
         for section_key in section_keys:
             _RUNTIME_CACHE["sections"].pop(section_key, None)
             _RUNTIME_CACHE["sections_at"].pop(section_key, None)
+
+
+def _invalidate_feature_cache(feature_key=None):
+    with _RUNTIME_CACHE_LOCK:
+        if feature_key is None:
+            _RUNTIME_CACHE["features"].clear()
+            _RUNTIME_CACHE["features_at"].clear()
+        else:
+            _RUNTIME_CACHE["features"].pop(feature_key, None)
+            _RUNTIME_CACHE["features_at"].pop(feature_key, None)
 
 SITE_SETTING_FIELDS = {
     "site_status",
@@ -261,7 +286,9 @@ def update_feature_flag(feature_key, is_enabled):
                 raise ValueError("Tato funkce je pouze připravená a zatím ji nelze zapnout.")
             raise ValueError("Neznámá funkce.")
         connection.commit()
-        return _feature_dict(row)
+        result = _feature_dict(row)
+        _invalidate_feature_cache(feature_key.strip())
+        return result
     except Exception:
         connection.rollback()
         raise
@@ -281,7 +308,7 @@ def get_runtime_site_settings():
 
     # Only one concurrent request performs the cache-fill query. Others reuse
     # its result rather than issuing identical SELECTs to remote Neon.
-    with _RUNTIME_CACHE_FILL_LOCK:
+    with _cache_fill_lock(("site",)):
         now = time.monotonic()
         with _RUNTIME_CACHE_LOCK:
             cached = _RUNTIME_CACHE["site"]
@@ -327,7 +354,7 @@ def get_runtime_site_settings():
 
 
 def get_section_runtime_setting(section_key):
-    """Return one section gate from a one-second, single-flight cache."""
+    """Return one section gate from a short-lived, single-flight cache."""
     now = time.monotonic()
     with _RUNTIME_CACHE_LOCK:
         cached = _RUNTIME_CACHE["sections"].get(section_key)
@@ -335,7 +362,7 @@ def get_section_runtime_setting(section_key):
     if section_key in _RUNTIME_CACHE["sections"] and now - cached_at < _RUNTIME_CACHE_TTL:
         return dict(cached) if cached is not None else None
 
-    with _RUNTIME_CACHE_FILL_LOCK:
+    with _cache_fill_lock(("section", section_key)):
         now = time.monotonic()
         with _RUNTIME_CACHE_LOCK:
             cached = _RUNTIME_CACHE["sections"].get(section_key)
@@ -367,20 +394,46 @@ def get_section_runtime_setting(section_key):
 
 
 def is_feature_enabled(feature_key):
-    """Return True only for a known, implemented, enabled feature."""
-    connection = get_connection()
-    try:
-        cursor = connection.cursor()
-        cursor.execute(
-            """SELECT is_enabled, implementation_status
-               FROM site_feature_flags WHERE feature_key = ?""",
-            (feature_key,),
-        )
-        row = cursor.fetchone()
-        return bool(
-            row
-            and row["implementation_status"] == "ready"
-            and row["is_enabled"]
-        )
-    finally:
-        connection.close()
+    """Return a short-lived cached feature flag decision.
+
+    Admin updates invalidate the local entry immediately. The bounded TTL
+    handles changes made by another application worker/process.
+    """
+    now = time.monotonic()
+    with _RUNTIME_CACHE_LOCK:
+        cached = _RUNTIME_CACHE["features"].get(feature_key)
+        cached_at = _RUNTIME_CACHE["features_at"].get(feature_key, 0.0)
+        has_cached = feature_key in _RUNTIME_CACHE["features"]
+    if has_cached and now - cached_at < _FEATURE_CACHE_TTL:
+        return bool(cached)
+
+    with _cache_fill_lock(("feature", feature_key)):
+        now = time.monotonic()
+        with _RUNTIME_CACHE_LOCK:
+            cached = _RUNTIME_CACHE["features"].get(feature_key)
+            cached_at = _RUNTIME_CACHE["features_at"].get(feature_key, 0.0)
+            has_cached = feature_key in _RUNTIME_CACHE["features"]
+        if has_cached and now - cached_at < _FEATURE_CACHE_TTL:
+            return bool(cached)
+
+        connection = get_connection()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                """SELECT is_enabled, implementation_status
+                   FROM site_feature_flags WHERE feature_key = ?""",
+                (feature_key,),
+            )
+            row = cursor.fetchone()
+            result = bool(
+                row
+                and row["implementation_status"] == "ready"
+                and row["is_enabled"]
+            )
+        finally:
+            connection.close()
+
+        with _RUNTIME_CACHE_LOCK:
+            _RUNTIME_CACHE["features"][feature_key] = result
+            _RUNTIME_CACHE["features_at"][feature_key] = time.monotonic()
+        return result

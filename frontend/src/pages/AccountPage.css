@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap");
+
  .iu-account{position:relative;isolation:isolate;min-height:100vh;padding:0 5vw 50px;box-sizing:border-box;color:#eee8da;background:radial-gradient(ellipse at 50% -10%,#293f68 0,#111f3b 42%,#070e1d 100%);font-family:Inter,Arial,sans-serif}.iu-account>.stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5}.iu-account-auth{width:min(460px,100%);box-sizing:border-box;margin:8vh auto;padding:34px;border:1px solid #c6a56870;border-radius:15px;background:#09162beF;box-shadow:0 25px 80px #0007}.iu-account-back,.iu-account-header a{color:#d8bd80;text-decoration:none;font-size:12px}.iu-account-mark{text-align:center;margin:25px 0 4px;color:#d8bd80;font-size:36px}.iu-account-kicker{color:#d2b675;font-size:10px;letter-spacing:3px}.iu-account-auth .iu-account-kicker,.iu-account-auth h1,.iu-account-auth .iu-account-lead{text-align:center}.iu-account-auth h1,.iu-account-main h1{margin:8px 0;color:#f0dfbd;font:400 38px 'Cormorant Garamond',Georgia,serif}.iu-account-lead{color:#aebbd0;font-size:13px;line-height:1.7}.iu-account-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:24px 0;padding:4px;border-radius:8px;background:#050d1b}.iu-account-switch button{border:0;border-radius:6px;padding:10px;background:transparent;color:#aebbd0;cursor:pointer}.iu-account-switch button.active{background:#263b5c;color:#f0d8a3}.iu-account-form{display:grid;gap:15px}.iu-account-form label{display:grid;gap:7px;color:#e7dfd3;font-size:12px}.iu-account-form input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #42516b;border-radius:7px;background:#071225;color:#fff;font:inherit;outline:none}.iu-account-form input:focus{border-color:#d1b271;box-shadow:0 0 0 2px #d1b27120}.iu-account-form input:disabled{opacity:.6}.iu-account-form small,.iu-account-form>small{color:#94a2b9;font-size:11px;line-height:1.6}.iu-account-primary{border:1px solid #e0c68d;border-radius:7px;padding:12px 18px;background:linear-gradient(110deg,#b18b51,#e3c98f);color:#101728;font-weight:600;cursor:pointer}.iu-account-primary:disabled{opacity:.6}.iu-account-error,.iu-account-success{padding:10px 12px;border-radius:7px;font-size:12px}.iu-account-error{background:#48252d;color:#ffc0c0}.iu-account-success{background:#203c32;color:#bce7ca}.iu-account-header{max-width:1450px;min-height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c6a56855}.iu-account-brand{font:22px 'Cormorant Garamond',serif!important;letter-spacing:1px}.iu-account-brand span{color:#d8bd80;font-size:28px;margin-right:8px}.iu-account-header>div{display:flex;align-items:center;gap:18px}.iu-account-header button{border:1px solid #c6a56870;border-radius:20px;padding:8px 13px;background:#10203b;color:#e2cc9c;cursor:pointer}.iu-account-layout{max-width:1320px;margin:42px auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:25px}.iu-account-sidebar,.iu-account-main{border:1px solid #c6a56860;border-radius:13px;background:#09162be8;box-shadow:0 18px 55px #0003}.iu-account-sidebar{padding:22px;height:max-content}.iu-profile-summary{text-align:center;padding:10px 0 22px;border-bottom:1px solid #c6a56833}.iu-profile-avatar{width:82px;height:82px;margin:0 auto 12px;border:2px solid #d0b474;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#243958;color:#f1d79c;font:32px 'Cormorant Garamond',serif}.iu-profile-avatar img{width:100%;height:100%;object-fit:cover}.iu-profile-summary h2{margin:0;color:#f0dfbd;font:25px 'Cormorant Garamond',serif}.iu-profile-summary p{margin:5px 0 12px;color:#9eacc2;font-size:12px}.iu-member-pill{display:inline-block;padding:6px 9px;border:1px solid #c6a56855;border-radius:20px;color:#d8bd80;font-size:9px}.iu-account-sidebar nav{display:grid;gap:5px;margin:18px 0}.iu-account-sidebar nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#b9c4d5;text-align:left;cursor:pointer;font:inherit;font-size:12px}.iu-account-sidebar nav button span{width:20px;color:#d8bd80;font-size:18px;text-align:center}.iu-account-sidebar nav button.active,.iu-account-sidebar nav button:hover{border-color:#c6a56855;background:#1a2b48;color:#f1dfbb}.iu-account-sidebar-links{display:grid;gap:9px;padding-top:14px;border-top:1px solid #c6a56833}.iu-account-sidebar-links a{color:#d8bd80;text-decoration:none;font-size:11px}.iu-account-main{min-width:0;padding:30px}.iu-account-main h1{margin-top:4px}.iu-profile-form{max-width:620px;margin-top:25px}.iu-account-meta{margin-top:35px;padding-top:15px;border-top:1px solid #c6a56830;color:#8f9db2;font-size:10px}.iu-badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:25px}.iu-badge{padding:18px;text-align:center;border:1px solid #c6a56866;border-radius:10px;background:linear-gradient(145deg,#1a2b49,#0a1428)}.iu-badge>span{font-size:32px;color:#e0c27d}.iu-badge h3{margin:9px 0 5px;color:#f0dfbd;font:21px 'Cormorant Garamond',serif}.iu-badge p{min-height:34px;color:#aebbd0;font-size:11px;line-height:1.5}.iu-badge small{color:#d4b879;font-size:10px}.iu-badge.locked{opacity:.55;filter:saturate(.45)}.iu-empty-state{margin-top:25px;padding:25px;border:1px dashed #c6a56866;border-radius:9px;color:#aebbd0;font-size:13px;line-height:1.7}.iu-account-loading{padding:20vh;text-align:center;color:#b8c4d5}@media(max-width:850px){.iu-account-layout{grid-template-columns:1fr}.iu-account-sidebar{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:15px}.iu-profile-summary{border:0;padding:0}.iu-account-sidebar nav{margin:0}.iu-account-sidebar-links{grid-column:1/-1;display:flex;flex-wrap:wrap}}@media(max-width:600px){.iu-account{padding:0 14px 30px}.iu-account-auth{padding:25px 20px;margin:5vh auto}.iu-account-header{align-items:flex-start;padding:15px 0;gap:12px}.iu-account-header>div{flex-wrap:wrap;justify-content:flex-end;gap:10px}.iu-account-layout{margin:20px auto}.iu-account-sidebar{display:block}.iu-account-sidebar nav{margin-top:18px}.iu-account-main{padding:20px}.iu-badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
@@ -38,3 +40,501 @@
 
 /* Malá zlatá tečka u upozornění v navigaci účtu. */
 .iu-account-sidebar nav button .iu-account-nav-dot{width:7px;height:7px;min-width:7px;margin-left:auto;border-radius:50%;background:#e4bd67;box-shadow:0 0 7px rgba(228,189,103,.8);}
+.iu-profile-edit-avatar{width:104px;height:104px;overflow:hidden;border:2px solid #d0b474;border-radius:50%;display:grid;place-items:center;background:#243958;color:#f1d79c;font:38px 'Cormorant Garamond',serif}
+.iu-profile-edit-avatar img{width:100%;height:100%;object-fit:cover}
+.iu-profile-form input[type=file]{padding:9px;background:rgba(7,18,37,.65)}
+
+.iu-avatar-crop-panel{display:grid;gap:12px;margin:12px 0 20px;padding:18px;border:1px solid rgba(255,255,255,.88);border-radius:18px;background:rgba(255,250,242,.72);box-shadow:0 8px 24px rgba(117,98,78,.10)}
+.iu-avatar-crop-panel h3{margin:0;color:#76635c;font:22px 'Cormorant Garamond',Georgia,serif}
+.iu-avatar-crop-frame{width:min(280px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;border:3px solid #fff;box-shadow:0 0 0 1px #d3b18a,0 6px 20px rgba(120,96,77,.16);background:#eaded4}
+.iu-avatar-crop-frame img{width:100%;height:100%;object-fit:cover;transform-origin:center;max-width:none}
+.iu-avatar-crop-panel label{display:grid;gap:5px;color:#665a52;font-size:14px}
+.iu-avatar-crop-panel input[type=range]{width:100%;accent-color:#d39aa4}
+.iu-avatar-crop-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.iu-avatar-crop-actions button{border:1px solid #d7b4a8;border-radius:22px;padding:10px 17px;background:rgba(255,255,255,.7);color:#80645e;cursor:pointer}
+.iu-avatar-crop-actions button:last-child{background:linear-gradient(110deg,#eec7c3,#e7d7b5);color:#5d514b;border-color:#e6b6ae}
+.iu-community-cover-preview{width:120px;height:120px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 5px 16px rgba(117,98,78,.14)}
+
+/* Avatar editor: keep it consistent with the dark account/admin workspace. */
+.iu-avatar-crop-panel { background:rgba(7,19,40,.94) !important;border:1px solid rgba(199,169,107,.42) !important;box-shadow:0 12px 30px rgba(0,0,0,.28) !important; }
+.iu-avatar-crop-panel h3 { color:#ead9b4 !important; }
+.iu-avatar-crop-panel label { color:#d8c28e !important; }
+.iu-avatar-crop-panel input[type=range] { accent-color:#d0b477 !important; }
+.iu-avatar-crop-frame { background:#081326 !important;border-color:#dfc17d !important;box-shadow:0 0 0 1px rgba(199,169,107,.45),0 0 18px rgba(199,169,107,.15) !important; }
+.iu-avatar-crop-frame img { display:block;width:100%;height:100%;object-fit:cover; }
+.iu-avatar-crop-actions button { background:#10203b !important;color:#e9dfca !important;border-color:rgba(199,169,107,.5) !important; }
+.iu-avatar-crop-actions button:last-child { background:linear-gradient(110deg,#b18b51,#e3c98f) !important;color:#101728 !important;border-color:#dfc17d !important; }
+
+/* User badge artwork */
+.iu-badge>span{display:flex;align-items:center;justify-content:center;min-height:88px}
+.iu-badge-image{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto;border-radius:12px}
+.iu-badge-fallback{font-size:38px;color:#e0c27d}
+.iu-badge.earned{border-color:#d6b66f;box-shadow:0 0 0 1px #d6b66f20,0 8px 24px #0002}
+.iu-badge.locked .iu-badge-image{filter:grayscale(.85);opacity:.48}
+
+/* Badge collection – seven category sections, pixel-art unlock progression */
+.iu-badge-categories{display:flex;flex-direction:column;gap:46px}
+.iu-badge-category{--badge-accent:#7c8cff;--badge-accent-2:#31c6e8;position:relative}
+.iu-badge-category-0{--badge-accent:#75c95c;--badge-accent-2:#d5dc59}
+.iu-badge-category-1{--badge-accent:#df75b8;--badge-accent-2:#f2a0c9}
+.iu-badge-category-2{--badge-accent:#7c66ff;--badge-accent-2:#31cde8}
+.iu-badge-category-3{--badge-accent:#e8a33d;--badge-accent-2:#f2d76b}
+.iu-badge-category-4{--badge-accent:#ef6671;--badge-accent-2:#f3a35f}
+.iu-badge-category-5{--badge-accent:#a77be8;--badge-accent-2:#ed85c2}
+.iu-badge-category-6{--badge-accent:#e8bf57;--badge-accent-2:#fff0a0}
+.iu-badge-category-header{display:flex;align-items:center;justify-content:center;min-height:110px;margin-bottom:12px}
+.iu-badge-category-header img{display:block;max-width:min(100%,520px);max-height:130px;object-fit:contain}
+.iu-badge-category-header h2{font-family:inherit;color:#e8d8b7;font-size:26px}
+.iu-badge-progress{position:relative;height:22px;margin:12px 4px 5px}
+.iu-badge-progress-track{position:absolute;left:0;right:0;top:9px;height:4px;background:linear-gradient(90deg,var(--badge-accent),var(--badge-accent-2));opacity:.85}
+.iu-badge-progress-fill{display:block;height:100%;background:rgba(255,255,255,.55);box-shadow:0 0 7px var(--badge-accent)}
+.iu-badge-progress-star{position:absolute;top:-3px;transform:translateX(-50%);z-index:1;color:#ffe36a;font-size:23px;line-height:24px;text-shadow:0 0 5px #f4c84d,0 0 12px var(--badge-accent);transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.iu-badge-category-count{text-align:right;color:#aab7ca;font-size:12px;margin:0 3px 17px}
+.iu-badge-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:25px;row-gap:30px}
+.iu-badge-item{min-width:0;text-align:center;padding:0 5px}
+.iu-badge-item-art{height:132px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.iu-badge-item-art img{width:128px;height:128px;max-width:100%;object-fit:contain;image-rendering:pixelated;transition:filter .35s,opacity .35s,transform .35s}
+.iu-badge-item.is-earned .iu-badge-item-art img{filter:none;opacity:1}
+.iu-badge-item.is-locked .iu-badge-item-art img{filter:grayscale(1) brightness(.66) contrast(.82);opacity:.62;image-rendering:pixelated}
+.iu-badge-item h3{margin:5px 0 7px;color:#e8d8b7;font-family:inherit;font-size:16px;line-height:1.35}
+.iu-badge-condition{margin:0 auto 5px;color:#c5ccda;font-size:12px;line-height:1.5;max-width:260px}
+.iu-badge-comment{margin:0 auto 8px;color:#a9a0b7;font-size:12px;line-height:1.5;font-style:italic;max-width:260px}
+.iu-badge-item small{display:block;color:#a8b5c8;font-size:10px;line-height:1.4;margin-top:8px}
+.iu-badge-item.is-earned h3{color:#f3dfb2}
+@media(max-width:760px){.iu-badge-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}.iu-badge-category-header{min-height:84px}.iu-badge-item-art{height:108px}.iu-badge-item-art img{width:104px;height:104px}}
+
+/* Badge accordion and true pixelated locked artwork */
+.iu-badge-categories{gap:28px}
+.iu-badge-category{padding-bottom:12px;border-bottom:1px solid #c6a56830}
+.iu-badge-category-toggle{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:110px;padding:8px 44px;border:0;background:transparent;cursor:pointer}
+.iu-badge-category-toggle>img{display:block;max-width:min(100%,520px);max-height:130px;object-fit:contain;transition:transform .25s ease}
+.iu-badge-category-toggle:hover>img{transform:translateY(-2px)}
+.iu-badge-category-fallback{display:none;color:#e8d8b7;font:26px 'Cormorant Garamond',Georgia,serif}
+.iu-badge-category-chevron{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--badge-accent-2);font-size:27px;transition:transform .25s ease}
+.iu-badge-category-chevron.is-open{transform:translateY(-50%) rotate(180deg)}
+.iu-badge-progress{margin-top:5px}
+.iu-badge-progress-star{position:absolute;top:50%;width:36px;height:36px;object-fit:contain;transform:translate(-50%,-50%);z-index:1;image-rendering:pixelated;filter:drop-shadow(0 0 5px var(--badge-accent));transition:left .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.iu-badge-category-count{margin-bottom:8px}
+.iu-badge-items{padding:18px 4px 12px;animation:iuBadgeReveal .3s ease both}
+.iu-badge-item h3,.iu-badge-item small{display:none!important}
+.iu-badge-item.is-locked .iu-badge-item-art img{filter:none;opacity:1;image-rendering:pixelated}
+.iu-badge-item.is-earned .iu-badge-item-art img{filter:none;opacity:1}
+.iu-badge-comment{font-family:'Biro',cursive;font-style:italic;color:#e5dce9;font-size:20px;line-height:1.35}
+.iu-badge-condition{color:#c5ccda}
+@keyframes iuBadgeReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.iu-badge-category-toggle{min-height:84px;padding:8px 36px}.iu-badge-category-toggle>img{max-width:100%;max-height:100px}.iu-badge-category-chevron{right:4px}.iu-badge-progress-star{width:30px;height:30px}}
+
+/* Locked badges: deliberately extreme 5x5 mosaic; earned artwork remains untouched */
+.iu-badge-item.is-locked .iu-badge-item-art img{
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  filter:none;
+  opacity:1;
+}
+.iu-badge-comment{
+  font-family:'Biro',cursive;
+  font-style:italic;
+}
+
+/* Locked badge art: hide source until the 2x2 mosaic has replaced it */
+.iu-badge-item.is-locked .iu-badge-item-art{min-height:144px}
+.iu-badge-item.is-locked .iu-badge-item-art img{visibility:hidden;filter:none!important;opacity:1!important;image-rendering:pixelated;image-rendering:crisp-edges}
+.iu-badge-item.is-earned .iu-badge-item-art img{visibility:visible;filter:none!important;opacity:1!important}
+.iu-badge-comment{font-family:'Biro',cursive;font-style:italic}
+
+
+/* Definitive badge collection layout: all seven categories and all public badges stay visible. */
+@font-face{font-family:"Biro Script Plus";src:url("../assets/fonts/biro-script-plus.woff2") format("woff2"),url("../assets/fonts/biro-script-plus.woff") format("woff");font-display:swap}
+.iu-badge-categories{display:flex;flex-direction:column;gap:34px}
+.iu-badge-category{padding:0 0 28px;border-bottom:1px solid rgba(198,165,104,.24)}
+.iu-badge-category-header{display:flex;align-items:center;justify-content:center;min-height:84px;margin:0 0 4px;position:relative}
+.iu-badge-category-header img{display:block;max-width:min(100%,520px);max-height:112px;object-fit:contain}
+.iu-badge-category-fallback{display:none;color:#ead9b4;font:27px "Cormorant Garamond",Georgia,serif;text-align:center}
+.iu-badge-category-description{margin:0 auto 10px;text-align:center;color:#9eacc2;font-size:12px;line-height:1.5}
+.iu-badge-category-count{margin:5px 3px 12px;color:#aab7ca;text-align:right;font-size:12px}
+.iu-badge-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;padding:12px 4px 4px}
+.iu-badge-item{min-width:0;text-align:center;padding:12px 8px;border:1px solid rgba(198,165,104,.18);border-radius:12px;background:linear-gradient(145deg,rgba(26,43,73,.58),rgba(7,19,40,.34))}
+.iu-badge-item-art{position:relative;width:144px;height:144px;max-width:100%;margin:0 auto 10px;display:grid;place-items:center;overflow:hidden;border-radius:14px}
+.iu-badge-item-art img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;transition:filter .35s,opacity .35s,transform .35s;z-index:1}
+.iu-badge-item-art .iu-badge-fallback{display:none;position:absolute;inset:0;place-items:center;font-size:42px;color:#e0c27d}
+.iu-badge-item.is-earned .iu-badge-item-art img{filter:none;opacity:1;image-rendering:auto}
+.iu-badge-item.is-locked .iu-badge-item-art img{filter:none;opacity:1;visibility:visible!important}
+.iu-badge-item.is-locked .iu-badge-item-art.is-pixelation-fallback::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(90deg,rgba(7,19,40,.28) 1px,transparent 1px),linear-gradient(rgba(7,19,40,.28) 1px,transparent 1px);background-size:9px 9px}
+.iu-badge-item.is-locked .iu-badge-item-art img.pixelation-fallback{filter:blur(6px) brightness(.78) saturate(.8);transform:scale(1.08)}
+.iu-badge-item h3,.iu-badge-item small{display:block!important}
+.iu-badge-item h3{margin:7px 0 8px;color:#f0dfbd;font:21px "Cormorant Garamond",serif;line-height:1.2}
+.iu-badge-condition{margin:0 auto 8px;max-width:280px;color:#c5ccda;font-size:12px;line-height:1.55}
+.iu-badge-condition strong{color:#e4c987;font-weight:600}
+.iu-badge-comment{margin:0 auto 8px;max-width:280px;color:#e5dce9;font:italic 20px/1.35 "Biro Script Plus","Segoe Print",cursive}
+.iu-badge-awarded{margin-top:8px;color:#d4b879;font-size:10px}
+.iu-badge-item.is-secret{padding-bottom:12px}
+.iu-badge-item.is-secret .iu-badge-item-art{margin-bottom:0}
+.iu-badge-empty-category{margin:0;padding:16px;text-align:center;color:#8796ad;font-size:12px;border:1px dashed rgba(198,165,104,.2);border-radius:10px}
+@media(max-width:900px){.iu-badge-items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.iu-badge-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.iu-badge-item-art{width:120px;height:120px}.iu-badge-category-header{min-height:70px}.iu-badge-category-header img{max-height:88px}.iu-badge-comment{font-size:18px}}
+
+
+/* FINAL BADGE DISPLAY FIX: keep badge art visible even when canvas pixelation is blocked. */
+.iu-badge-item.is-locked .iu-badge-item-art img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: blur(3px) brightness(.82) saturate(.8) !important;
+  transform: scale(1.04);
+  image-rendering: auto;
+}
+.iu-badge-item.is-locked .iu-badge-item-art.is-pixelation-fallback::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background-image: linear-gradient(90deg,rgba(7,19,40,.34) 1px,transparent 1px),
+                    linear-gradient(rgba(7,19,40,.34) 1px,transparent 1px);
+  background-size: 8px 8px;
+}
+.iu-badge-item.is-earned .iu-badge-item-art img {
+  display: block !important; visibility: visible !important; opacity: 1 !important;
+  filter: none !important; transform: none; image-rendering: auto;
+}
+.iu-badge-item-art .iu-badge-fallback {
+  color: #e0c27d; font-size: 42px; line-height: 1;
+}
+/* The real font file must exist at src/assets/fonts/biro-script-plus.woff2. */
+@font-face {
+  font-family: "Biro Script Plus";
+  src: url("../assets/fonts/biro-script-plus.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+.iu-badge-item .iu-badge-comment {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: normal;
+}
+
+
+/* USER REQUEST: clean badge art, no card frames or badge titles; stronger mystery pixelation. */
+.iu-badge-items{
+  align-items:start;
+  gap:30px 22px;
+}
+.iu-badge-item{
+  padding:0 6px 8px !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.iu-badge-item-art{
+  width:144px; height:144px; max-width:100%;
+  margin:0 auto 10px !important;
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important; overflow:visible !important;
+}
+.iu-badge-item-art img{
+  object-fit:contain;
+}
+/* The badge title is intentionally omitted from the JSX. */
+.iu-badge-item h3{display:none !important}
+.iu-badge-condition{
+  max-width:280px; margin:0 auto 8px !important;
+  color:#e7c878 !important;
+  font-size:13px; line-height:1.55;
+  text-shadow:0 0 9px rgba(212,177,104,.14);
+}
+.iu-badge-condition strong{color:#f3d994 !important}
+.iu-badge-comment{
+  margin:0 auto 8px; max-width:280px;
+  color:#e5dce9;
+  font-family:"Biro Script Plus","Segoe Print",cursive !important;
+  font-style:normal;
+}
+/* Successful canvas conversion is a coarse 4x4 mosaic. Do not blur it again. */
+.iu-badge-item.is-locked .iu-badge-item-art img[data-pixelated="true"]{
+  filter:none !important; opacity:1 !important;
+  image-rendering:pixelated !important;
+  transform:none !important;
+}
+/* Cross-origin fallback: make the image genuinely unrecognizable. */
+.iu-badge-item.is-locked .iu-badge-item-art img.pixelation-fallback{
+  filter:blur(17px) brightness(.62) saturate(.45) contrast(1.15) !important;
+  transform:scale(1.18) !important;
+}
+.iu-badge-item.is-locked .iu-badge-item-art.is-pixelation-fallback::after{
+  background-image:
+    linear-gradient(90deg,rgba(5,12,27,.56) 2px,transparent 2px),
+    linear-gradient(rgba(5,12,27,.56) 2px,transparent 2px) !important;
+  background-size:16px 16px !important;
+}
+.iu-badge-item.is-secret .iu-badge-item-art{margin-bottom:0 !important}
+@media(max-width:650px){
+  .iu-badge-item-art{width:120px;height:120px}
+  .iu-badge-condition{font-size:12px}
+}
+
+
+/* V4: clean blur mystery art + image-triggered category accordions */
+.iu-badge-category-toggle{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:110px;padding:8px 48px;border:0;
+  background:transparent;cursor:pointer;
+}
+.iu-badge-category-toggle>img{display:block;max-width:min(100%,520px);max-height:112px;object-fit:contain;transition:transform .25s ease}
+.iu-badge-category-toggle:hover>img{transform:scale(1.025)}
+.iu-badge-category-toggle:focus-visible{outline:2px solid #d8b86f;outline-offset:5px;border-radius:12px}
+.iu-badge-category-chevron{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(0);color:#e4c987;font-size:30px;line-height:1;transition:transform .25s ease}
+.iu-badge-category-chevron.is-open{transform:translateY(-50%) rotate(180deg)}
+.iu-badge-item.is-locked .iu-badge-item-art img{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  filter:blur(15px) brightness(.78) saturate(.82)!important;
+  transform:scale(1.12)!important;image-rendering:auto!important;
+}
+.iu-badge-item.is-locked .iu-badge-item-art.is-pixelation-fallback::after{content:none!important;display:none!important}
+.iu-badge-item.is-locked .iu-badge-item-art img.pixelation-fallback{
+  filter:blur(15px) brightness(.78) saturate(.82)!important;
+}
+.iu-badge-item.is-earned .iu-badge-item-art img{filter:none!important;transform:none!important;image-rendering:auto!important}
+@media(max-width:760px){.iu-badge-category-toggle{min-height:84px;padding:8px 36px}.iu-badge-category-toggle>img{max-height:88px}.iu-badge-category-chevron{right:4px}}
+
+
+/* Kategorie mají vlastní barevný gradient podle stabilního category_key. */
+.iu-badge-category-key-thetractorlvldk{--badge-accent:#55c96b;--badge-accent-2:#b5ed78}
+.iu-badge-category-key-fakt-posledni-stranka{--badge-accent:#e88a32;--badge-accent-2:#ffd16a}
+
+
+/* V7 – finální typografie, neonová záře a responzivní mřížka odznaků. */
+.iu-badge-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px 22px;
+}
+
+.iu-badge-condition {
+  max-width: 280px;
+  margin: 0 auto 9px !important;
+  color: #e7c878 !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 16px !important;
+  font-weight: 500;
+  line-height: 1.45;
+  text-shadow: 0 0 8px rgba(212, 177, 104, .16);
+}
+
+.iu-badge-comment {
+  margin: 0 auto 9px;
+  max-width: 280px;
+  color: #f0e5f3 !important;
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-style: normal !important;
+  font-size: 21px !important;
+  line-height: 1.35;
+  text-shadow:
+    0 0 3px var(--badge-accent),
+    0 0 8px var(--badge-accent),
+    0 0 15px var(--badge-accent-2),
+    0 0 24px color-mix(in srgb, var(--badge-accent) 55%, transparent);
+}
+
+.iu-badge-item-art img {
+  transition:
+    filter .32s ease,
+    transform .32s ease;
+  will-change: filter, transform;
+}
+
+/* Získané odznaky – záře kopíruje barevný gradient jejich kategorie. */
+.iu-badge-item:hover .iu-badge-item-art img,
+.iu-badge-item:focus-within .iu-badge-item-art img {
+  transform: scale(1.055);
+}
+
+.iu-badge-item.is-earned:hover .iu-badge-item-art img,
+.iu-badge-item.is-earned:focus-within .iu-badge-item-art img {
+  filter:
+    drop-shadow(0 0 5px var(--badge-accent))
+    drop-shadow(0 0 12px var(--badge-accent-2))
+    drop-shadow(0 0 20px var(--badge-accent));
+}
+
+/* Nezískané odznaky zůstávají rozmazané i při najetí, pouze se rozsvítí jejich obrys. */
+.iu-badge-item.is-locked:hover .iu-badge-item-art img,
+.iu-badge-item.is-locked:focus-within .iu-badge-item-art img {
+  filter:
+    blur(15px) brightness(.78) saturate(.82)
+    drop-shadow(0 0 5px var(--badge-accent))
+    drop-shadow(0 0 12px var(--badge-accent-2)) !important;
+  transform: scale(1.16) !important;
+}
+
+/* Na široké obrazovce nejvýše čtyři odznaky v řadě. */
+@media (max-width: 1000px) {
+  .iu-badge-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .iu-badge-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .iu-badge-comment { font-size: 19px !important; }
+  .iu-badge-condition { font-size: 15px !important; }
+}
+@media (max-width: 420px) {
+  .iu-badge-items { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* V8 – spolehlivá neonová záře za obrázkem při najetí.
+   Zář je samostatná vrstva pod PNG, takže funguje i u obrázků s průhledným pozadím
+   a neruší rozmazání nezískaných odznaků. */
+.iu-badge-item-art {
+  position: relative !important;
+  isolation: isolate;
+}
+
+.iu-badge-item-art::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 12%;
+  right: 12%;
+  top: 12%;
+  bottom: 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--badge-accent-2) 0%,
+    var(--badge-accent) 38%,
+    transparent 74%
+  );
+  opacity: 0;
+  filter: blur(18px);
+  transform: scale(.82);
+  transition: opacity .28s ease, transform .32s ease;
+  pointer-events: none;
+}
+
+.iu-badge-item-art img {
+  position: relative;
+  z-index: 1;
+}
+
+.iu-badge-item:hover .iu-badge-item-art::before,
+.iu-badge-item:focus-within .iu-badge-item-art::before {
+  opacity: .78;
+  transform: scale(1.12);
+}
+
+/* Jemná barevná kontura samotného obrázku; rozmazání zamčených odznaků zůstává. */
+.iu-badge-item.is-earned:hover .iu-badge-item-art img,
+.iu-badge-item.is-earned:focus-within .iu-badge-item-art img {
+  filter:
+    drop-shadow(0 0 4px var(--badge-accent))
+    drop-shadow(0 0 9px var(--badge-accent-2))
+    drop-shadow(0 0 15px var(--badge-accent)) !important;
+}
+
+.iu-badge-item.is-locked:hover .iu-badge-item-art img,
+.iu-badge-item.is-locked:focus-within .iu-badge-item-art img {
+  filter:
+    blur(15px) brightness(.78) saturate(.82)
+    drop-shadow(0 0 4px var(--badge-accent))
+    drop-shadow(0 0 9px var(--badge-accent-2))
+    drop-shadow(0 0 15px var(--badge-accent)) !important;
+}
+
+
+/* Achievement intro and category descriptions */
+.iu-badge-intro{
+  max-width:900px;
+  margin:0 auto 34px;
+  text-align:center;
+  color:#cbd3df;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:21px;
+  line-height:1.55;
+}
+.iu-badge-intro-title{
+  margin:0 0 10px;
+  color:#e7d5ad;
+  font-family:"Biro Script Plus","Biro",cursive;
+  font-size:clamp(30px,3.4vw,43px);
+  line-height:1.2;
+  text-align:center;
+}
+.iu-badge-intro p{margin:0 auto 9px;font-family:"Cormorant Garamond",Georgia,serif}
+.iu-badge-intro .iu-badge-intro-cta{margin-top:7px;color:#e7d5ad;font-size:23px}
+.iu-badge-category-description{
+  max-width:850px;
+  margin:8px auto 16px;
+  padding:0 12px;
+  text-align:center;
+  color:var(--badge-accent-2,#e7c878);
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:21px;
+  font-weight:500;
+  line-height:1.4;
+  text-shadow:0 0 10px color-mix(in srgb,var(--badge-accent) 24%,transparent);
+}
+@media(max-width:700px){
+  .iu-badge-intro{font-size:18px;margin-bottom:26px}
+  .iu-badge-intro-title{font-size:32px}
+  .iu-badge-category-description{font-size:18px}
+}
+
+
+/* Rainbow game-title accent and small decorative game image */
+.iu-badge-intro-title{
+  color:transparent;
+  background:linear-gradient(90deg,#ff6b8a 0%,#ffb86b 18%,#fff078 35%,#7ee7a1 52%,#75cfff 69%,#b69aff 84%,#ff8bd4 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 0 9px rgba(170,145,255,.24));
+}
+.iu-badge-game-decor{
+  display:block;
+  width: 150px;
+  height: auto;
+  max-height:130px;
+  object-fit:contain;
+  margin:8px auto 10px;
+}
+
+/* Keep badge artwork, conditions and comments aligned across each row. */
+.iu-badge-item{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+.iu-badge-item-art{
+  flex:0 0 132px;
+  height:132px;
+}
+.iu-badge-condition{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 6em;
+  height:6em;
+  min-height:6em;
+  max-height:6em;
+  overflow:hidden;
+  margin:0 auto 7px;
+  line-height:1.5;
+  -webkit-line-clamp:4;
+  line-clamp:4;
+}
+.iu-badge-comment{
+  box-sizing:border-box;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  flex:0 0 4.5em;
+  height:4.5em;
+  min-height:4.5em;
+  max-height:4.5em;
+  overflow:hidden;
+  margin:0 auto 8px;
+  line-height:1.5;
+  -webkit-line-clamp:3;
+  line-clamp:3;
+}
+.iu-badge-comment.is-empty{visibility:hidden}
+@media(max-width:760px){
+  .iu-badge-item-art{flex-basis:108px;height:108px}
+  .iu-badge-condition{flex-basis:6em;height:6em;min-height:6em;max-height:6em}
+  .iu-badge-comment{flex-basis:4.5em;height:4.5em;min-height:4.5em;max-height:4.5em}
+}

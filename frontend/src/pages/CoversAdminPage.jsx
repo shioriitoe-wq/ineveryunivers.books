@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./CoversAdminPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE =
   window.location.hostname === "localhost" ||
@@ -30,7 +31,7 @@ function CoversAdminPage() {
   const [notice, setNotice] = useState("");
 
   const request = useCallback(async (path, options = {}) => {
-    const token = sessionStorage.getItem("adminToken");
+    const token = sessionStorage.getItem("userToken") || sessionStorage.getItem("adminToken");
     const response = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers: {
@@ -54,7 +55,7 @@ function CoversAdminPage() {
     [books, selectedBookId]
   );
 
-  const usesVolumes = Boolean(selectedBook?.uses_volumes);
+  const usesVolumes = Boolean(selectedBook?.uses_volumes || volumes.length > 0);
 
   const selectedVolume = useMemo(
     () => volumes.find((volume) => String(volume.id) === String(selectedVolumeId)) || null,
@@ -114,13 +115,15 @@ function CoversAdminPage() {
   }, [loadBooks]);
 
   useEffect(() => {
-    if (selectedBook?.uses_volumes) {
+    // Load the actual volume list for every selected book. Some older book
+    // records have volumes even when the legacy uses_volumes flag is false.
+    if (selectedBook?.id) {
       loadVolumes(selectedBook.id);
     } else {
       setVolumes([]);
       setSelectedVolumeId("");
     }
-  }, [selectedBook?.id, selectedBook?.uses_volumes, loadVolumes]);
+  }, [selectedBook?.id, loadVolumes]);
 
   useEffect(() => {
     setCrop(cropFrom(selectedItem));
@@ -293,7 +296,7 @@ function CoversAdminPage() {
   }
 
   if (loading) {
-    return <section className="covers-admin"><p className="covers-admin-muted">Načítám knihy…</p></section>;
+    return <section className="covers-admin"><DragonflyLoader variant="inline" size={76} /></section>;
   }
 
   return (
@@ -434,9 +437,10 @@ function CoversAdminPage() {
                 src={currentCover}
                 alt={`Obálka – ${usesVolumes ? selectedVolume?.title : selectedBook?.title}`}
                 style={{
-  objectPosition: `${50 + crop.x}% 50%`,
-  transform: `translateY(${crop.y}%) scale(${crop.scale})`,
-}}
+                  objectPosition: `${50 + crop.x}% ${50 + crop.y}%`,
+                  transform: `scale(${crop.scale})`,
+                  transformOrigin: "center center",
+                }}
               />
             ) : (
               <div className="covers-admin-empty">

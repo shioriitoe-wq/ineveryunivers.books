@@ -18,6 +18,9 @@ import videosImage from "../assets/images/aeil/aeil-character-video.png";
 import soundtrackImage from "../assets/images/aeil/aeil-character-soundtrack.png";
 
 import "./AEILcharacterpage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
+import CommentPanel from "../components/CommentPanel";
+import comments4Image from "../assets/images/comments4.png";
 
 
 /* =========================================================
@@ -282,9 +285,7 @@ function AEILcharacterpage() {
 
       <main className="aeil-character-page">
 
-        <div className="aeil-character-state">
-          Načítám postavu...
-        </div>
+        <div className="aeil-character-state"><DragonflyLoader size={58} /></div>
 
       </main>
 
@@ -1045,6 +1046,22 @@ function AEILcharacterpage() {
 
         </section>
 
+      )}
+
+      {character?.id && (
+        <CommentPanel
+          targetType="character"
+          targetId={Number(character.id)}
+          theme="aeil"
+          triggerClassName="character-comments-trigger aeil-comments-trigger"
+          triggerContent={
+            <img
+              src={comments4Image}
+              alt="Komentáře"
+              className="character-comments-trigger-image"
+            />
+          }
+        />
       )}
 
     </main>

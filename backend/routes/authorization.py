@@ -8,27 +8,50 @@ The helpers do not create or modify database records.
 """
 from functools import wraps
 
-from flask import jsonify, request
+from flask import jsonify, request, g, has_request_context
 
 from database.database import get_connection
 from routes.user_auth import _current_user_id, require_user
 
 
+
 def user_roles(cursor, user_id):
-    """Return all role keys assigned to a user."""
+    """Return all role keys assigned to a user, cached for this request."""
     if user_id is None:
         return []
+
+    cache = None
+
+    if has_request_context():
+        cache = getattr(g, "_ineveryunivers_role_cache", None)
+
+        if cache is None:
+            cache = {}
+            g._ineveryunivers_role_cache = cache
+
+        if user_id in cache:
+            return list(cache[user_id])
+
     cursor.execute(
         """
-        SELECT COALESCE(array_agg(r.role_key ORDER BY r.role_key), ARRAY[]::text[]) AS roles
+        SELECT COALESCE(
+            array_agg(r.role_key ORDER BY r.role_key),
+            ARRAY[]::text[]
+        ) AS roles
         FROM app_user_roles ur
         JOIN app_roles r ON r.id = ur.role_id
         WHERE ur.user_id = ?
         """,
         (user_id,),
     )
+
     row = cursor.fetchone()
-    return list(row["roles"] or []) if row else []
+    roles = list(row["roles"] or []) if row else []
+
+    if cache is not None:
+        cache[user_id] = roles
+
+    return list(roles)
 
 
 def is_owner(cursor, user_id):
@@ -36,51 +59,68 @@ def is_owner(cursor, user_id):
 
 
 def has_permission(cursor, user_id, permission_key):
-    """Check a functional permission.
+    """Check a functional permission with the existing precedence.
 
     Precedence:
       1. Owner bypass.
-      2. An explicit per-user entry (granted TRUE or FALSE).
-      3. A grant inherited from any assigned role.
+      2. Explicit per-user entry (granted TRUE or FALSE).
+      3. Grant inherited from any assigned role.
       4. Deny by default.
-
-    Account/session validity is checked by require_user before protected
-    endpoints call this helper.
     """
     if user_id is None or not isinstance(permission_key, str) or not permission_key:
         return False
 
-    if is_owner(cursor, user_id):
-        return True
+    permission_cache = None
+    cache_key = (user_id, permission_key)
+    if has_request_context():
+        permission_cache = getattr(g, "_ineveryunivers_permission_cache", None)
+        if permission_cache is None:
+            permission_cache = {}
+            g._ineveryunivers_permission_cache = permission_cache
+        if cache_key in permission_cache:
+            return bool(permission_cache[cache_key])
 
     cursor.execute(
         """
-        SELECT up.granted
-        FROM app_user_permissions up
-        JOIN app_permissions p ON p.id = up.permission_id
-        WHERE up.user_id = ? AND p.permission_key = ?
-        LIMIT 1
-        """,
-        (user_id, permission_key),
-    )
-    user_override = cursor.fetchone()
-    if user_override is not None:
-        return bool(user_override["granted"])
+        WITH user_override AS MATERIALIZED (
+            SELECT up.granted
+            FROM app_user_permissions up
+            JOIN app_permissions p ON p.id = up.permission_id
+            WHERE up.user_id = ?
+              AND p.permission_key = ?
+            LIMIT 1
+        )
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM app_user_roles ur
+                JOIN app_roles r ON r.id = ur.role_id
+                WHERE ur.user_id = ?
+                  AND r.role_key = 'owner'
+            ) THEN TRUE
 
-    cursor.execute(
-        """
-        SELECT EXISTS (
-            SELECT 1
-            FROM app_user_roles ur
-            JOIN app_role_permissions rp ON rp.role_id = ur.role_id
-            JOIN app_permissions p ON p.id = rp.permission_id
-            WHERE ur.user_id = ? AND p.permission_key = ?
-        ) AS allowed
+            WHEN EXISTS (SELECT 1 FROM user_override) THEN
+                (SELECT granted FROM user_override)
+
+            ELSE EXISTS (
+                SELECT 1
+                FROM app_user_roles ur
+                JOIN app_role_permissions rp ON rp.role_id = ur.role_id
+                JOIN app_permissions p ON p.id = rp.permission_id
+                WHERE ur.user_id = ?
+                  AND p.permission_key = ?
+            )
+        END AS allowed
         """,
-        (user_id, permission_key),
+        (user_id, permission_key, user_id, user_id, permission_key),
     )
+
     row = cursor.fetchone()
-    return bool(row and row["allowed"])
+    allowed = bool(row and row["allowed"])
+    if permission_cache is not None:
+        permission_cache[cache_key] = allowed
+    return allowed
+
 
 
 def require_permission(permission_key):
@@ -89,12 +129,17 @@ def require_permission(permission_key):
         @wraps(function)
         @require_user
         def wrapped(*args, **kwargs):
-            connection = get_connection()
-            try:
-                cursor = connection.cursor()
-                allowed = has_permission(cursor, request.user_id, permission_key)
-            finally:
-                connection.close()
+            cache = getattr(g, "_ineveryunivers_permission_cache", {})
+            cache_key = (request.user_id, permission_key)
+            if cache_key in cache:
+                allowed = bool(cache[cache_key])
+            else:
+                connection = get_connection()
+                try:
+                    cursor = connection.cursor()
+                    allowed = has_permission(cursor, request.user_id, permission_key)
+                finally:
+                    connection.close()
 
             if not allowed:
                 return jsonify({"message": "K této části webu nemáš oprávnění."}), 403
@@ -104,152 +149,61 @@ def require_permission(permission_key):
 
 
 def get_resource_access_decision(cursor, user_id, resource_key):
-    """Return a presentation-safe access decision for one resource.
+    """Return one resource's access decision using the batched SQL evaluator.
 
-    status is one of: active, locked, hidden.
-    - active: the caller may receive the resource payload.
-    - locked: the caller may see a lock card/message, never the protected payload.
-    - hidden: the resource must not be listed or disclosed.
-
-    Every explicit ancestor rule is cumulative: a child can narrow but never loosen its parent's restriction. No rule keeps existing public behavior.
-    Inactive resources/ancestors and unknown keys are hidden. Time-window
-    restrictions and ordinary audience restrictions are locked. An explicit
-    hidden rule is hidden for users outside its allow-list.
+    The list evaluator already resolves the complete ancestor chain, owner
+    bypass, role/user/profile membership, active flags and time windows in a
+    single PostgreSQL round trip. Reuse it for one resource too, rather than
+    issuing a recursive query followed by separate role/membership queries.
     """
     hidden = {
-        "status": "hidden", "allowed": False,
-        "locked_message": None, "resource_key": resource_key,
+        "status": "hidden",
+        "allowed": False,
+        "locked_message": None,
+        "resource_key": resource_key,
     }
     if not isinstance(resource_key, str) or not resource_key.strip():
         return hidden
 
-    cursor.execute(
-        """
-        WITH RECURSIVE resource_chain AS (
-            SELECT r.id, r.resource_key, r.parent_resource_id, r.is_active,
-                   0 AS depth, ARRAY[r.id] AS visited
-            FROM access_resources r
-            WHERE r.resource_key = ?
-            UNION ALL
-            SELECT parent.id, parent.resource_key, parent.parent_resource_id,
-                   parent.is_active, child.depth + 1,
-                   child.visited || parent.id
-            FROM access_resources parent
-            JOIN resource_chain child ON child.parent_resource_id = parent.id
-            WHERE NOT parent.id = ANY(child.visited) AND child.depth < 50
-        )
-        SELECT chain.id, chain.resource_key, chain.is_active, chain.depth,
-               rule.id AS access_rule_id, rule.access_mode,
-               rule.access_profile_id, rule.available_from, rule.available_until,
-               rule.locked_message,
-               ((rule.available_from IS NULL OR NOW() >= rule.available_from)
-                AND (rule.available_until IS NULL OR NOW() < rule.available_until)) AS within_window
-        FROM resource_chain chain
-        LEFT JOIN access_rules rule ON rule.resource_id = chain.id
-        ORDER BY chain.depth ASC
-        """,
-        (resource_key.strip(),),
+    evaluated = annotate_resource_access_rows(
+        cursor,
+        [{"resource_key": resource_key.strip()}],
+        lambda row: row["resource_key"],
+        user_id,
     )
-    chain = cursor.fetchall()
-    if not chain:
+    if not evaluated:
         return hidden
 
-    roles = user_roles(cursor, user_id) if user_id is not None else []
-    if "owner" in roles:
-        return {"status": "active", "allowed": True,
-                "locked_message": None, "resource_key": resource_key}
-
-    # A restriction on any ancestor must never be loosened by a more permissive
-    # rule on a child. Child rules may narrow access further, but cannot reopen
-    # a book/volume/part that an ancestor has locked or hidden.
-    if any(not bool(row["is_active"]) for row in chain):
-        return hidden
-
-    explicit_rules = [
-        row for row in chain
-        if row["access_mode"] and row["access_mode"] != "inherit"
-    ]
-    if not explicit_rules:
-        return {"status": "active", "allowed": True,
-                "locked_message": None, "resource_key": resource_key}
-
-    for rule in explicit_rules:
-        message = (rule.get("locked_message") or
-                   "Tento obsah je momentálně uzamčen.")
-        mode = rule["access_mode"]
-
-        if not bool(rule["within_window"]):
-            return {"status": "locked", "allowed": False,
-                    "locked_message": message, "resource_key": resource_key}
-
-        if mode == "public":
-            allowed = True
-        elif mode == "authenticated":
-            allowed = user_id is not None
-        elif mode == "locked":
-            allowed = False
-        elif user_id is None:
-            allowed = False
-        elif mode in ("roles", "hidden"):
-            cursor.execute(
-                """SELECT EXISTS (
-                       SELECT 1 FROM access_rule_roles arr
-                       JOIN app_user_roles ur ON ur.role_id = arr.role_id
-                       WHERE arr.access_rule_id = ? AND ur.user_id = ?
-                   ) OR EXISTS (
-                       SELECT 1 FROM access_rule_users aru
-                       WHERE aru.access_rule_id = ? AND aru.user_id = ?
-                   ) AS allowed""",
-                (rule["access_rule_id"], user_id,
-                 rule["access_rule_id"], user_id),
-            )
-            result = cursor.fetchone()
-            allowed = bool(result and result["allowed"])
-        elif mode == "profile":
-            cursor.execute(
-                """SELECT (
-                       EXISTS (
-                           SELECT 1 FROM access_profiles ap
-                           JOIN access_profile_roles apr ON apr.profile_id = ap.id
-                           JOIN app_user_roles ur ON ur.role_id = apr.role_id
-                           WHERE ap.id = ? AND ap.is_active = TRUE AND ur.user_id = ?
-                       ) OR EXISTS (
-                           SELECT 1 FROM access_profiles ap
-                           JOIN access_profile_users apu ON apu.profile_id = ap.id
-                           WHERE ap.id = ? AND ap.is_active = TRUE AND apu.user_id = ?
-                       )
-                   ) AS allowed""",
-                (rule["access_profile_id"], user_id,
-                 rule["access_profile_id"], user_id),
-            )
-            result = cursor.fetchone()
-            allowed = bool(result and result["allowed"])
-        elif mode == "users":
-            cursor.execute(
-                """SELECT EXISTS (
-                       SELECT 1 FROM access_rule_users
-                       WHERE access_rule_id = ? AND user_id = ?
-                   ) AS allowed""",
-                (rule["access_rule_id"], user_id),
-            )
-            result = cursor.fetchone()
-            allowed = bool(result and result["allowed"])
-        else:
-            return hidden
-
-        if not allowed:
-            if mode == "hidden":
-                return hidden
-            return {"status": "locked", "allowed": False,
-                    "locked_message": message, "resource_key": resource_key}
-
-    return {"status": "active", "allowed": True,
-            "locked_message": None, "resource_key": resource_key}
+    row = evaluated[0]
+    status = row.get("access_status") or "hidden"
+    allowed = status == "active"
+    return {
+        "status": status,
+        "allowed": allowed,
+        "locked_message": row.get("locked_message"),
+        "resource_key": resource_key,
+    }
 
 
 def can_access_resource(cursor, user_id, resource_key):
-    """Backward-compatible boolean access check for protected API routes."""
-    return bool(get_resource_access_decision(cursor, user_id, resource_key)["allowed"])
+    """Check one protected resource with a single batched authorization query.
+
+    The list helper already evaluates the complete ancestor chain, role/user
+    membership, profiles, time windows and owner bypass in one SQL round trip.
+    Reusing it here avoids the former recursive-query + separate role-query
+    sequence for every protected detail endpoint.
+    """
+    if not isinstance(resource_key, str) or not resource_key.strip():
+        return False
+
+    marker = {"resource_key": resource_key.strip()}
+    allowed_rows = filter_accessible_rows(
+        cursor,
+        [marker],
+        lambda row: row["resource_key"],
+        user_id,
+    )
+    return bool(allowed_rows)
 
 
 def require_resource_access(resource_key):
@@ -425,6 +379,222 @@ def filter_accessible_rows(cursor, rows, resource_key_for_row, user_id):
         for row in rows
         if (resource_key_for_row(row) or "").strip() in allowed_keys
     ]
+
+
+
+def annotate_resource_access_rows(cursor, rows, resource_key_for_row, user_id):
+    """Annotate a catalog/list of resources using one batched SQL round trip.
+
+    The previous implementation called ``get_resource_access_decision`` for
+    every row. Each call performed a recursive hierarchy query and could also
+    perform membership queries. On remote PostgreSQL this created an N+1
+    latency problem for books with many volumes or chapters.
+
+    Hidden resources are omitted, locked resources expose only the safe
+    metadata selected by the caller, and active resources retain their full
+    selected payload.
+    """
+    if not rows:
+        return []
+
+    row_keys = []
+    for row in rows:
+        key = resource_key_for_row(row)
+        if isinstance(key, str) and key.strip():
+            row_keys.append(key.strip())
+
+    if not row_keys:
+        return []
+
+    # Keep first-seen order and avoid duplicate VALUES entries.
+    keys = list(dict.fromkeys(row_keys))
+    values_sql = ", ".join("(?)" for _ in keys)
+
+    cursor.execute(
+        f"""
+        WITH RECURSIVE requested(resource_key) AS (
+            VALUES {values_sql}
+        ),
+        context AS (
+            SELECT
+                ?::bigint AS user_id,
+                EXISTS (
+                    SELECT 1
+                    FROM app_user_roles ur
+                    JOIN app_roles role ON role.id = ur.role_id
+                    WHERE ur.user_id = ? AND role.role_key = 'owner'
+                ) AS is_owner
+        ),
+        resource_chain AS (
+            SELECT requested.resource_key AS requested_key,
+                   resource.id, resource.parent_resource_id,
+                   resource.is_active, 0 AS depth,
+                   ARRAY[resource.id] AS visited
+            FROM requested
+            JOIN access_resources resource
+              ON resource.resource_key = requested.resource_key
+
+            UNION ALL
+
+            SELECT child.requested_key, parent.id,
+                   parent.parent_resource_id, parent.is_active,
+                   child.depth + 1, child.visited || parent.id
+            FROM resource_chain child
+            JOIN access_resources parent
+              ON parent.id = child.parent_resource_id
+            WHERE NOT parent.id = ANY(child.visited)
+              AND child.depth < 50
+        ),
+        chain_status AS (
+            SELECT requested_key,
+                   BOOL_AND(is_active) AS all_active
+            FROM resource_chain
+            GROUP BY requested_key
+        ),
+        rule_membership AS (
+            SELECT
+                chain.requested_key,
+                chain.depth,
+                rule.id AS rule_id,
+                rule.access_mode,
+                rule.locked_message,
+                rule.available_from,
+                rule.available_until,
+                rule.access_profile_id,
+                context.user_id,
+                CASE
+                    WHEN rule.access_mode IN ('roles', 'hidden') THEN
+                        EXISTS (
+                            SELECT 1
+                            FROM access_rule_roles arr
+                            JOIN app_user_roles ur ON ur.role_id = arr.role_id
+                            WHERE arr.access_rule_id = rule.id
+                              AND ur.user_id = context.user_id
+                        ) OR EXISTS (
+                            SELECT 1
+                            FROM access_rule_users aru
+                            WHERE aru.access_rule_id = rule.id
+                              AND aru.user_id = context.user_id
+                        )
+                    WHEN rule.access_mode = 'profile' THEN
+                        EXISTS (
+                            SELECT 1
+                            FROM access_profiles ap
+                            JOIN access_profile_roles apr ON apr.profile_id = ap.id
+                            JOIN app_user_roles ur ON ur.role_id = apr.role_id
+                            WHERE ap.id = rule.access_profile_id
+                              AND ap.is_active = TRUE
+                              AND ur.user_id = context.user_id
+                        ) OR EXISTS (
+                            SELECT 1
+                            FROM access_profiles ap
+                            JOIN access_profile_users apu ON apu.profile_id = ap.id
+                            WHERE ap.id = rule.access_profile_id
+                              AND ap.is_active = TRUE
+                              AND apu.user_id = context.user_id
+                        )
+                    WHEN rule.access_mode = 'users' THEN
+                        EXISTS (
+                            SELECT 1
+                            FROM access_rule_users aru
+                            WHERE aru.access_rule_id = rule.id
+                              AND aru.user_id = context.user_id
+                        )
+                    ELSE FALSE
+                END AS member_allowed
+            FROM resource_chain chain
+            JOIN access_rules rule ON rule.resource_id = chain.id
+            CROSS JOIN context
+            WHERE rule.access_mode IS NOT NULL
+              AND rule.access_mode <> 'inherit'
+        ),
+        evaluated_rules AS (
+            SELECT
+                requested_key,
+                depth,
+                rule_id,
+                locked_message,
+                CASE
+                    WHEN NOT (
+                        (available_from IS NULL OR NOW() >= available_from)
+                        AND (available_until IS NULL OR NOW() < available_until)
+                    ) THEN 'locked'
+                    WHEN access_mode = 'public' THEN NULL
+                    WHEN access_mode = 'authenticated' AND user_id IS NOT NULL THEN NULL
+                    WHEN access_mode = 'authenticated' THEN 'locked'
+                    WHEN access_mode = 'locked' THEN 'locked'
+                    WHEN access_mode IN ('roles', 'profile', 'users') AND member_allowed THEN NULL
+                    WHEN access_mode = 'hidden' AND member_allowed THEN NULL
+                    WHEN access_mode = 'hidden' THEN 'hidden'
+                    WHEN access_mode IN ('roles', 'profile', 'users') THEN 'locked'
+                    ELSE 'hidden'
+                END AS denial_status
+            FROM rule_membership
+        ),
+        first_denial AS (
+            SELECT requested_key, denial_status, locked_message
+            FROM (
+                SELECT requested_key, denial_status, locked_message,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY requested_key
+                           ORDER BY depth ASC, rule_id ASC
+                       ) AS position
+                FROM evaluated_rules
+                WHERE denial_status IS NOT NULL
+            ) denied
+            WHERE position = 1
+        )
+        SELECT requested.resource_key,
+               CASE
+                   WHEN chain_status.requested_key IS NULL THEN 'hidden'
+                   WHEN context.is_owner THEN 'active'
+                   WHEN NOT chain_status.all_active THEN 'hidden'
+                   WHEN first_denial.denial_status IS NOT NULL
+                       THEN first_denial.denial_status
+                   ELSE 'active'
+               END AS access_status,
+               CASE
+                   WHEN chain_status.requested_key IS NULL
+                     OR context.is_owner
+                     OR NOT chain_status.all_active
+                     OR first_denial.denial_status IS DISTINCT FROM 'locked'
+                       THEN NULL
+                   ELSE COALESCE(
+                       first_denial.locked_message,
+                       'Tento obsah je momentálně uzamčen.'
+                   )
+               END AS locked_message
+        FROM requested
+        CROSS JOIN context
+        LEFT JOIN chain_status
+          ON chain_status.requested_key = requested.resource_key
+        LEFT JOIN first_denial
+          ON first_denial.requested_key = requested.resource_key
+        """,
+        tuple(keys) + (user_id, user_id),
+    )
+
+    decisions = {
+        result["resource_key"]: {
+            "status": result["access_status"],
+            "locked_message": result.get("locked_message"),
+        }
+        for result in cursor.fetchall()
+    }
+
+    visible = []
+    for row in rows:
+        key = resource_key_for_row(row)
+        decision = decisions.get(key.strip() if isinstance(key, str) else "")
+        if not decision or decision["status"] == "hidden":
+            continue
+
+        item = dict(row)
+        item["access_status"] = decision["status"]
+        item["locked_message"] = decision["locked_message"]
+        visible.append(item)
+
+    return visible
 
 
 def resource_is_accessible(cursor, resource_key, user_id):

@@ -10,6 +10,24 @@ import "../styles/SoundtracksPage.css";
 import nezacaloBookCover from "../assets/images/nezacalo-to.png";
 import vesperaBookCover from "../assets/images/Vespera/vespera.webp";
 import aeilBookCover from "../assets/images/AEIL/aeil.png";
+import DragonflyLoader from "../components/DragonflyLoader";
+import CommentPanel from "../components/CommentPanel";
+// Ikony komentářů načítáme podle názvu souboru bez předpokladu přípony.
+ // Díky tomu fungují PNG, WEBP i JPG a Vite nehavaruje na chybné příponě.
+const soundtrackCommentIconAssets = import.meta.glob("../assets/images/comments*", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+function getSoundtrackCommentIconAsset(fileBaseName) {
+  const expected = String(fileBaseName || "").toLowerCase();
+  const entry = Object.entries(soundtrackCommentIconAssets).find(([path]) => {
+    const actual = path.split("/").pop().replace(/\.[^.]+$/, "").toLowerCase();
+    return actual === expected;
+  });
+  return entry ? entry[1] : "";
+}
 
 const API_BASE = (
 
@@ -53,6 +71,21 @@ function getBookTheme(bookName = "", volumeName = "", volumeNumber = "") {
   if (volume.includes("tady")) return "theme-nezacalo theme-nezacalo-tady";
   if (volume.includes("pribeh")) return "theme-nezacalo theme-nezacalo-pribehem";
   return "";
+}
+
+
+function getSoundtrackCommentsIcon(themeClass = "") {
+  const candidates = [
+    ["theme-aeil", "comments6aeil"],
+    ["theme-vespera", "comments6vespera"],
+    ["theme-nezacalo-pribehem", "comments6pribehem"],
+    ["theme-nezacalo-temnote", "comments6temnota"],
+    ["theme-nezacalo-spravne", "comments6spravne"],
+    ["theme-nezacalo-tady", "comments6tady"],
+    ["theme-nezacalo-letem", "comments6leto"],
+  ];
+  const match = candidates.find(([theme]) => themeClass.includes(theme));
+  return (match && getSoundtrackCommentIconAsset(match[1])) || getSoundtrackCommentIconAsset("comments6spravne");
 }
 
 function normalizeLabel(value = "") {
@@ -161,7 +194,7 @@ function getBookCardPalette(bookTitle = "", volumeTitle = "", volumeNumber = "")
   const all = normalizeLabel(`${bookTitle} ${volumeTitle} ${volumeNumber}`);
   // Barvy odpovídají aktuálním --music-ui-accent proměnným v SoundtracksPage.css.
   if (all.includes("aeil")) return { accent: "#ffdc79", accent2: "#d30420", accent3: "#ce3c13" };
-  if (all.includes("vespera")) return { accent: "#858889", accent2: "#29dbc0", accent3: "#63a9fe" };
+  if (all.includes("vespera")) return { accent: "#a8cde0", accent2: "#6688b8", accent3: "#e0f2f8" };
   if (all.includes("temnote") || all.includes("temnota")) return { accent: "#c5a0ff", accent2: "#7ed60a", accent3: "#eee0ff" };
   if (all.includes("spravne")) return { accent: "#ff65c7", accent2: "#68caff", accent3: "#ffc0e8" };
   if (all.includes("tady")) return { accent: "#ffffff", accent2: "#1fc0ff", accent3: "#d8f5ff" };
@@ -399,6 +432,7 @@ export default function SoundtracksPage() {
 
   const [tracks, setTracks] = useState([]);
   const [bookCatalog, setBookCatalog] = useState([]);
+  const [themeTrackSelection, setThemeTrackSelection] = useState(null);
 
   // Levý playlist je nezávislý na aktuální stránce, filtru nebo vybrané knize.
   // Náhodné pořadí se vytvoří při načtení katalogu a během běžného renderování se nemění.
@@ -416,6 +450,7 @@ export default function SoundtracksPage() {
   const [error, setError] = useState("");
 
   const [lyricsExpanded, setLyricsExpanded] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState("");
   const [playerView, setPlayerView] = useState(0);
   const [trackVideos, setTrackVideos] = useState([]);
   const [videosLoading, setVideosLoading] = useState(false);
@@ -427,6 +462,30 @@ export default function SoundtracksPage() {
 
   const [bookSort, setBookSort] = useState("catalog");
   const [allSort, setAllSort] = useState("order");
+
+  async function downloadTrack(track) {
+    setDownloadNotice("");
+    try {
+      const token = sessionStorage.getItem("userToken");
+      const response = await fetch(`${API_BASE}/api/media/soundtracks/${track.id}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setDownloadNotice(data.message || "Stažení této skladby není dostupné.");
+        return;
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = `${(track.title || "soundtrack").replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-")}.mp3`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      setDownloadNotice("Skladbu se nepodařilo stáhnout. Zkus to prosím znovu.");
+    }
+  }
 
   useEffect(() => {
 
@@ -634,7 +693,28 @@ export default function SoundtracksPage() {
     : routeMode === "all"
       ? sortedAllTracks
       : tracks;
-  const themeTrack = selectedBook ? selectedBookTracks[0] : routeMode === "books" ? null : currentTrack;
+  // Kliknutí na konkrétní skladbu má přednost před dříve vybranou knihou/svazkem.
+  // Při změně vybraného svazku se vrátíme k motivu daného svazku.
+  const isExplicitTrackSelection =
+    themeTrackSelection &&
+    String(themeTrackSelection.id) === String(currentTrack?.id) &&
+    themeTrackSelection.bookKey === selectedBookKey;
+
+  const themeTrack = isExplicitTrackSelection
+    ? currentTrack
+    : selectedBook
+      ? (selectedBookTracks[0] || null)
+      : routeMode === "books"
+        ? null
+        : currentTrack;
+
+  const activeThemeClass = themeTrack
+    ? getBookTheme(
+        themeTrack.book_title || themeTrack.book_name || selectedBook?.parentTitle || selectedBook?.title,
+        themeTrack.volume_title || selectedBook?.volumeTitle,
+        themeTrack.volume_number ?? selectedBook?.volumeNumber
+      ) || selectedBook?.themeClass || ""
+    : selectedBook?.themeClass || "";
 
   const moodOptions = uniqueLabels([
     ...MOOD_OPTIONS,
@@ -716,6 +796,10 @@ export default function SoundtracksPage() {
 
   function chooseTrack(track, list = tracks) {
     if (!track) return;
+    setThemeTrackSelection({
+      id: track.id,
+      bookKey: new URLSearchParams(location.search).get("book") || "",
+    });
     const queueToUse = list.length ? list : [track];
     const isSameTrack = String(player.currentTrack?.id) === String(track.id);
 
@@ -779,7 +863,7 @@ export default function SoundtracksPage() {
 
   return (
 
-    <main className={`soundtracks-page ${isDetail ? "soundtracks-page-detail" : ""} ${themeTrack ? getBookTheme(themeTrack.book_title || themeTrack.book_name, themeTrack.volume_title, themeTrack.volume_number) : ""}`}>
+    <main className={`soundtracks-page ${isDetail ? "soundtracks-page-detail" : ""} ${activeThemeClass}`}>
 
       <div className="soundtracks-background-glow" aria-hidden="true" /><div className="soundtracks-sparkles" aria-hidden="true">{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ "--sparkle-x": `${(index * 37 + 9) % 100}%`, "--sparkle-y": `${(index * 23 + 7) % 100}%`, "--sparkle-delay": `${(index % 13) * -0.7}s`, "--sparkle-duration": `${4 + (index % 6)}s` }} />)}</div>
 
@@ -787,7 +871,16 @@ export default function SoundtracksPage() {
 
         <Link to="/books" className="soundtracks-back"><span>‹</span> ZPĚT KE KNIHÁM</Link>
 
-        <div className="soundtracks-header-actions"><button aria-label="Vyhledávání" onClick={() => navigate("/soundtracks/all")}>⌕</button><button aria-label="Otevřít menu" onClick={() => navigate("/soundtracks/books")}>☰</button></div>
+        <div className="soundtracks-header-actions">
+          <CommentPanel
+            key="soundtrack-section-comments"
+            targetType="soundtrack_home"
+            targetId={1}
+            theme={activeThemeClass || "theme-nezacalo theme-nezacalo-spravne"}
+            triggerClassName="soundtrack-section-comments-trigger"
+            triggerContent={<img src={getSoundtrackCommentsIcon(activeThemeClass)} alt="" />}
+          />
+        </div>
 
       </header>
 
@@ -809,7 +902,7 @@ export default function SoundtracksPage() {
 
           <div className="soundtracks-floating-list" aria-label="Seznam skladeb">
 
-            {loading && <p className="soundtracks-status">Načítám skladby…</p>}
+            {loading && <div className="soundtracks-status"><DragonflyLoader size={58} /></div>}
 
             {!loading && tracks.length === 0 && <p className="soundtracks-status">{error || "Až přidáš první skladby v administraci, objeví se tady jejich názvy, knihy, atmosféra a délka."}</p>}
 
@@ -931,7 +1024,7 @@ export default function SoundtracksPage() {
                       </label>
                     </div>
                     {loading ? (
-                      <p className="soundtracks-status">Načítám knihy a skladby…</p>
+                      <div className="soundtracks-status"><DragonflyLoader size={58} /></div>
                     ) : sortedBooks.length ? (
                       <div className="soundtracks-book-grid">
                         {sortedBooks.map((book, index) => {
@@ -1082,7 +1175,7 @@ export default function SoundtracksPage() {
           <div className="soundtracks-media-view">
             <span className="soundtracks-eyebrow">VIDEO S LYRICS</span>
             {videosLoading ? (
-              <p className="soundtracks-status">Načítám video…</p>
+              <div className="soundtracks-status"><DragonflyLoader size={58} /></div>
             ) : lyricsVideos.length ? (
               <div className="soundtracks-media-video-list">
                 {lyricsVideos.map((video) => (
@@ -1099,7 +1192,7 @@ export default function SoundtracksPage() {
           <div className="soundtracks-media-view">
             <span className="soundtracks-eyebrow">VIDEOSTORIES</span>
             {videosLoading ? (
-              <p className="soundtracks-status">Načítám videostories…</p>
+              <div className="soundtracks-status"><DragonflyLoader size={58} /></div>
             ) : storyVideos.length ? (
               <div className="soundtracks-media-video-list">
                 {storyVideos.map((video) => (
@@ -1115,7 +1208,7 @@ export default function SoundtracksPage() {
         )}
       </>
     ) : (
-      <div className="soundtracks-no-track"><div className="soundtracks-record-placeholder"><span>♫</span><i /></div><h2>Tvůj další příběh začíná hudbou.</h2><p>{loading ? "Načítám katalog skladeb…" : "Zatím tu není publikovaná žádná skladba. Až ji přidáš v administraci, objeví se tady."}</p>{error && <small>{error}</small>}</div>
+      <div className="soundtracks-no-track"><div className="soundtracks-record-placeholder"><span>♫</span><i /></div><h2>Tvůj další příběh začíná hudbou.</h2>{loading ? <div className="soundtracks-status"><DragonflyLoader size={58} /></div> : <p>Zatím tu není publikovaná žádná skladba. Až ji přidáš v administraci, objeví se tady.</p>}{error && <small>{error}</small>}</div>
     )}
   </div>
 
@@ -1138,8 +1231,19 @@ export default function SoundtracksPage() {
             </div>
             {(currentTrack.description || currentTrack.author_comment || currentTrack.commentary) && <div className="soundtracks-track-description">{currentTrack.description && <p>{currentTrack.description}</p>}{(currentTrack.author_comment || currentTrack.commentary) && <blockquote className="soundtracks-author-quote"><span>POZNÁMKA AUTORKY</span><p>{currentTrack.author_comment || currentTrack.commentary}</p></blockquote>}</div>}
             <LyricsPanel track={currentTrack} expanded={lyricsExpanded} onToggle={() => setLyricsExpanded((value) => !value)} />
-            {currentTrack.allow_download && currentTrack.audio_url && <div className="soundtracks-detail-buttons"><a href={currentTrack.audio_url} download>↓ STÁHNOUT SKLADBU</a></div>}
+            {currentTrack.allow_download && currentTrack.audio_url && <div className="soundtracks-detail-buttons"><button type="button" onClick={() => downloadTrack(currentTrack)}>↓ STÁHNOUT SKLADBU</button>{downloadNotice && <p className="soundtracks-download-lock" role="status">{downloadNotice.includes("Přihlas se ke svému účtu.") && <svg className="download-notice-lock" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="8" rx="1.5" /><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" /></svg>}{downloadNotice}</p>}</div>}
           </section>}
+
+          {currentTrack && (
+            <CommentPanel
+              key={`soundtrack-comments-${currentTrack.id}`}
+              targetType="track"
+              targetId={currentTrack.id}
+              title={currentTrack.title}
+              theme={getBookTheme(currentTrack.book_title || currentTrack.book_name, currentTrack.volume_title, currentTrack.volume_number)}
+              presentation="inline-messenger"
+            />
+          )}
 
           <section className="soundtracks-discovery">
 

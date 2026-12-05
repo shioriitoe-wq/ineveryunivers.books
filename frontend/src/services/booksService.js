@@ -355,6 +355,16 @@ export function getChapters(bookId, options = {}) {
 }
 
 
+/** Zaznamená otevření publikované kapitoly pro automatické odznaky. */
+export function recordChapterRead(bookId, chapterId) {
+  return request(
+    `${API}/books/${bookId}/chapters/${chapterId}/read`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" },
+    "Nepodařilo se zaznamenat přečtení kapitoly."
+  );
+}
+
+
 export function addChapter(
   bookId,
   chapter

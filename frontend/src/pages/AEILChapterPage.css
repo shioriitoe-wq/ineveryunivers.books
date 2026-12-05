@@ -384,9 +384,9 @@
     display: grid;
 
     grid-template-columns:
-        repeat(4, minmax(0, 1fr));
+        repeat(5, minmax(0, 1fr));
 
-    gap: 28px;
+    gap: 14px;
 
     align-items: center;
 
@@ -403,11 +403,11 @@
 
     width: 100%;
 
-    height: 82px;
+    height: 72px;
 
     margin: 0;
 
-    padding: 0 32px;
+    padding: 0 20px;
 
     box-sizing: border-box;
 
@@ -445,7 +445,7 @@
         "Italianno",
         cursive;
 
-    font-size: 35px;
+    font-size: 30px;
 
     font-weight: 400;
 
@@ -462,6 +462,65 @@
     transition:
         transform 0.2s ease,
         filter 0.2s ease;
+}
+
+
+
+
+/* =========================================================
+   KOMENTÁŘE – PÁTÁ POLOŽKA SPODNÍ NAVIGACE AEIL
+   ========================================================= */
+
+.aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 72px !important;
+    margin: 0 !important;
+    padding: 0 20px !important;
+    box-sizing: border-box !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    background-color: transparent !important;
+    background-image: url("../assets/frames/aeil-chapter.png") !important;
+    background-size: 108% 108% !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    color: var(--chapter-button-text) !important;
+    font-family: "Italianno", cursive !important;
+    font-size: 30px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.5px !important;
+    line-height: 1 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.80) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.aeil-chapter-tools .aeil-chapter-comments-trigger .iu-comment-trigger-custom-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.aeil-chapter-tools .aeil-chapter-comments-trigger .iu-comment-trigger-count {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border: 1px solid rgba(226, 198, 132, .72);
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(210, 177, 104, .94), rgba(122, 39, 62, .92));
+    color: #fff3d8;
+    font: 600 10px/1 Arial, sans-serif;
+    text-shadow: none;
 }
 
 
@@ -824,6 +883,11 @@
         font-size: 22px;
     }
 
+    .aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger {
+        height: 70px !important;
+        font-size: 22px !important;
+    }
+
     .aeil-chapter-navigation {
         position: relative;
 
@@ -880,7 +944,44 @@
         font-size: 23px;
     }
 
+    .aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger {
+        height: 70px !important;
+        font-size: 23px !important;
+    }
+
     .aeil-chapter-navigation {
         width: 100%;
     }
+}
+
+/* OPRAVA POČÍTADLA KOMENTÁŘŮ: pouze zlatý obrys a číslo, bez výplně */
+.aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger .iu-comment-trigger-count {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(226, 198, 132, .9) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #f0d99b !important;
+    -webkit-text-fill-color: #f0d99b !important;
+    font: 600 10px/1 Arial, sans-serif !important;
+    text-shadow: 0 0 5px rgba(226, 198, 132, .35) !important;
+    box-shadow: none !important;
+}
+
+.aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger .iu-comment-trigger-count::before,
+.aeil-chapter-tools .iu-comment-trigger.aeil-chapter-comments-trigger .iu-comment-trigger-count::after {
+    content: none !important;
+    display: none !important;
+    background: none !important;
+    box-shadow: none !important;
 }

@@ -1,0 +1,34 @@
+.dragonfly-loader {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.dragonfly-loader--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.dragonfly-loader--inline {
+  width: 100%;
+  min-height: 140px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.dragonfly-loader__video {
+  display: block;
+  width: 76px;
+  height: 76px;
+  max-width: 100%;
+  object-fit: contain;
+  background: transparent;
+}

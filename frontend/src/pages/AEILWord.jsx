@@ -6,13 +6,15 @@ import "./AEILWord.css";
 import backgroundImage from "../assets/images/AEIL/aeil-characters-back.png";
 
 import AEIL from "../assets/images/AEIL/word/AEIL.png";
-import AEILScroll from "../assets/images/AEIL/word/AEIL-svitek.png";
+import AEILScroll from "../assets/images/AEIL/word/AEIL-svitek.webp";
 
 import Ashkar from "../assets/images/AEIL/word/Ashkar.png";
-import AshkarScroll from "../assets/images/AEIL/word/Ashkar-svitek.png";
+import AshkarScroll from "../assets/images/AEIL/word/Ashkar-svitek.webp";
 
 import Obscyr from "../assets/images/AEIL/word/Obscyr.png";
-import ObscyrScroll from "../assets/images/AEIL/word/Obscyr-svitek.png";
+import ObscyrScroll from "../assets/images/AEIL/word/Obscyr-svitek.webp";
+import CommentPanel from "../components/CommentPanel";
+import comments4Image from "../assets/images/comments4.png";
 
 
 const words = [
@@ -235,6 +237,20 @@ export default function AEILWord() {
                 </div>
 
             )}
+
+            <CommentPanel
+                targetType="aeil_dictionary"
+                targetId={1}
+                theme="aeil"
+                triggerClassName="character-comments-trigger aeil-comments-trigger"
+                triggerContent={
+                    <img
+                        src={comments4Image}
+                        alt="Komentáře"
+                        className="character-comments-trigger-image"
+                    />
+                }
+            />
 
         </main>
 

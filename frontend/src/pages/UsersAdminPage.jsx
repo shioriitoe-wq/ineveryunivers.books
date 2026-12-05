@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./UsersAdminPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -197,7 +198,7 @@ export default function UsersAdminPage() {
           <select aria-label="Filtrovat podle role" value={role} onChange={(e) => { setPage(1); setRole(e.target.value); }}><option value="">Všechny role</option>{Object.entries(ROLE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
         </div>
         <p className="users-admin-count">Nalezeno: {total}</p>
-        {loading ? <p className="users-admin-empty">Načítám uživatele…</p> : users.length === 0 ? <p className="users-admin-empty">Žádní uživatelé neodpovídají filtru.</p> : <div className="users-admin-table-scroll"><table><thead><tr><th>Uživatel</th><th>E-mail</th><th>Role</th><th>Stav</th><th>Registrace</th><th>Akce</th></tr></thead><tbody>
+        {loading ? <div className="users-admin-empty"><DragonflyLoader size={58} /></div> : users.length === 0 ? <p className="users-admin-empty">Žádní uživatelé neodpovídají filtru.</p> : <div className="users-admin-table-scroll"><table><thead><tr><th>Uživatel</th><th>E-mail</th><th>Role</th><th>Stav</th><th>Registrace</th><th>Akce</th></tr></thead><tbody>
           {users.map((user) => <tr key={user.id}>
             <td><button className="users-admin-user" onClick={() => openDetail(user)}><span className="users-admin-avatar">{user.avatar_url ? <img src={user.avatar_url} alt="" /> : (user.display_name || user.username).slice(0, 1).toUpperCase()}</span><span><b>{user.display_name || user.username}</b><small>@{user.username}</small></span></button></td>
             <td>{user.email}</td><td>{user.roles.map((item) => ROLE_LABELS[item] || item).join(", ")}</td>

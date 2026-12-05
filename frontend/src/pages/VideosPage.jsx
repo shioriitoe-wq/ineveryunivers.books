@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./VideosPage.css";
+import DragonflyLoader from "../components/DragonflyLoader";
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ||
@@ -76,6 +77,7 @@ export default function VideosPage() {
   const [activeTag, setActiveTag] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloadNotice, setDownloadNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -88,7 +90,8 @@ export default function VideosPage() {
         if (active) {
           const list = Array.isArray(data) ? data : [];
           setVideos(list);
-          setSelectedId(list[0]?.id ?? null);
+          const requestedId = Number(new URLSearchParams(window.location.search).get("videoId"));
+          setSelectedId(list.some((video) => Number(video.id) === requestedId) ? requestedId : (list[0]?.id ?? null));
         }
       })
       .catch((err) => { if (active) setError(err.message); })
@@ -163,6 +166,30 @@ export default function VideosPage() {
         ? "/books/vespera/characters"
         : "/books"
     : "/books";
+
+  async function downloadVideo(video) {
+    setDownloadNotice("");
+    try {
+      const token = sessionStorage.getItem("userToken");
+      const response = await fetch(`${API_BASE}/api/media/videos/${video.id}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setDownloadNotice(data.message || "Stažení tohoto videa není dostupné.");
+        return;
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = `${String(video.title || "video").replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-")}.mp4`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      setDownloadNotice("Video se nepodařilo stáhnout. Zkus to prosím znovu.");
+    }
+  }
 
   function surpriseMe() {
     if (!visibleVideos.length) return;
@@ -268,7 +295,7 @@ export default function VideosPage() {
         </section>
       )}
 
-      {loading ? <p className="videos-state">Načítám filmotéku…</p> :
+      {loading ? <div className="videos-state"><DragonflyLoader size={58} /></div> :
        error ? <p className="videos-state videos-state-error">{error}</p> :
        !visibleVideos.length ? <p className="videos-state">V této části zatím nejsou žádná odpovídající zveřejněná videa.</p> : (
         <div className="videos-cinema-layout">
@@ -336,6 +363,7 @@ export default function VideosPage() {
                   </div>
                   <h2>{selectedVideo.title}</h2>
                   {selectedVideo.description && <p className="videos-description">{selectedVideo.description}</p>}
+                  {selectedVideo.allow_download && <div className="videos-download-area"><button type="button" onClick={() => downloadVideo(selectedVideo)}>↓ STÁHNOUT VIDEO</button>{downloadNotice && <p role="status">{downloadNotice.includes("Přihlas se ke svému účtu.") && <svg className="download-notice-lock" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="8" rx="1.5" /><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" /></svg>}{downloadNotice}</p>}</div>}
 
                   {/* Metadata je stále viditelné, žádné rozbalovací okno. */}
                   <div className="videos-meta-grid">
