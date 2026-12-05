@@ -28,11 +28,12 @@ def storage_credentials():
     return base, apikey, service_role_key
 
 
+
 def storage_headers(apikey, service_role_key):
     return {
-        "apikey": apikey,
-        "Authorization": f"Bearer {service_role_key}",
+        "apikey": service_role_key,
     }
+
 
 
 def validate_path(path):
