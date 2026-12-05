@@ -2133,3 +2133,36 @@
 .iu-comment-body span[style*="font-style: normal"] {
   font-style: normal !important;
 }
+
+
+/* Produkce: nepruhlednejsi bezovy panel komentaru pro (Ne)zacalo to letem.
+   Zvyrazneni pozadi je zamerne omezeno pouze na tuto knihu. */
+.iu-comment-drawer[data-theme~="theme-nezacalo"] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 249, 237, .97) 0%,
+    rgba(250, 239, 218, .96) 52%,
+    rgba(246, 232, 207, .95) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(108%) !important;
+  backdrop-filter: blur(18px) saturate(108%) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-header {
+  background: rgba(255, 250, 240, .94) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-main {
+  background: rgba(255, 252, 245, .88) !important;
+  border-color: rgba(205, 145, 145, .48) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editor {
+  background: rgba(250, 241, 225, .96) !important;
+}
+
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-richtext,
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-reply-form textarea,
+.iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editbox textarea {
+  background: rgba(255, 253, 248, .94) !important;
+}
