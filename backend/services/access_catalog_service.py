@@ -162,6 +162,31 @@ def sync_chapter_resource(cursor, book_id, chapter_id):
         chapter_id,
     )
 
+def sync_character_resource(cursor, book_id, character_id):
+    """Synchronize one character and its book parent in the access catalog."""
+    cursor.execute(
+        "SELECT id, book_id, name FROM characters WHERE id = ? AND book_id = ?",
+        (character_id, book_id),
+    )
+    character = cursor.fetchone()
+    if character is None:
+        return None
+
+    parent_id = sync_book_resource(cursor, book_id)
+    if parent_id is None:
+        raise ValueError("Nadřazený zdroj postavy nebyl nalezen.")
+
+    return _upsert(
+        cursor,
+        f"character:{character_id}",
+        character["name"],
+        "character",
+        parent_id,
+        "character",
+        character_id,
+    )
+
+
 def deactivate_access_resource_subtree(cursor, resource_key):
     """Deactivate a deleted content resource and its catalog descendants.
 

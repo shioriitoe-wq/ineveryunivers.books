@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request
 from database.database import get_connection
 from routes.authorization import annotate_resource_access_rows, filter_accessible_rows, resource_is_accessible, require_permission
 from routes.user_auth import _current_user_id
+from services.access_catalog_service import sync_character_resource
 
 
 characters_bp = Blueprint(
@@ -1182,6 +1183,10 @@ def get_characters(book_id):
     )
 
     rows = cursor.fetchall()
+    for row in rows:
+        sync_character_resource(cursor, book_id, row["id"])
+    if rows:
+        connection.commit()
     rows = annotate_resource_access_rows(
         cursor, rows, lambda row: "character:" + str(row["id"]), user_id
     )
@@ -1850,6 +1855,7 @@ def add_character(book_id):
             )
 
 
+    sync_character_resource(cursor, book_id, character_id)
     connection.commit()
 
 
@@ -2532,6 +2538,7 @@ def update_character(
     # ULOŽENÍ
     # =====================================================
 
+    sync_character_resource(cursor, book_id, character_id)
     connection.commit()
 
 

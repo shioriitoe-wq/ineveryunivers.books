@@ -1285,6 +1285,10 @@ def get_chapters(book_id):
     )
 
     rows = cursor.fetchall()
+    for row in rows:
+        sync_chapter_resource(cursor, book_id, row["id"])
+    if rows:
+        connection.commit()
     rows = annotate_resource_access_rows(
         cursor, rows, lambda row: "chapter:" + str(row["id"]), user_id
     )
