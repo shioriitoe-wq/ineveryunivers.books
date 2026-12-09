@@ -5,7 +5,7 @@ import uuid
 from urllib.parse import quote
 
 import requests
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from database.database import get_connection
 from routes.authorization import has_permission, require_permission
@@ -429,7 +429,7 @@ def upload_badge_image():
         )
         if not response.ok:
             # Log upstream Storage details, never credentials.
-            logger.error(
+            current_app.logger.error(
                 "Badge image upload rejected by Supabase Storage: "
                 "HTTP %s; response=%s",
                 response.status_code,
@@ -440,13 +440,13 @@ def upload_badge_image():
                 "storage_status": response.status_code,
             }), 502
         image_url = f"{base}/storage/v1/object/public/{bucket}/{encoded}"
-        logger.info("Badge image uploaded to Supabase Storage successfully.")
+        current_app.logger.info("Badge image uploaded to Supabase Storage successfully.")
         return jsonify({"image_url": image_url, "message": "Obrázek odznaku byl nahrán."}), 201
     except RuntimeError as exc:
-        logger.error("Badge image storage configuration error: %s", exc)
+        current_app.logger.error("Badge image storage configuration error: %s", exc)
         return jsonify({"message": str(exc)}), 503
     except requests.RequestException as exc:
-        logger.exception(
+        current_app.logger.exception(
             "Badge image upload could not reach Supabase Storage (%s).",
             type(exc).__name__,
         )
