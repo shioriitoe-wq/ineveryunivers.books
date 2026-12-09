@@ -1,5 +1,20 @@
 import "./CommunityPage.css";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
+const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+  ? "http://localhost:5000/api"
+  : "https://ineveryunivers-books-api.onrender.com/api";
+
+function bookPath(bookId) {
+  return ({ 1: "/books/nezacalo", 2: "/books/aeil", 3: "/books/vespera" })[Number(bookId)] || "/books";
+}
+
+function characterPath(bookId) {
+  // The book landing page displays the existing lock overlay for the book
+  // and its character section, rather than opening a protected detail directly.
+  return bookPath(bookId);
+}
 
 const news = [
   { category: "KAPITOLA", title: "Nová kapitola už brzy", text: "Podívejte se, co nového se chystá v našich příbězích.", action: "ZJISTIT VÍCE", tone: "rose", image: "sunset" },
@@ -30,6 +45,63 @@ function CommunityPanelIcon({ name }) {
 }
 
 function CommunityPage() {
+  const [dailyQuote, setDailyQuote] = useState(null);
+  const [quoteLoading, setQuoteLoading] = useState(true);
+  const [quoteError, setQuoteError] = useState("");
+  const [favoriteBusy, setFavoriteBusy] = useState(false);
+  const [quoteHoverColor, setQuoteHoverColor] = useState("#e9a1b5");
+
+  const quoteHoverPalette = ["#f0a5bd", "#c5a2e8", "#9fc9e8", "#a4d5c4", "#efc28f", "#d9a6d8"];
+  const handleQuoteCardEnter = () => {
+    const choices = quoteHoverPalette.filter((color) => color !== quoteHoverColor);
+    setQuoteHoverColor(choices[Math.floor(Math.random() * choices.length)]);
+  };
+
+  const userToken = () => sessionStorage.getItem("userToken");
+
+  useEffect(() => {
+    let active = true;
+    async function loadDailyQuote() {
+      try {
+        const token = userToken();
+        const response = await fetch(`${API_BASE}/community/daily-quote`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || "Citát dne se nepodařilo načíst.");
+        if (active) setDailyQuote(data.quote || null);
+      } catch (error) {
+        if (active) setQuoteError(error.message || "Citát dne se nepodařilo načíst.");
+      } finally {
+        if (active) setQuoteLoading(false);
+      }
+    }
+    loadDailyQuote();
+    return () => { active = false; };
+  }, []);
+
+  async function toggleQuoteFavorite() {
+    if (!dailyQuote || favoriteBusy) return;
+    const token = userToken();
+    if (!token) return;
+    setFavoriteBusy(true);
+    setQuoteError("");
+    try {
+      const method = dailyQuote.is_favorite ? "DELETE" : "POST";
+      const response = await fetch(
+        `${API_BASE}/auth/profile/favorites/quotes/${dailyQuote.id}`,
+        { method, headers: { Authorization: `Bearer ${token}` } }
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Citát se nepodařilo uložit.");
+      setDailyQuote((current) => current ? { ...current, is_favorite: Boolean(data.is_favorite) } : current);
+    } catch (error) {
+      setQuoteError(error.message || "Citát se nepodařilo uložit.");
+    } finally {
+      setFavoriteBusy(false);
+    }
+  }
+
   return (
     <main className="community-page-v2">
       <div className="community-v2-texture" aria-hidden="true" />
@@ -38,17 +110,75 @@ function CommunityPage() {
 
       </header>
 
-      <div className="community-v2-page-title">
-        <div className="community-v2-title">KOMUNITA</div>
+      <div className="community-v2-heading-row">
+        <div className="community-v2-heading-spacer" aria-hidden="true" />
+        <div className="community-v2-page-title">
+          <div className="community-v2-title">KOMUNITA</div>
+        </div>
+        <Link to="/account" className="community-v2-join-banner community-v2-join-banner-top">
+          <span className="community-v2-join-mark" aria-hidden="true">✧</span>
+          <span className="community-v2-join-copy">
+            <strong>{userToken() ? "Můj profil" : "Přihlášení"}</strong>
+            <small>{userToken() ? "Vítej zpět ve své komunitě" : "Staň se součástí našeho světa"}</small>
+          </span>
+          <span className="community-v2-join-arrow" aria-hidden="true">→</span>
+        </Link>
       </div>
 
       <div className="community-v2-layout">
         <div className="community-v2-sidebar">
-          <Link to="/account" className="community-v2-join-banner">
-            <span className="community-v2-join-mark" aria-hidden="true">✧</span>
-            <span className="community-v2-join-copy"><strong>Přidej se</strong><small>Staň se součástí našeho světa</small></span>
-            <span className="community-v2-join-arrow" aria-hidden="true">→</span>
-          </Link>
+          <div
+            className="community-v2-quote-card"
+            style={{ "--quote-neon": quoteHoverColor }}
+            onMouseEnter={handleQuoteCardEnter}
+          >
+            <span className="community-v2-quote-kicker">✦ CITÁT DNE ✦</span>
+            {quoteLoading ? (
+              <p className="community-v2-quote-card-text is-loading">Načítáme dnešní citát…</p>
+            ) : dailyQuote ? (
+              <>
+                <Link to={bookPath(dailyQuote.book_id)} className="community-v2-quote-card-link" title="Otevřít knihu a poznat příběh">
+                  <span className="community-v2-quote-card-text">„{dailyQuote.text}“</span>
+                  <span className="community-v2-quote-card-author">— {dailyQuote.author || dailyQuote.character_name}</span>
+                  <span className="community-v2-quote-card-book">{dailyQuote.book_title}</span>
+                </Link>
+                {quoteError && <span className="community-v2-quote-error">{quoteError}</span>}
+              </>
+            ) : (
+              <p className="community-v2-quote-card-text is-loading">
+                {quoteError || "Zatím tu nemáme žádné citáty."}
+              </p>
+            )}
+            {dailyQuote && (
+              userToken() ? (
+                <button type="button" className={`community-v2-quote-heart ${dailyQuote.is_favorite ? "is-favorite" : ""}`} onClick={toggleQuoteFavorite} disabled={favoriteBusy} aria-label={dailyQuote.is_favorite ? "Odebrat citát z oblíbených" : "Přidat citát k oblíbeným"} aria-pressed={Boolean(dailyQuote.is_favorite)} title={dailyQuote.is_favorite ? "Odebrat z oblíbených" : "Přidat k oblíbeným"}>
+                  <svg className="community-v2-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="communityHeartRainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#f4b4c8" />
+                        <stop offset="48%" stopColor="#d7a9e8" />
+                        <stop offset="100%" stopColor="#b8a4ed" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z" />
+                  </svg>
+                </button>
+              ) : (
+                <Link to="/account" className="community-v2-quote-heart" aria-label="Přihlas se a přidej citát k oblíbeným" title="Přihlas se a přidej citát k oblíbeným">
+                  <svg className="community-v2-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="communityHeartRainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#f4b4c8" />
+                        <stop offset="48%" stopColor="#d7a9e8" />
+                        <stop offset="100%" stopColor="#b8a4ed" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z" />
+                  </svg>
+                </Link>
+              )
+            )}
+          </div>
           <aside className="community-v2-news">
           <div className="community-v2-news-heading">NOVINKY</div>
           <div className="community-v2-news-window">
@@ -74,13 +204,6 @@ function CommunityPage() {
         </div>
 
         <section className="community-v2-main">
-          <div className="community-v2-hero">
-            <div className="community-v2-quote-line">
-              <p className="community-v2-quote">Citát dne: „A ty se moc nesměj, plechová hubo!“</p>
-              <span className="community-v2-quote-author">— ALEX</span>
-            </div>
-          </div>
-
           <div className="community-v2-panels">
             {panels.map((panel) => {
               const content = <>

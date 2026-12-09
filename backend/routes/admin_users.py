@@ -428,14 +428,29 @@ def upload_badge_image():
             data=content, timeout=45,
         )
         if not response.ok:
-            return jsonify({"message": "Obrázek se nepodařilo uložit do úložiště."}), 502
+            # Log upstream Storage details, never credentials.
+            logger.error(
+                "Badge image upload rejected by Supabase Storage: "
+                "HTTP %s; response=%s",
+                response.status_code,
+                (response.text or "")[:1000],
+            )
+            return jsonify({
+                "message": "Obrázek se nepodařilo uložit do úložiště.",
+                "storage_status": response.status_code,
+            }), 502
         image_url = f"{base}/storage/v1/object/public/{bucket}/{encoded}"
+        logger.info("Badge image uploaded to Supabase Storage successfully.")
         return jsonify({"image_url": image_url, "message": "Obrázek odznaku byl nahrán."}), 201
     except RuntimeError as exc:
+        logger.error("Badge image storage configuration error: %s", exc)
         return jsonify({"message": str(exc)}), 503
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        logger.exception(
+            "Badge image upload could not reach Supabase Storage (%s).",
+            type(exc).__name__,
+        )
         return jsonify({"message": "Úložiště obrázků není momentálně dostupné."}), 502
-
 
 @admin_users_bp.route("/api/admin/badges", methods=["GET"])
 @require_permission("users.view")

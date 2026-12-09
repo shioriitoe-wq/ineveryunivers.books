@@ -95,6 +95,12 @@ function favoriteHref(item) {
     return bookRoutesById[bookId] || "/books";
   }
 
+  if (item.type === "quote") {
+    // Quote text is public; the book landing page applies the normal lock UI.
+    const bookId = Number(item.book_id ?? item.parent_book_id);
+    return bookRoutesById[bookId] || "/books";
+  }
+
   if (item.type === "character") {
     const bookId = Number(item.book_id ?? item.parent_book_id);
     const characterId = Number(item.id);

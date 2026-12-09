@@ -1,13 +1,15 @@
 """Community member directory, public profile preferences, favorites and playlists."""
 import os
 import uuid
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from urllib.parse import quote
 
 import requests
 from flask import Blueprint, jsonify, request
 
 from database.database import get_connection
-from routes.user_auth import require_user
+from routes.user_auth import require_user, _current_user_id
 from routes.authorization import filter_accessible_rows, resource_is_accessible
 from services.private_media_storage import storage_credentials
 
@@ -17,6 +19,179 @@ FAVORITE_TYPES = {"book", "volume", "character", "track", "video", "quote"}
 MAX_FAVORITES = 50
 MAX_PLAYLISTS = 20
 MAX_TRACKS_PER_PLAYLIST = 100
+
+
+def _public_quote_exists(cursor, quote_id):
+    """Quotes are public promotional excerpts; their parent content can remain locked."""
+    cursor.execute(
+        """
+        SELECT q.id
+        FROM character_quotes q
+        JOIN characters c ON c.id=q.character_id
+        JOIN books b ON b.id=c.book_id
+        WHERE q.id=?
+          AND BTRIM(COALESCE(q.quote,'')) <> ''
+          AND COALESCE(c.published,1)=1
+          AND COALESCE(b.status,'') NOT IN ('archived','deleted')
+        """,
+        (quote_id,),
+    )
+    return cursor.fetchone() is not None
+
+
+@member_profiles_bp.get("/api/community/daily-quote")
+def get_daily_quote():
+    """Return one shared public quote for the current Europe/Prague calendar day."""
+    viewer_id = _current_user_id()
+    today = datetime.now(ZoneInfo("Europe/Prague")).date()
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        quote_row = None
+
+        # The primary key on quote_date makes this safe when several visitors
+        # request the page simultaneously: only the first insert wins.
+        for _ in range(2):
+            cursor.execute(
+                """
+                INSERT INTO app_daily_quotes (quote_date, quote_id)
+                SELECT ?, q.id
+                FROM character_quotes q
+                JOIN characters c ON c.id=q.character_id
+                JOIN books b ON b.id=c.book_id
+                WHERE BTRIM(COALESCE(q.quote,'')) <> ''
+                  AND COALESCE(c.published,1)=1
+                  AND COALESCE(b.status,'') NOT IN ('archived','deleted')
+                ORDER BY RANDOM()
+                LIMIT 1
+                ON CONFLICT (quote_date) DO NOTHING
+                """,
+                (today,),
+            )
+            cursor.execute(
+                """
+                SELECT q.id, q.quote, q.author, q.character_id,
+                       c.name AS character_name, c.book_id, b.title AS book_title,
+                       q.volume_id,
+                       CASE WHEN v.id IS NOT NULL
+                            THEN COALESCE(NULLIF(v.title,''),'Svazek ' || v.number::text)
+                            ELSE '' END AS volume_title
+                FROM app_daily_quotes d
+                JOIN character_quotes q ON q.id=d.quote_id
+                JOIN characters c ON c.id=q.character_id
+                JOIN books b ON b.id=c.book_id
+                LEFT JOIN volumes v ON v.id=q.volume_id
+                WHERE d.quote_date=?
+                  AND BTRIM(COALESCE(q.quote,'')) <> ''
+                  AND COALESCE(c.published,1)=1
+                  AND COALESCE(b.status,'') NOT IN ('archived','deleted')
+                LIMIT 1
+                """,
+                (today,),
+            )
+            quote_row = cursor.fetchone()
+            if quote_row:
+                break
+            # The stored quote may have been deleted or unpublished since it
+            # was selected. Remove the stale daily pointer and draw again.
+            cursor.execute("DELETE FROM app_daily_quotes WHERE quote_date=?", (today,))
+
+        connection.commit()
+        if not quote_row:
+            return jsonify({"quote": None, "date": today.isoformat()})
+
+        is_favorite = False
+        if viewer_id is not None:
+            cursor.execute(
+                """
+                SELECT 1 FROM app_user_favorites
+                WHERE user_id=? AND item_type='quote' AND item_id=?
+                """,
+                (viewer_id, quote_row["id"]),
+            )
+            is_favorite = cursor.fetchone() is not None
+
+        return jsonify({
+            "date": today.isoformat(),
+            "quote": {
+                "id": quote_row["id"],
+                "text": quote_row["quote"],
+                "author": quote_row["author"] or quote_row["character_name"],
+                "character_id": quote_row["character_id"],
+                "character_name": quote_row["character_name"],
+                "book_id": quote_row["book_id"],
+                "book_title": quote_row["book_title"],
+                "volume_id": quote_row["volume_id"],
+                "volume_title": quote_row["volume_title"] or "",
+                "is_favorite": is_favorite,
+            },
+        })
+    finally:
+        connection.close()
+
+
+@member_profiles_bp.post("/api/auth/profile/favorites/quotes/<int:quote_id>")
+@require_user
+def add_quote_favorite(quote_id):
+    """Save a public quote without overwriting the member's other profile settings."""
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _public_quote_exists(cursor, quote_id):
+            return jsonify({"message": "Tento citát už není dostupný."}), 404
+
+        cursor.execute(
+            """
+            SELECT 1 FROM app_user_favorites
+            WHERE user_id=? AND item_type='quote' AND item_id=?
+            """,
+            (request.user_id, quote_id),
+        )
+        already_saved = cursor.fetchone() is not None
+        if not already_saved:
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM app_user_favorites WHERE user_id=?",
+                (request.user_id,),
+            )
+            if int(cursor.fetchone()["total"] or 0) >= MAX_FAVORITES:
+                return jsonify({"message": "Můžeš mít nejvýše 50 oblíbených položek."}), 400
+            cursor.execute(
+                """
+                INSERT INTO app_user_favorites(user_id,item_type,item_id,sort_order)
+                VALUES(?,'quote',?,0)
+                ON CONFLICT(user_id,item_type,item_id) DO NOTHING
+                """,
+                (request.user_id, quote_id),
+            )
+        connection.commit()
+        return jsonify({"is_favorite": True})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+@member_profiles_bp.delete("/api/auth/profile/favorites/quotes/<int:quote_id>")
+@require_user
+def remove_quote_favorite(quote_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """
+            DELETE FROM app_user_favorites
+            WHERE user_id=? AND item_type='quote' AND item_id=?
+            """,
+            (request.user_id, quote_id),
+        )
+        connection.commit()
+        return jsonify({"is_favorite": False})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 def _iso(value):
@@ -130,7 +305,12 @@ def _catalog_item_exists(cursor, item_type, item_id, viewer_id=None):
         "character": ("SELECT id FROM characters WHERE id=? AND COALESCE(published,1)=1",),
         "track": ("SELECT id FROM music_tracks WHERE id=? AND published=TRUE",),
         "video": ("SELECT id FROM media_videos WHERE id=? AND published=TRUE",),
-        "quote": ("SELECT q.id FROM character_quotes q JOIN characters c ON c.id=q.character_id WHERE q.id=? AND COALESCE(c.published,1)=1",),
+        "quote": ("""SELECT q.id FROM character_quotes q
+                    JOIN characters c ON c.id=q.character_id
+                    JOIN books b ON b.id=c.book_id
+                    WHERE q.id=? AND BTRIM(COALESCE(q.quote,'')) <> ''
+                      AND COALESCE(c.published,1)=1
+                      AND COALESCE(b.status,'') NOT IN ('archived','deleted')""",),
     }
     cursor.execute(queries[item_type][0], (item_id,))
     row = cursor.fetchone()
@@ -149,9 +329,9 @@ def _catalog_item_exists(cursor, item_type, item_id, viewer_id=None):
     if item_type == "video":
         return resource_is_accessible(cursor, f"video:{item_id}", viewer_id)
     if item_type == "quote":
-        cursor.execute("SELECT character_id FROM character_quotes WHERE id=?", (item_id,))
-        quote_row = cursor.fetchone()
-        return bool(quote_row and resource_is_accessible(cursor, f"character:{quote_row['character_id']}", viewer_id))
+        # Quote text is intentionally public as a teaser. Only the linked
+        # character/book page remains protected by the normal access system.
+        return True
     return False
 
 
@@ -182,10 +362,15 @@ def _catalog_label(cursor, item_type, item_id):
         "quote": """SELECT q.quote AS label,
                          CONCAT_WS(' · ',b.title,
                            CASE WHEN v.id IS NOT NULL THEN COALESCE(NULLIF(v.title,''),'Svazek ' || v.number::text) END,
-                           c.name) AS parent
+                           c.name) AS parent,
+                         q.author,c.id AS character_id,c.book_id,b.title AS book_title,
+                         q.volume_id,
+                         CASE WHEN v.id IS NOT NULL
+                              THEN COALESCE(NULLIF(v.title,''),'Svazek ' || v.number::text)
+                              ELSE '' END AS volume_title
                   FROM character_quotes q
-                  LEFT JOIN characters c ON c.id=q.character_id
-                  LEFT JOIN books b ON b.id=c.book_id
+                  JOIN characters c ON c.id=q.character_id
+                  JOIN books b ON b.id=c.book_id
                   LEFT JOIN volumes v ON v.id=q.volume_id
                   WHERE q.id=?""",
     }
@@ -200,6 +385,8 @@ def _catalog_label(cursor, item_type, item_id):
         "id": item_id, "type": item_type, "label": label, "parent": parent,
         "image_url": image_url, "book_id": row.get("book_id"),
         "book_title": row.get("book_title") or "",
+        "character_id": row.get("character_id"),
+        "author": row.get("author") or "",
         "volume_id": row.get("volume_id"),
         "volume_title": row.get("volume_title") or "",
         "volume_number": row.get("volume_number"),
@@ -562,6 +749,7 @@ def profile_catalog():
                 LEFT JOIN books b ON b.id=c.book_id
                 LEFT JOIN volumes v ON v.id=q.volume_id
                 WHERE COALESCE(c.published,1)=1
+                  AND COALESCE(b.status,'') NOT IN ('archived','deleted')
                 ORDER BY b.title,v.number NULLS FIRST,q.id DESC
                 LIMIT 1000
             """, "quote"),
@@ -577,22 +765,22 @@ def profile_catalog():
                 row["_catalog_type"] = row.get("item_type") or item_type
                 catalog_rows.append(row)
 
-        # Resolve all catalog visibility in one recursive SQL round-trip.
-        # The source queries already enforce existence/publication status;
-        # quote visibility follows its owning character, as in the old check.
-        if catalog_rows:
-            visible_rows = filter_accessible_rows(
+        # Quotes are public promotional excerpts, including excerpts from
+        # locked books. All other catalog entries still use normal access rules.
+        public_quote_rows = [
+            row for row in catalog_rows if row["_catalog_type"] == "quote"
+        ]
+        protected_catalog_rows = [
+            row for row in catalog_rows if row["_catalog_type"] != "quote"
+        ]
+        visible_rows = list(public_quote_rows)
+        if protected_catalog_rows:
+            visible_rows.extend(filter_accessible_rows(
                 cursor,
-                catalog_rows,
-                lambda row: (
-                    f"character:{row['character_id']}"
-                    if row["_catalog_type"] == "quote"
-                    else f"{row['_catalog_type']}:{row['id']}"
-                ),
+                protected_catalog_rows,
+                lambda row: f"{row['_catalog_type']}:{row['id']}",
                 request.user_id,
-            )
-        else:
-            visible_rows = []
+            ))
 
         visible_by_group = {}
         for row in visible_rows:

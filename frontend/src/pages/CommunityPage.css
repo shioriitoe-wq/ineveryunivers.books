@@ -172,7 +172,7 @@ body:has(.community-page-v2) { margin: 0; }
   margin-top: 3px;
   font: 9px "Cinzel", serif;
   letter-spacing: .18em;
-  color: #8e946d;
+  color: #ffffff;
 }
 .community-v2-panels {
   flex: 1 1 auto;
@@ -316,7 +316,7 @@ body:has(.community-page-v2) { margin: 0; }
   margin: 0;
   font: 9px "Cinzel", serif;
   letter-spacing: .18em;
-  color: #8e946d;
+  color: #ffffff;
 }
 .community-v2-panels {
   flex: 1 1 0;
@@ -457,3 +457,477 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
 }
 
 .community-v2-panel-link{text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+
+/* Shared daily quote card */
+.community-v2-quote-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 28px);
+  padding: 18px 22px;
+  white-space: normal;
+  box-sizing: border-box;
+}
+.community-v2-quote-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.community-v2-quote-kicker {
+  color: #8e946d;
+  font: 10px "Cinzel", serif;
+  letter-spacing: .22em;
+}
+.community-v2-quote {
+  max-width: 900px;
+  margin: 2px 0;
+  font: clamp(19px, 1.8vw, 27px) "Biro", "Biro Script", "Caveat", cursive;
+  line-height: 1.25;
+  color: #789d9b;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.community-v2-quote.is-loading {
+  font: 14px "Cormorant Garamond", Georgia, serif;
+  color: #777b58;
+}
+.community-v2-quote-author {
+  color: #ffffff;
+  font: 10px "Cinzel", serif;
+  letter-spacing: .12em;
+}
+.community-v2-quote-source {
+  color: #8e946d;
+  font: 10px "Cinzel", serif;
+  letter-spacing: .05em;
+}
+.community-v2-quote-source a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(142,148,109,.45);
+  transition: color .2s ease, border-color .2s ease;
+}
+.community-v2-quote-source a:hover {
+  color: #5f7977;
+  border-color: currentColor;
+}
+.community-v2-quote-heart {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(142,148,109,.42);
+  border-radius: 50%;
+  background: rgba(255,255,255,.28);
+  color: #8e946d;
+  font: 29px/1 Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.community-v2-quote-heart:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: rgba(255,255,255,.5);
+  box-shadow: 0 0 13px rgba(205,174,113,.35);
+}
+.community-v2-quote-heart.is-favorite {
+  color: #c17d83;
+  border-color: rgba(193,125,131,.58);
+}
+.community-v2-quote-heart:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.community-v2-quote-error {
+  color: #9c5e62;
+  font: 11px "Cormorant Garamond", Georgia, serif;
+}
+@media (max-width: 700px) {
+  .community-v2-quote-line {
+    gap: 10px;
+    padding: 14px 6px;
+  }
+  .community-v2-quote-heart {
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+  }
+  .community-v2-quote {
+    font-size: clamp(18px, 4.5vw, 23px);
+  }
+  .community-v2-quote-source {
+    font-size: 9px;
+    text-align: center;
+  }
+}
+
+
+/* Daily quote square + community heading/account alignment */
+.community-v2-heading-row {
+  position: relative; z-index: 2; width: 100%; max-width: 1600px; margin: 0 auto;
+  height: clamp(82px, 12vh, 126px); display: grid;
+  grid-template-columns: minmax(235px, 23.5%) minmax(0, 1fr) auto;
+  column-gap: clamp(25px, 3.1vw, 48px); align-items: center;
+}
+.community-v2-heading-row .community-v2-page-title {
+  width: 100%; height: 100%; min-width: 0; padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.community-v2-heading-row .community-v2-title { font-size: clamp(48px, 5.2vw, 78px); }
+.community-v2-heading-spacer { min-width: 0; }
+.community-v2-join-banner-top { grid-column: 3; min-width: clamp(180px, 18vw, 260px); max-width: 270px; min-height: 66px; }
+.community-v2-layout { height: calc(100% - 58px - clamp(82px, 12vh, 126px)); }
+.community-v2-sidebar { justify-content: flex-start; gap: clamp(12px, 1.5vh, 18px); }
+.community-v2-quote-card {
+  position: relative; flex: 0 0 auto; width: min(100%, 34vh); aspect-ratio: 1 / 1; align-self: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(8px, 1.2vh, 14px); padding: clamp(18px, 2vw, 28px);
+  border: 1.5px solid rgba(255,255,255,.96); border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255,250,242,.62), rgba(226,225,209,.42));
+  box-shadow: 0 0 0 1px rgba(210,192,151,.2), 0 0 22px rgba(255,255,255,.68), inset 0 0 28px rgba(255,255,255,.48);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); text-align: center; overflow: hidden;
+}
+.community-v2-quote-card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(255,255,255,.58); border-radius: 18px; pointer-events: none; }
+.community-v2-quote-card .community-v2-quote-kicker {
+  position: relative; z-index: 1; font: 10px "Cinzel", serif; letter-spacing: .2em;
+  background: linear-gradient(90deg,#d98f99 0%,#e6b18c 25%,#c7bd87 48%,#8ebbb2 70%,#b49bc2 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.community-v2-quote-card-link {
+  position: relative; z-index: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(8px, 1.2vh, 13px);
+  color: inherit; text-decoration: none; transition: transform .2s ease;
+}
+.community-v2-quote-card-link:hover { transform: translateY(-2px); }
+.community-v2-quote-card-text {
+  display: block; max-width: 100%; margin: 0; color: #779d9b;
+  font: clamp(18px, 1.45vw, 23px)/1.2 "Biro", "Biro Script", "Caveat", cursive;
+  text-wrap: pretty; overflow-wrap: anywhere;
+}
+.community-v2-quote-card-text.is-loading { font: 14px "Cormorant Garamond", Georgia, serif; color: #777b58; }
+.community-v2-quote-card-author { color: #ffffff; font: 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; }
+.community-v2-quote-card-book { color: #777b70; font: 10px "Cormorant Garamond", Georgia, serif; letter-spacing: .08em; }
+.community-v2-quote-card .community-v2-quote-heart { position: absolute; z-index: 2; right: 12px; bottom: 12px; width: 34px; height: 34px; font-size: 24px; background: rgba(255,255,255,.48); }
+.community-v2-quote-card .community-v2-quote-error { position: relative; z-index: 1; font-size: 10px; }
+.community-v2-news { flex: 1 1 0; min-height: 150px; height: auto; }
+@media (max-width: 1100px) and (min-width: 701px) {
+  .community-v2-heading-row { grid-template-columns: minmax(210px,24%) minmax(0,1fr) auto; column-gap: 20px; }
+  .community-v2-join-banner-top { min-width: 165px; padding: 9px 11px; }
+  .community-v2-join-copy small { font-size: 10px; }
+  .community-v2-quote-card { width: min(100%, 29vh); padding: 16px; }
+  .community-v2-quote-card-text { font-size: clamp(16px,1.6vw,20px); }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .community-v2-heading-row { height: 82px; }
+  .community-v2-layout { height: calc(100% - 58px - 82px); }
+  .community-v2-quote-card { width: min(100%, 29vh); gap: 7px; padding: 14px; }
+  .community-v2-quote-card-text { font-size: clamp(16px,1.35vw,20px); }
+}
+@media (max-width: 700px) {
+  .community-page-v2 { height: auto; min-height: 100dvh; overflow: auto; padding-bottom: 24px; }
+  html:has(.community-page-v2), body:has(.community-page-v2), body:has(.community-page-v2) #root { height: auto; min-height: 100%; overflow: auto; }
+  .community-v2-heading-row { height: auto; min-height: 90px; display: flex; flex-direction: column; gap: 10px; padding: 10px 0 14px; }
+  .community-v2-heading-spacer { display: none; }
+  .community-v2-heading-row .community-v2-page-title { height: auto; }
+  .community-v2-heading-row .community-v2-title { font-size: clamp(40px, 11vw, 58px); }
+  .community-v2-join-banner-top { width: min(100%, 300px); max-width: none; min-height: 56px; }
+  .community-v2-layout { height: auto; display: flex; flex-direction: column; gap: 22px; }
+  .community-v2-sidebar { height: auto; gap: 16px; }
+  .community-v2-quote-card { width: min(88vw, 340px); padding: 22px; }
+  .community-v2-quote-card-text { font-size: clamp(19px,5.3vw,24px); }
+  .community-v2-news { width: 100%; min-height: 360px; }
+  .community-v2-main { height: auto; padding: 0; }
+  .community-v2-panels { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto; gap: 14px; }
+  .community-v2-panel { width: min(100%, 42vw); height: auto; aspect-ratio: 1 / 1; }
+}
+
+
+/* V2: larger daily quote card and a softly pulsing, white neon outline heart. */
+.community-v2-quote-card {
+  width: min(100%, 42vh);
+  gap: clamp(10px, 1.5vh, 18px);
+  padding: clamp(22px, 2.4vw, 34px);
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 1px rgba(210,192,151,.24),
+    0 0 28px rgba(255,255,255,.82),
+    0 0 42px rgba(220,205,177,.22),
+    inset 0 0 34px rgba(255,255,255,.56);
+}
+.community-v2-quote-card::before {
+  inset: 9px;
+  border-radius: 21px;
+}
+.community-v2-quote-card .community-v2-quote-kicker {
+  font-size: clamp(11px, .82vw, 13px);
+  letter-spacing: .22em;
+}
+.community-v2-quote-card-link {
+  gap: clamp(10px, 1.6vh, 17px);
+  padding: 2px 3px 16px;
+}
+.community-v2-quote-card-text {
+  font-size: clamp(21px, 1.8vw, 29px);
+  line-height: 1.18;
+}
+.community-v2-quote-card-author {
+  font-size: clamp(10px, .78vw, 12px);
+  letter-spacing: .16em;
+}
+.community-v2-quote-card-book {
+  font-size: clamp(11px, .9vw, 14px);
+  letter-spacing: .1em;
+}
+.community-v2-quote-card .community-v2-quote-heart {
+  right: 15px;
+  bottom: 14px;
+  width: 52px;
+  height: 52px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255,255,255,.08);
+  box-shadow: none;
+  text-decoration: none;
+  transition: background .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.community-v2-quote-card .community-v2-quote-heart:hover:not(:disabled) {
+  transform: scale(1.07);
+  color: #fff;
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 0 15px rgba(255,255,255,.42);
+}
+.community-v2-heart-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: transparent;
+  stroke: #fff;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(255,255,255,.95))
+          drop-shadow(0 0 5px rgba(255,255,255,.72));
+  transition: filter .25s ease, transform .25s ease;
+}
+.community-v2-quote-card .community-v2-quote-heart.is-favorite {
+  color: #fff;
+  border-color: transparent;
+  background: rgba(255,255,255,.08);
+  animation: communityHeartPulse 2.15s ease-in-out infinite;
+}
+.community-v2-quote-card .community-v2-quote-heart.is-favorite .community-v2-heart-svg {
+  fill: transparent;
+  stroke: #fff;
+  filter: drop-shadow(0 0 3px #fff)
+          drop-shadow(0 0 8px rgba(255,255,255,.95))
+          drop-shadow(0 0 15px rgba(255,255,255,.72));
+}
+@keyframes communityHeartPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255,255,255,0); }
+  50% { transform: scale(1.075); box-shadow: 0 0 18px rgba(255,255,255,.2); }
+}
+.community-v2-quote-card .community-v2-quote-heart:focus-visible {
+  outline: 2px solid rgba(255,255,255,.95);
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  .community-v2-quote-card { width: min(100%, 38vh); padding: 19px; }
+  .community-v2-quote-card-text { font-size: clamp(19px, 1.8vw, 25px); }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .community-v2-quote-card { width: min(100%, 39vh); gap: 9px; padding: 18px; }
+  .community-v2-quote-card-text { font-size: clamp(18px, 1.6vw, 24px); }
+  .community-v2-quote-card .community-v2-quote-heart { width: 46px; height: 46px; }
+}
+@media (max-width: 700px) {
+  .community-v2-quote-card { width: min(88vw, 390px); padding: 24px; }
+  .community-v2-quote-card-text { font-size: clamp(21px, 5.8vw, 27px); }
+  .community-v2-quote-card .community-v2-quote-heart { width: 50px; height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-v2-quote-card .community-v2-quote-heart.is-favorite { animation: none; }
+}
+
+
+/* V3: align the quote card with the page title and match the news panel width. */
+@media (min-width: 701px) {
+  .community-v2-sidebar {
+    position: relative;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+  .community-v2-quote-card {
+    position: absolute;
+    z-index: 4;
+    top: calc(-1 * clamp(82px, 12vh, 126px));
+    left: 0;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1.22 / 1;
+    align-self: stretch;
+    padding: clamp(22px, 2vw, 32px);
+  }
+  .community-v2-news {
+    margin-top: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+}
+.community-v2-quote-card .community-v2-quote-heart.is-favorite .community-v2-heart-svg {
+  fill: url(#communityHeartRainbow);
+  stroke: rgba(255,255,255,.98);
+  stroke-width: 1.25;
+  filter:
+    drop-shadow(0 0 2px rgba(255,255,255,.95))
+    drop-shadow(0 0 6px rgba(255,255,255,.8))
+    drop-shadow(0 0 10px rgba(211,174,208,.42));
+}
+.community-v2-quote-card .community-v2-quote-heart.is-favorite {
+  animation: communityHeartPulse 2.15s ease-in-out infinite;
+}
+.community-v2-quote-card .community-v2-quote-heart:not(.is-favorite) .community-v2-heart-svg {
+  fill: transparent;
+  stroke: #fff;
+}
+@media (max-width: 700px) {
+  .community-v2-quote-card {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(88vw, 390px);
+    aspect-ratio: 1 / 1;
+  }
+}
+
+
+/* V4: romantic pastel heart, left-aligned attribution and white neon quote lettering. */
+.community-v2-quote-card-link {
+  align-items: stretch;
+  text-align: left;
+}
+.community-v2-quote-card-text {
+  width: 100%;
+  color: #fff;
+  text-align: center;
+  font-family: "Biro", "Biro Script", "Caveat", cursive;
+  -webkit-text-stroke: .38px var(--quote-neon, #e9a1b5);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 4px var(--quote-neon, #e9a1b5),
+    0 0 9px var(--quote-neon, #e9a1b5),
+    0 0 17px color-mix(in srgb, var(--quote-neon, #e9a1b5) 62%, transparent);
+  transition: text-shadow .28s ease, -webkit-text-stroke-color .28s ease;
+}
+.community-v2-quote-card:hover .community-v2-quote-card-text {
+  color: #fff;
+  -webkit-text-stroke-color: var(--quote-neon, #e9a1b5);
+  text-shadow:
+    0 0 1px #fff,
+    0 0 5px var(--quote-neon, #e9a1b5),
+    0 0 12px var(--quote-neon, #e9a1b5),
+    0 0 23px color-mix(in srgb, var(--quote-neon, #e9a1b5) 75%, transparent);
+}
+.community-v2-quote-card-author,
+.community-v2-quote-card-book {
+  align-self: flex-start;
+  width: 100%;
+  margin-left: 5%;
+  text-align: left;
+}
+.community-v2-quote-card-author {
+  color: #0ea198;
+  letter-spacing: .12em;
+}
+.community-v2-quote-card-book {
+  color: #b88841;
+  padding-left: 5%;
+}
+.community-v2-quote-card .community-v2-quote-heart.is-favorite .community-v2-heart-svg {
+  fill: url(#communityHeartRainbow);
+  stroke: rgba(255,255,255,.96);
+  stroke-width: 1.35;
+  filter:
+    drop-shadow(0 0 2px rgba(255,255,255,.95))
+    drop-shadow(0 0 6px rgba(232,174,220,.85))
+    drop-shadow(0 0 12px rgba(190,158,235,.65));
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-v2-quote-card-text { transition: none; }
+}
+
+
+/* V5: lift the quote heading and text, improve readability, keep attribution below. */
+.community-v2-quote-card {
+  justify-content: flex-start;
+  padding-top: clamp(30px, 3.2vh, 42px);
+  gap: clamp(8px, 1.15vh, 13px);
+}
+.community-v2-quote-card .community-v2-quote-kicker {
+  margin-top: 2px;
+  margin-bottom: clamp(3px, .7vh, 8px);
+}
+.community-v2-quote-card-link {
+  justify-content: flex-start;
+  gap: clamp(9px, 1.25vh, 14px);
+  padding-top: 0;
+}
+.community-v2-quote-card-text {
+  font-size: clamp(26px, 2.2vw, 36px);
+  line-height: 1.2;
+  letter-spacing: .005em;
+}
+.community-v2-quote-card-author {
+  margin-top: clamp(1px, .4vh, 5px);
+  font-size: clamp(11px, .85vw, 13px);
+  letter-spacing: .1em;
+  text-transform: none;
+}
+.community-v2-quote-card-book {
+  font-size: clamp(12px, .95vw, 15px);
+  letter-spacing: .06em;
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  .community-v2-quote-card { padding-top: 25px; }
+  .community-v2-quote-card-text { font-size: clamp(21px, 2vw, 28px); }
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .community-v2-quote-card { padding-top: 22px; gap: 7px; }
+  .community-v2-quote-card-text { font-size: clamp(20px, 1.8vw, 27px); }
+}
+@media (max-width: 700px) {
+  .community-v2-quote-card { padding-top: 28px; }
+  .community-v2-quote-card-text { font-size: clamp(22px, 6vw, 29px); }
+}
+
+
+/* V6: nudge the profile banner inward and right-align quote attribution. */
+@media (min-width: 701px) {
+  .community-v2-join-banner-top {
+    transform: translateX(-60px);
+  }
+  .community-v2-join-banner-top:hover {
+    transform: translateX(-28px) translateY(-2px);
+  }
+}
+.community-v2-quote-card-author,
+.community-v2-quote-card-book {
+  align-self: stretch;
+  width: auto;
+  margin-left: 0;
+  margin-right: 5%;
+  padding-left: 0;
+  text-align: right;
+}
