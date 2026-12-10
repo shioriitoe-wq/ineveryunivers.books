@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import "./NewsletterPage.css";
 import newsletterBackground from "../assets/images/newsletters.png";
+import commentsIcon from "../assets/images/comments7.webp";
+import CommentPanel from "../components/CommentPanel";
 
 /*
  * Frontend-only demo data.
@@ -11,6 +13,7 @@ import newsletterBackground from "../assets/images/newsletters.png";
 const NEWSLETTER_ARTICLES = [
   {
     id: "article-piknik",
+    commentId: 1,
     slug: "letni-piknik-v-ineveryuniverse",
     title: "Letní piknik v InEveryUniverse",
     category: "Ze zákulisí",
@@ -30,6 +33,7 @@ const NEWSLETTER_ARTICLES = [
   },
   {
     id: "article-aeil",
+    commentId: 2,
     slug: "nova-kapitola-aeil",
     title: "Nová kapitola AEIL",
     category: "Knihy",
@@ -48,6 +52,7 @@ const NEWSLETTER_ARTICLES = [
   },
   {
     id: "article-soundtrack",
+    commentId: 3,
     slug: "novy-soundtrack",
     title: "Nový soundtrack",
     category: "Hudba",
@@ -66,6 +71,7 @@ const NEWSLETTER_ARTICLES = [
   },
   {
     id: "article-video",
+    commentId: 4,
     slug: "novinka-ve-filmotece",
     title: "Novinka ve Filmotéce",
     category: "Videa",
@@ -82,6 +88,7 @@ const NEWSLETTER_ARTICLES = [
   },
   {
     id: "article-community",
+    commentId: 5,
     slug: "dekujeme-ze-jste-s-nami",
     title: "Děkujeme, že jste s námi",
     category: "Komunita",
@@ -290,8 +297,20 @@ function NewsletterPage() {
 
                   <div className="newsletter-article-content">
                     <div className="newsletter-article-meta">
-                      <span className="newsletter-article-category">{activeArticle.category}</span>
-                      <span>{activeArticle.readingTime}</span>
+                      <div className="newsletter-article-meta-info">
+                        <span className="newsletter-article-category">{activeArticle.category}</span>
+                        <span>{activeArticle.readingTime}</span>
+                      </div>
+                      <CommentPanel
+                        key={`newsletter-comments-${activeArticle.commentId}`}
+                        targetType="newsletter_article"
+                        targetId={activeArticle.commentId}
+                        title={activeArticle.title}
+                        theme="newsletter"
+                        triggerContent={<img src={commentsIcon} alt="" />}
+                        triggerClassName="newsletter-comments-trigger"
+                        drawerClassName="newsletter-comments-drawer"
+                      />
                     </div>
                     <h2 className="newsletter-article-title">{activeArticle.title}</h2>
                     <p className="newsletter-article-excerpt">{activeArticle.excerpt}</p>

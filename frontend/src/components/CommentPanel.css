@@ -2198,3 +2198,251 @@
 .iu-comment-drawer[data-theme~="theme-nezacalo"] .iu-comment-editbox textarea {
   background: rgba(255, 253, 248, .76) !important;
 }
+
+
+/* =========================================================
+   Newsletter comments – translucent plum glass + soft gold
+   Scoped only to the Newsletter drawer and trigger.
+   ========================================================= */
+
+.iu-comment-drawer.newsletter-comments-drawer {
+  --iu-comment-accent: #c9a9e8;
+  inset: 0 auto 0 0;
+  width: min(540px, 42vw);
+  min-width: 370px;
+  border: 1px solid rgba(231, 205, 151, .48);
+  border-left: 0;
+  border-right: 1px solid rgba(231, 205, 151, .55);
+  border-radius: 0 22px 22px 0;
+  background:
+    linear-gradient(145deg, rgba(47, 31, 59, .76), rgba(29, 20, 43, .70));
+  color: #eee3fa;
+  box-shadow:
+    10px 0 38px rgba(8, 5, 18, .24),
+    0 0 16px rgba(222, 190, 132, .13),
+    inset 0 1px 0 rgba(255, 244, 216, .15);
+  backdrop-filter: blur(24px) saturate(118%);
+  -webkit-backdrop-filter: blur(24px) saturate(118%);
+  transform: translateX(-102%);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer.is-open {
+  transform: translateX(0);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header {
+  border-bottom: 1px solid rgba(224, 196, 145, .25);
+  background: linear-gradient(110deg, rgba(255, 255, 255, .035), rgba(225, 194, 139, .07));
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-eyebrow {
+  color: rgba(224, 204, 245, .78);
+  text-shadow: 0 0 9px rgba(196, 163, 235, .26);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header h2,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty p {
+  color: #e8d9f7;
+  background: linear-gradient(100deg, #f0e2ff 0%, #c9a9e8 48%, #9274b7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 13px rgba(190, 154, 226, .18);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header h2 span {
+  border: 1px solid rgba(225, 198, 148, .38);
+  background: rgba(225, 198, 148, .08);
+  color: #ead9f5;
+  -webkit-text-fill-color: #ead9f5;
+  box-shadow: 0 0 9px rgba(225, 198, 148, .12);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-close {
+  border-color: rgba(231, 205, 151, .42);
+  background: rgba(255, 255, 255, .055);
+  color: #f0e3fa;
+  box-shadow: 0 0 10px rgba(231, 205, 151, .10);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-list {
+  scrollbar-color: rgba(213, 183, 137, .55) transparent;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-main {
+  border-color: rgba(221, 193, 145, .22);
+  background: rgba(255, 255, 255, .055);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-meta strong,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-body,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-meta time,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-edited,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-action-link,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-composer-footer small {
+  color: #e6d9f2;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-avatar,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-avatar-fallback {
+  border-color: rgba(224, 195, 142, .48);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-avatar-fallback {
+  background: rgba(211, 184, 142, .10);
+  color: #eadcf6;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-reply {
+  border-left-color: rgba(222, 195, 145, .40);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-reaction,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-actions button {
+  border-color: rgba(224, 196, 145, .24);
+  background: rgba(255, 255, 255, .045);
+  color: #e7d8f4;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-editor {
+  border-top: 1px solid rgba(224, 196, 145, .24);
+  background: rgba(25, 17, 38, .30);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-toolbar > button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-editor-emoji-wrap > button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-color-control {
+  border-color: rgba(224, 196, 145, .35);
+  background: rgba(255, 255, 255, .075);
+  color: #f0e4fa;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-richtext {
+  border-color: rgba(224, 196, 145, .30);
+  background: rgba(255, 255, 255, .075);
+  color: #f0e4fa;
+  caret-color: #e7d2fa;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-richtext:empty::before {
+  color: rgba(225, 211, 239, .55);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-composer-footer button {
+  border: 1px solid rgba(231, 205, 151, .45);
+  background: linear-gradient(110deg, rgba(190, 156, 222, .34), rgba(118, 91, 157, .32));
+  color: #f3eaff;
+  box-shadow: 0 0 12px rgba(215, 182, 143, .10);
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty small {
+  color: rgba(226, 212, 239, .70);
+}
+
+/* Newsletter trigger: keep its count badge transparent and purple, not orange/cyan. */
+.newsletter-comments-trigger .iu-comment-trigger-custom-content {
+  position: relative;
+}
+
+.newsletter-comments-trigger .iu-comment-trigger-count {
+  border: 1px solid rgba(220, 195, 150, .48) !important;
+  background: rgba(34, 24, 48, .30) !important;
+  background-image: none !important;
+  color: #e9dcf7 !important;
+  -webkit-text-fill-color: #e9dcf7;
+  box-shadow: 0 0 8px rgba(218, 190, 145, .14) !important;
+  text-shadow: 0 0 7px rgba(213, 184, 241, .48);
+}
+
+@media (max-width: 640px) {
+  .iu-comment-drawer.newsletter-comments-drawer {
+    width: min(100vw, 480px);
+    min-width: 0;
+  }
+}
+
+
+/* Newsletter comments – final cleanup: remove inherited orange/cyan theme.
+   Scoped to newsletter only; other community/book comment themes stay untouched. */
+.iu-comment-drawer.newsletter-comments-drawer {
+  --iu-comment-accent: #d8bded !important;
+  --iu-comment-orange: #d8bded !important;
+  --iu-comment-turquoise: #b89bd8 !important;
+  --iu-comment-gradient: linear-gradient(105deg, #f1e4ff, #c9afe8 52%, #8e75b8) !important;
+  --iu-comment-glow-orange: rgba(224, 194, 151, .42) !important;
+  --iu-comment-glow-turquoise: rgba(190, 160, 224, .32) !important;
+}
+
+/* Eyebrow / brand label: purple gradient, never orange-to-cyan. */
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-eyebrow {
+  background-image: linear-gradient(100deg, #f0e4ff 0%, #cbb0e9 52%, #9279bc 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 0 7px rgba(205, 174, 237, .42), 0 0 15px rgba(164, 130, 207, .22) !important;
+}
+
+/* Remove any inherited orange/cyan clipped text and replace with the plum palette. */
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header h2,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty p,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-meta strong,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-body,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-action-link,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-composer-footer small,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-empty small {
+  background-image: linear-gradient(100deg, #f0e4ff 0%, #c9afe8 52%, #9279bc 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 0 7px rgba(205, 174, 237, .38), 0 0 14px rgba(164, 130, 207, .20) !important;
+}
+
+/* Count bubble: fully translucent plum glass with a subtle gold outline. */
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header h2 span,
+.newsletter-comments-trigger .iu-comment-trigger-count {
+  background: rgba(43, 29, 59, .24) !important;
+  background-image: none !important;
+  color: #eadcf8 !important;
+  -webkit-text-fill-color: #eadcf8 !important;
+  border: 1px solid rgba(231, 205, 151, .58) !important;
+  box-shadow: 0 0 8px rgba(231, 205, 151, .20), inset 0 0 7px rgba(231, 205, 151, .06) !important;
+  text-shadow: 0 0 7px rgba(213, 184, 241, .58) !important;
+}
+
+/* Gold-only controls, separators and highlights inside the Newsletter drawer. */
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-close,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-toolbar > button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-editor-emoji-wrap > button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-color-control {
+  border-color: rgba(231, 205, 151, .52) !important;
+  background: rgba(231, 205, 151, .075) !important;
+  color: #f0e4fa !important;
+  box-shadow: 0 0 9px rgba(231, 205, 151, .16), inset 0 0 8px rgba(231, 205, 151, .045) !important;
+  text-shadow: 0 0 7px rgba(231, 205, 151, .42) !important;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-composer-footer button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-reply-form button,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-editbox button {
+  border-color: rgba(231, 205, 151, .62) !important;
+  background: linear-gradient(110deg, rgba(231, 205, 151, .16), rgba(191, 161, 220, .16)) !important;
+  color: #f0e4fa !important;
+  box-shadow: 0 0 11px rgba(231, 205, 151, .18) !important;
+  text-shadow: 0 0 7px rgba(231, 205, 151, .42) !important;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-editor,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-header {
+  border-color: rgba(231, 205, 151, .28) !important;
+}
+
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-reaction,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-main,
+.iu-comment-drawer.newsletter-comments-drawer .iu-comment-richtext {
+  border-color: rgba(231, 205, 151, .30) !important;
+}

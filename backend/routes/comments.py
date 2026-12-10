@@ -125,6 +125,9 @@ def _resource_is_accessible(cursor, resource_type, resource_id, user_id):
         return int(resource_id) == 1
     if resource_type == "soundtrack_home":
         return int(resource_id) == 1 and resource_is_accessible(cursor, "section:soundtrack", user_id)
+    if resource_type == "newsletter_article":
+        # Newsletter articles currently use stable IDs from the frontend seed data.
+        return int(resource_id) > 0
     if resource_type == "track":
         cursor.execute("SELECT id, published FROM music_tracks WHERE id = ?", (resource_id,))
         track = cursor.fetchone()
@@ -227,7 +230,7 @@ def _comment_and_resource(cursor, comment_id, user_id):
     comment = cursor.fetchone()
     if not comment or comment["resource_type"] not in {
         "chapter", "book", "track", "books_home", "soundtrack_home", "character", "vespera_character",
-        "aeil_map", "aeil_dictionary", "aeil_races"
+        "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article"
     }:
         return None
     if not _resource_is_accessible(
@@ -299,6 +302,8 @@ def _create_resource_comment(resource_type, resource_id):
                 target_url = "/books"
             elif resource_type == "soundtrack_home":
                 target_url = "/soundtracks"
+            elif resource_type == "newsletter_article":
+                target_url = "/community/newsletter"
             elif resource_type == "track":
                 cursor.execute("SELECT slug FROM music_tracks WHERE id = ?", (resource_id,))
                 track_row = cursor.fetchone()
@@ -555,6 +560,26 @@ def delete_comment(comment_id):
         raise
     finally:
         connection.close()
+
+
+@comments_bp.get("/api/comments/newsletter-article/<int:article_id>")
+@require_user
+def list_newsletter_article_comments(article_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _resource_is_accessible(cursor, "newsletter_article", article_id, request.user_id):
+            return jsonify({"message": "Tento článek není dostupný."}), 404
+        comments = _comment_payloads(cursor, "newsletter_article", article_id, request.user_id)
+        return jsonify({"comments": comments, "count": len(comments)})
+    finally:
+        connection.close()
+
+
+@comments_bp.post("/api/comments/newsletter-article/<int:article_id>")
+@require_user
+def create_newsletter_article_comment(article_id):
+    return _create_resource_comment("newsletter_article", article_id)
 
 
 @comments_bp.post("/api/comments/<int:comment_id>/reactions")

@@ -422,6 +422,9 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
   const endpoint = useMemo(() => {
     if (targetType === "books_home") return "/comments/books-home";
     if (targetType === "soundtrack_home") return "/comments/soundtrack-home";
+    if (targetType === "newsletter_article" && Number.isInteger(Number(targetId)) && Number(targetId) > 0) {
+      return `/comments/newsletter-article/${Number(targetId)}`;
+    }
     if (!Number.isInteger(Number(targetId)) || Number(targetId) <= 0) return "";
     if (targetType === "chapter") return `/comments/chapter/${Number(targetId)}`;
     if (targetType === "book") return `/comments/book/${Number(targetId)}`;
@@ -691,6 +694,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
               : targetType === "aeil_map" ? "Komentáře k mapě AEIL"
               : targetType === "aeil_dictionary" ? "Komentáře ke slovníku AEIL"
               : targetType === "aeil_races" ? "Komentáře k rasám AEIL"
+              : targetType === "newsletter_article" ? `Komentáře k článku ${title || targetId}`
               : "Komentáře ke kapitole"
           }
         >
