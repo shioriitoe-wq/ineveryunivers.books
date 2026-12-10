@@ -2214,7 +2214,11 @@
   border-left: 0;
   border-right: 1px solid rgba(231, 205, 151, .55);
   border-radius: 0 22px 22px 0;
-  background: linear-gradient(145deg, #2f1f3b, #1d142b);
+  background: linear-gradient(
+  145deg,
+  rgba(47, 31, 59, .68),
+  rgba(29, 20, 43, .60)
+);
   color: #eee3fa;
   box-shadow:
     10px 0 38px rgba(8, 5, 18, .24),
