@@ -30,8 +30,14 @@ def storage_credentials():
 
 
 def storage_headers(apikey, service_role_key):
+    """Use the project API key and server-side JWT in their proper headers.
+
+    SUPABASE_SECRET_KEY (sb_secret_...) is the project's API key. The legacy
+    service-role JWT is sent separately as the Bearer authorization token.
+    """
     return {
-        "apikey": service_role_key,
+        "apikey": apikey,
+        "Authorization": f"Bearer {service_role_key}",
     }
 
 
