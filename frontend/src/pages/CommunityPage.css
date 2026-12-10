@@ -589,7 +589,7 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: clamp(8px, 1.2vh, 14px); padding: clamp(18px, 2vw, 28px);
   border: 1.5px solid rgba(255,255,255,.96); border-radius: 24px;
-  background: linear-gradient(145deg, rgba(255,250,242,.62), rgba(226,225,209,.42));
+  background: linear-gradient(145deg, rgba(255,250,242,.90), rgba(226,225,209,.82));
   box-shadow: 0 0 0 1px rgba(210,192,151,.2), 0 0 22px rgba(255,255,255,.68), inset 0 0 28px rgba(255,255,255,.48);
   backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); text-align: center; overflow: hidden;
 }
@@ -613,7 +613,7 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
 .community-v2-quote-card-text.is-loading { font: 14px "Cormorant Garamond", Georgia, serif; color: #777b58; }
 .community-v2-quote-card-author { color: #ffffff; font: 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; }
 .community-v2-quote-card-book { color: #777b70; font: 10px "Cormorant Garamond", Georgia, serif; letter-spacing: .08em; }
-.community-v2-quote-card .community-v2-quote-heart { position: absolute; z-index: 2; right: 12px; bottom: 12px; width: 34px; height: 34px; font-size: 24px; background: rgba(255,255,255,.48); }
+.community-v2-quote-card .community-v2-quote-heart { position: absolute; z-index: 2; right: 0px; bottom: 8px; width: 34px; height: 34px; font-size: 24px; background: rgba(255,255,255,.48); }
 .community-v2-quote-card .community-v2-quote-error { position: relative; z-index: 1; font-size: 10px; }
 .community-v2-news { flex: 1 1 0; min-height: 150px; height: auto; }
 @media (max-width: 1100px) and (min-width: 701px) {
@@ -685,8 +685,8 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
   letter-spacing: .1em;
 }
 .community-v2-quote-card .community-v2-quote-heart {
-  right: 15px;
-  bottom: 14px;
+  right: 6px;
+  bottom: 4px;
   width: 52px;
   height: 52px;
   padding: 8px;
@@ -930,4 +930,36 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
   margin-right: 5%;
   padding-left: 0;
   text-align: right;
+}
+
+
+/* V7: join the daily quote and news into one continuous glass panel on mobile. */
+@media (max-width: 700px) {
+  .community-v2-sidebar {
+    gap: 0 !important;
+  }
+  .community-v2-quote-card {
+    border-radius: 28px 28px 0 0;
+    border-bottom: 0;
+    padding-bottom: 62px;
+    background: linear-gradient(145deg, rgba(255,250,242,.90), rgba(226,225,209,.82));
+    box-shadow: 0 0 0 1px rgba(210,192,151,.2), 0 0 22px rgba(255,255,255,.68), inset 0 0 28px rgba(255,255,255,.48);
+  }
+  .community-v2-quote-card::before {
+    border-radius: 19px 19px 0 0;
+    border-bottom: 0;
+  }
+  .community-v2-quote-card .community-v2-quote-heart {
+    right: 0px;
+    bottom: 10px;
+    z-index: 3;
+  }
+  .community-v2-news {
+    margin-top: -1px;
+    border-radius: 0 0 28px 28px;
+    border-top: 0;
+    background: linear-gradient(145deg, rgba(255,250,242,.62), rgba(226,225,209,.42));
+    box-shadow: 0 0 0 1px rgba(210,192,151,.2), 0 0 22px rgba(255,255,255,.68), inset 0 0 28px rgba(255,255,255,.48);
+    padding-top: 16px;
+  }
 }

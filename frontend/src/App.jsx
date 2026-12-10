@@ -12,6 +12,7 @@ const AccountPage = lazy(() => import("./pages/AccountPage"));
 const BooksPage = lazy(() => import("./pages/BooksPage"));
 const ProjectPage = lazy(() => import("./pages/ProjectPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const NewsletterPage = lazy(() => import("./pages/NewsletterPage"));
 const CommunityFansPage = lazy(() => import("./pages/CommunityFansPage"));
 const UsersAdminPage = lazy(() => import("./pages/UsersAdminPage"));
 
@@ -112,6 +113,8 @@ function App() {
           <Route path="/soundtracks/track/:slug" element={<SoundtracksPage />} />
 
           <Route path="/community" element={<CommunityPage />} />
+          <Route path="/community/newsletter" element={<NewsletterPage />} />
+          <Route path="/community/newsletter/:slug" element={<NewsletterPage />} />
           <Route path="/community/fans" element={<CommunityFansPage />} />
         </Routes>
       </Suspense>
