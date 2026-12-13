@@ -23,8 +23,10 @@ from routes.member_profiles import member_profiles_bp
 from routes.private_messages import private_messages_bp
 from routes.notifications import notifications_bp
 from routes.comments import comments_bp
+from routes.newsletter_articles import newsletter_articles_bp
 from routes.site_settings import site_settings_bp
 from routes.access_control import access_control_bp
+from routes.badge_discovery import badge_discovery_bp
 from routes.authorization import has_permission, user_roles
 from services.site_settings_service import (
     get_runtime_site_settings, get_section_runtime_setting, is_feature_enabled,
@@ -264,8 +266,10 @@ app.register_blueprint(member_profiles_bp)
 app.register_blueprint(private_messages_bp)
 app.register_blueprint(notifications_bp)
 app.register_blueprint(comments_bp)
+app.register_blueprint(newsletter_articles_bp)
 app.register_blueprint(site_settings_bp)
 app.register_blueprint(access_control_bp)
+app.register_blueprint(badge_discovery_bp)
 
 
 @app.route("/")

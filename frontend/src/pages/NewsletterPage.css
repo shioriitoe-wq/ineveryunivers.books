@@ -1246,3 +1246,289 @@ body:has(.newsletter-page) {
 }
 
 
+
+/* Rich-text content authored in the editorial system. */
+.newsletter-article-body a { color: #ffe2f4; text-decoration: underline; text-decoration-color: rgba(245,190,224,.65); text-underline-offset: 3px; }
+.newsletter-article-body img { display: inline-block; max-width: 100%; height: auto; }
+.newsletter-article-body ul, .newsletter-article-body ol { padding-left: 1.5em; margin: 0 0 18px; }
+.newsletter-article-body li { margin: 5px 0; }
+.newsletter-article-body hr { border: 0; border-top: 1px solid rgba(237,193,229,.35); margin: 22px 0; }
+
+/* Public article cover: show the exact uploaded crop as a real image element. */
+.newsletter-article-cover{isolation:isolate;background-position:center;background-size:cover;background-repeat:no-repeat}
+.newsletter-article-cover-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.newsletter-article-cover::after{z-index:1;pointer-events:none}
+.newsletter-cover-vignette{z-index:2;pointer-events:none}
+.newsletter-cover-eyebrow{z-index:3;display:block;width:100%;padding:0 3%;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center;color:rgba(255,248,255,.82);font:clamp(30px,3.8vw,56px)/1.08 'Biro Script Plus','Segoe Print',cursive;letter-spacing:.015em;text-shadow:0 0 2px #fff,0 0 8px rgba(255,222,255,.95),0 0 20px rgba(238,164,235,.78),0 0 35px rgba(180,153,255,.42);opacity:.86}
+.newsletter-cover-date{z-index:3}
+.newsletter-cover-symbol{z-index:3}
+.newsletter-thumb{background-position:center;background-size:cover;background-repeat:no-repeat}
+.newsletter-thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.newsletter-recent-item{color:inherit;text-decoration:none}
+.newsletter-recent-item:focus-visible{outline:2px solid rgba(255,220,246,.9);outline-offset:2px}
+@font-face {
+  font-family: 'Biro Script Plus';
+  src: url('../assets/fonts/biro-script-plus.woff2') format('woff2'),
+       url('../assets/fonts/biro-script-plus.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Alias: the page heading already uses the family name Biro. */
+@font-face {
+  font-family: 'Biro';
+  src: url('../assets/fonts/biro-script-plus.woff2') format('woff2'),
+       url('../assets/fonts/biro-script-plus.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* Match the exact 1600:520 cover canvas used by the article editor. */
+.newsletter-article-cover {
+  width: 100%;
+  min-height: 0 !important;
+  aspect-ratio: 1600 / 520;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background-position: center;
+  background-size: 100% 100%;
+}
+.newsletter-article-cover-image {
+  object-fit: fill;
+  object-position: center;
+}
+.newsletter-cover-eyebrow {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 3%;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.newsletter-article-cover { position: relative; }
+.newsletter-article-cover .newsletter-cover-eyebrow {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  margin: 0;
+}
+.newsletter-article-cover .newsletter-cover-date {
+  position: absolute;
+  right: clamp(14px, 2vw, 26px);
+  bottom: clamp(12px, 1.8vw, 22px);
+}
+.newsletter-article-cover .newsletter-cover-symbol {
+  position: absolute;
+  top: clamp(12px, 1.8vw, 22px);
+  right: clamp(14px, 2vw, 26px);
+}
+
+
+/* Veřejná obálka používá stejný kompaktní výřez jako administrace. */
+.newsletter-article-cover {
+  width: 100%;
+  height: auto;
+  min-height: 0 !important;
+  aspect-ratio: 1600 / 360;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+.newsletter-article-cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.newsletter-cover-eyebrow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 4%;
+  text-align: center;
+}
+.newsletter-cover-date {
+  position: absolute;
+  right: clamp(12px, 2vw, 26px);
+  bottom: clamp(10px, 1.5vw, 18px);
+}
+@media (max-width: 680px) {
+  .newsletter-article-cover { min-height: 0 !important; }
+}
+
+
+/* Rozbalovací archiv po kliknutí na horní rubriku. */
+.newsletter-category-drawer {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  max-height: min(46vh, 430px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 15px 18px 13px;
+  border: 1px solid rgba(245, 221, 255, .7);
+  border-radius: 16px;
+  background: rgba(31, 21, 44, .94);
+  box-shadow: 0 12px 36px rgba(0,0,0,.38), 0 0 22px rgba(225,166,222,.16), inset 0 0 18px rgba(255,255,255,.035);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.newsletter-category-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.newsletter-category-drawer-head>div>span { color:#e7c68f; font:9px Cinzel,serif; letter-spacing:.18em; }
+.newsletter-category-drawer-head h2 { margin:2px 0 0; color:#f8e6f4; font:600 25px/1.05 "Cormorant Garamond",Georgia,serif; }
+.newsletter-category-drawer-head small { color:rgba(245,231,245,.62); font:11px Cinzel,serif; }
+.newsletter-category-drawer-close { width:32px; height:32px; border:1px solid rgba(245,221,255,.4); border-radius:50%; color:#fff1fc; background:rgba(255,255,255,.05); font:24px/1 Georgia,serif; cursor:pointer; }
+.newsletter-category-drawer-tools { display:flex; align-items:center; gap:12px; }
+.newsletter-category-drawer-search { display:flex; align-items:center; gap:9px; flex:1; min-width:0; height:36px; padding:0 12px; border:1px solid rgba(242,218,249,.42); border-radius:999px; background:rgba(11,10,24,.34); }
+.newsletter-category-drawer-search svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.newsletter-category-drawer-search input { width:100%; min-width:0; border:0; outline:0; color:#fff7ff; background:transparent; font:13px "Cormorant Garamond",Georgia,serif; }
+.newsletter-category-drawer-search input::placeholder { color:rgba(255,239,255,.55); }
+.newsletter-category-drawer-sort { display:flex; align-items:center; gap:8px; color:rgba(245,231,245,.72); font:10px Cinzel,serif; white-space:nowrap; }
+.newsletter-category-drawer-sort select { max-width:170px; padding:8px 10px; border:1px solid rgba(242,218,249,.42); border-radius:8px; color:#fff4ff; background:#281d35; font:12px "Cormorant Garamond",Georgia,serif; }
+.newsletter-category-drawer-list { min-height:0; overflow:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; padding:2px 4px 3px 0; }
+.newsletter-category-drawer-item { display:flex; align-items:center; gap:11px; min-width:0; padding:8px; border:1px solid rgba(245,221,255,.17); border-radius:10px; color:#f8edf7; background:rgba(255,255,255,.035); text-align:left; cursor:pointer; transition:.18s ease; }
+.newsletter-category-drawer-item:hover,.newsletter-category-drawer-item:focus-visible { border-color:rgba(255,207,232,.72); background:rgba(222,147,191,.12); box-shadow:0 0 12px rgba(244,174,218,.15); outline:none; }
+.newsletter-category-drawer-thumb { flex:0 0 74px; width:74px; aspect-ratio:1.6; border-radius:7px; background-position:center; background-size:cover; background-color:rgba(255,255,255,.08); }
+.newsletter-category-drawer-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.newsletter-category-drawer-copy strong { overflow:hidden; color:#fff4ff; font:600 17px/1.05 "Cormorant Garamond",Georgia,serif; text-overflow:ellipsis; }
+.newsletter-category-drawer-copy small { color:rgba(245,231,245,.65); font:9px Cinzel,serif; }
+.newsletter-category-drawer-copy>span { overflow:hidden; color:rgba(245,231,245,.7); font:12px/1.25 "Cormorant Garamond",Georgia,serif; text-overflow:ellipsis; white-space:nowrap; }
+.newsletter-category-drawer-arrow { color:#e9c78e; font-size:17px; }
+.newsletter-category-drawer-empty { grid-column:1/-1; margin:8px 0; color:rgba(245,231,245,.72); font:15px "Cormorant Garamond",Georgia,serif; }
+
+/* Poznámkový panel vložený redakčním editorem. */
+.newsletter-article-body blockquote.newsletter-note-panel {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 118px;
+  margin: 26px 0;
+  padding: 20px 26px;
+  border: 0;
+  border-left: 3px solid rgba(239, 196, 145, .92);
+  border-radius: 0;
+  color: #fff0ff;
+  background: linear-gradient(100deg, rgba(222, 167, 203, .20), rgba(169, 137, 199, .11) 72%, transparent);
+  box-shadow: -10px 0 24px -17px rgba(255, 218, 164, .95), 0 0 22px rgba(224, 158, 232, .12);
+  font-family: "Biro Script Plus", "Biro", "Caveat", cursive;
+  font-size: clamp(22px, 1.9vw, 29px);
+  font-style: normal;
+  line-height: 1.25;
+  text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 8px rgba(255,214,255,.78), 0 0 18px rgba(221,145,236,.58);
+}
+.newsletter-article-body blockquote.newsletter-note-panel p { width: 100%; margin: 0; text-align: left; }
+@media (max-width: 700px) {
+  .newsletter-category-drawer { max-height: 48vh; padding:12px; }
+  .newsletter-category-drawer-tools { align-items:stretch; flex-direction:column; }
+  .newsletter-category-drawer-sort { justify-content:space-between; }
+  .newsletter-category-drawer-sort select { flex:1; max-width:none; }
+  .newsletter-category-drawer-list { grid-template-columns:1fr; }
+  .newsletter-category-drawer-thumb { flex-basis:64px; width:64px; }
+}
+
+
+/* --- Unified local Biro font for newsletter headings and note panels --- */
+.newsletter-title,
+.newsletter-article-title,
+.newsletter-article-body blockquote.newsletter-note-panel {
+  font-family: 'Biro', 'Biro Script Plus', cursive !important;
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+}
+
+.newsletter-article-body blockquote.newsletter-note-panel {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 150px;
+  padding: 26px 30px;
+  font-size: clamp(30px, 2.7vw, 40px);
+  line-height: 1.18;
+  color: #fff0ff;
+  text-shadow:
+    0 0 2px rgba(255,255,255,.98),
+    0 0 9px rgba(255,218,255,.95),
+    0 0 20px rgba(236,157,245,.78),
+    0 0 34px rgba(183,139,255,.45);
+}
+
+.newsletter-article-body blockquote.newsletter-note-panel p {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  font: inherit;
+}
+
+
+/* --- Category archive: compact natural height + page-level scrolling --- */
+.newsletter-category-drawer {
+  height: auto !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 11px 15px 10px;
+}
+
+.newsletter-category-drawer-list {
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  gap: 7px 10px;
+}
+
+.newsletter-category-drawer-head h2 {
+  font-size: 23px;
+}
+
+.newsletter-category-drawer-item {
+  padding: 7px;
+}
+
+/* Let the document, not a clipped 100vh wrapper, provide vertical scrolling. */
+html:has(.newsletter-page),
+body:has(.newsletter-page),
+body:has(.newsletter-page) #root {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.newsletter-page {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+.newsletter-shell {
+  height: auto !important;
+  min-height: 100dvh !important;
+}
+
+@media (max-width: 700px) {
+  .newsletter-category-drawer {
+    max-height: none !important;
+    padding: 10px 11px;
+  }
+  .newsletter-category-drawer-list {
+    grid-template-columns: 1fr;
+    overflow: visible !important;
+  }
+}

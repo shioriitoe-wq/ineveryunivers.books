@@ -1,0 +1,425 @@
+.rich-text-editor {
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(215, 182, 110, .38);
+  border-radius: 7px;
+  background: rgba(7, 20, 42, .54);
+  color: #f1eee7;
+}
+.rich-text-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 9px;
+  border-bottom: 1px solid rgba(215, 182, 110, .32);
+  background: rgba(17, 36, 62, .92);
+}
+.rich-text-editor__toolbar button,
+.rich-text-editor__toolbar select {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid rgba(215, 182, 110, .36);
+  border-radius: 5px;
+  background: rgba(24, 43, 69, .94);
+  color: #eee7d8;
+  font: inherit;
+  cursor: pointer;
+}
+.rich-text-editor__toolbar button:hover,
+.rich-text-editor__toolbar select:hover {
+  background: rgba(43, 64, 91, .98);
+  border-color: rgba(224, 194, 124, .8);
+}
+.rich-text-editor__toolbar button:focus-visible,
+.rich-text-editor__toolbar select:focus-visible {
+  outline: 2px solid #e0c27c;
+  outline-offset: 2px;
+}
+.rich-text-editor__toolbar option { background: #10213a; color: #f1eee7; }
+.rich-text-editor__separator { width: 1px; height: 23px; margin: 0 3px; background: rgba(215, 182, 110, .35); }
+.rich-text-editor__content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 22px 24px;
+  outline: none;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  text-align: left;
+  background: rgba(5, 15, 32, .48);
+  color: #f4f0e7;
+  caret-color: #e0c27c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+.rich-text-editor__content:empty::before { content: attr(data-placeholder); color: rgba(220, 225, 235, .58); pointer-events: none; }
+.rich-text-editor__content p { margin: 0 0 1em; }
+.rich-text-editor__content h2,
+.rich-text-editor__content h3 { margin: 1.1em 0 .55em; color: #f0dfb9; line-height: 1.3; }
+.rich-text-editor__content a { color: #e0c27c; }
+.rich-text-editor__content blockquote { margin: 1em 0; padding: .2em 0 .2em 16px; border-left: 3px solid #c5a45e; color: #d7d5ce; }
+.rich-text-editor__content ul,
+.rich-text-editor__content ol { padding-left: 1.8em; margin: .7em 0 1em; }
+.rich-text-editor__content img { max-width: 100%; height: auto; vertical-align: middle; }
+.rich-text-editor__content img[style*="float"] { margin: .5em 1em .5em 0; }
+
+/* Formátování musí zůstat viditelné i v globálních stylech jednotlivých stránek. */
+.rich-text-editor__content em,
+.rich-text-editor__content i { font-style: italic !important; }
+.rich-text-editor__content strong,
+.rich-text-editor__content b { font-weight: 700 !important; }
+.rich-text-editor__content u { text-decoration: underline !important; }
+.rich-text-editor__content a { text-decoration: underline; cursor: pointer; }
+.rich-text-editor__content img { display: inline-block; max-width: 100%; height: auto; }
+.rich-text-editor__message { padding: 8px 12px; color: #f0d99f; font-size: 13px; }
+.rich-text-editor__dialog { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 18px; background: rgba(2, 8, 19, .72); }
+.rich-text-editor__dialog-card { display: grid; gap: 12px; width: min(440px, 100%); padding: 20px; border: 1px solid rgba(215,182,110,.65); border-radius: 10px; background: #10213a; color: #f1eee7; box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+.rich-text-editor__dialog-card h3 { margin: 0; color: #f0dfb9; font: 24px Georgia, serif; }
+.rich-text-editor__dialog-card label { display: grid; gap: 5px; font-size: 13px; }
+.rich-text-editor__dialog-card input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #68748a; border-radius: 5px; background: #071326; color: #fff; font: inherit; }
+.rich-text-editor__dialog-card button { padding: 9px 12px; border: 1px solid rgba(215,182,110,.55); border-radius: 5px; background: #1b3150; color: #f1e7d2; cursor: pointer; }
+.rich-text-editor__dialog-card button:disabled { opacity: .6; cursor: wait; }
+.rich-text-editor__dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
+.rich-text-editor__upload-divider { color: #9eacc2; text-align: center; font-size: 12px; }
+
+/* Výběr a ruční změna velikosti obrázku přímo v textu. */
+.rich-text-editor__content img.rich-text-editor__image-selected {
+  outline: 2px solid #d8b96f;
+  outline-offset: 3px;
+  cursor: nwse-resize;
+  resize: both;
+  overflow: hidden;
+  max-width: 100%;
+}
+.rich-text-editor__hint { color: #b9c3d1; font-size: 11px; padding: 3px 6px; }
+.rich-text-editor__crop-card { width: min(520px, 100%); max-height: min(90vh, 820px); overflow-y: auto; }
+.rich-text-editor__crop-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 180px;
+  max-height: 340px;
+  overflow: hidden;
+  border: 1px solid rgba(215,182,110,.45);
+  border-radius: 6px;
+  background: #071326;
+}
+.rich-text-editor__crop-preview img { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+.rich-text-editor__dialog-card select { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #68748a; border-radius: 5px; background: #071326; color: #fff; font: inherit; }
+.rich-text-editor__dialog-card input[type="range"] { padding: 0; accent-color: #c5a45e; }
+
+/* Canva-like selection frame and draggable corner handles. */
+.rich-text-editor { position: relative; overflow: visible; }
+.rich-text-editor__content img.rich-text-editor__image-selected {
+  outline: none;
+  cursor: default;
+}
+.rich-text-editor__image-controls {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.rich-text-editor__image-outline {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #8b5cf6;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9);
+  pointer-events: none;
+}
+.rich-text-editor__resize-handle {
+  position: absolute;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 2px solid #8b5cf6;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  pointer-events: auto;
+  touch-action: none;
+}
+.rich-text-editor__resize-handle--nw { left: 0; top: 0; transform: translate(-50%,-50%); cursor: nwse-resize; }
+.rich-text-editor__resize-handle--ne { right: 0; top: 0; transform: translate(50%,-50%); cursor: nesw-resize; }
+.rich-text-editor__resize-handle--sw { left: 0; bottom: 0; transform: translate(-50%,50%); cursor: nesw-resize; }
+.rich-text-editor__resize-handle--se { right: 0; bottom: 0; transform: translate(50%,50%); cursor: nwse-resize; }
+.rich-text-editor__image-toolbar {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  gap: 5px;
+  transform: translate(-50%, calc(-100% - 9px));
+  padding: 5px;
+  border: 1px solid rgba(215,182,110,.55);
+  border-radius: 8px;
+  background: #10213a;
+  box-shadow: 0 5px 18px rgba(0,0,0,.3);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.rich-text-editor__image-toolbar button {
+  padding: 5px 9px;
+  border: 1px solid rgba(215,182,110,.4);
+  border-radius: 5px;
+  background: #1b3150;
+  color: #f1e7d2;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.rich-text-editor__crop-help { margin: 0; color: #c4ccda; font-size: 13px; }
+.rich-text-editor__crop-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  overflow: hidden;
+  border: 2px solid #8b5cf6;
+  border-radius: 5px;
+  background: #071326;
+  cursor: grab;
+  touch-action: none;
+}
+.rich-text-editor__crop-preview.is-dragging { cursor: grabbing; }
+.rich-text-editor__crop-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+}
+.rich-text-editor__crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, transparent 33.15%, rgba(255,255,255,.6) 33.33%, transparent 33.5%, transparent 66.48%, rgba(255,255,255,.6) 66.66%, transparent 66.85%), linear-gradient(to bottom, transparent 33.15%, rgba(255,255,255,.6) 33.33%, transparent 33.5%, transparent 66.48%, rgba(255,255,255,.6) 66.66%, transparent 66.85%);
+}
+.rich-text-editor__content img.rich-text-editor__image-selected {
+  resize: none;
+  overflow: visible;
+}
+
+.rich-text-editor__image-toolbar select {
+  max-width: 150px;
+  padding: 5px 7px;
+  border: 1px solid rgba(215,182,110,.4);
+  border-radius: 5px;
+  background: #1b3150;
+  color: #f1e7d2;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.rich-text-editor__image-toolbar select option { background: #10213a; color: #f1e7d2; }
+.rich-text-editor__content img[style*="float: left"] { max-width: min(48%, 420px); }
+.rich-text-editor__content img[style*="float: right"] { max-width: min(48%, 420px); }
+.rich-text-editor__content::after { content: ""; display: block; clear: both; }
+
+/* Canva-like crop frame: long draggable bars on all four sides. */
+.rich-text-editor__crop-preview {
+  width: min(100%, 620px);
+  min-height: 0;
+  max-height: 420px;
+  margin: 8px auto;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #8b5cf6;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.9);
+}
+.rich-text-editor__crop-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rich-text-editor__crop-edge {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0,0,0,.45);
+  touch-action: none;
+}
+.rich-text-editor__crop-edge--top,
+.rich-text-editor__crop-edge--bottom {
+  left: 50%;
+  width: 64px;
+  height: 9px;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+.rich-text-editor__crop-edge--top { top: -5px; }
+.rich-text-editor__crop-edge--bottom { bottom: -5px; }
+.rich-text-editor__crop-edge--left,
+.rich-text-editor__crop-edge--right {
+  top: 50%;
+  width: 9px;
+  height: 64px;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+.rich-text-editor__crop-edge--left { left: -5px; }
+.rich-text-editor__crop-edge--right { right: -5px; }
+.rich-text-editor__crop-edge:hover { background: #e8ddff; }
+.rich-text-editor__content img.rich-text-editor__image-selected { cursor: grab; }
+.rich-text-editor__content img.rich-text-editor__image-selected:active { cursor: grabbing; }
+
+
+/* Kombinované ovládání obrázku: rohy = velikost, středy stran = ořez. */
+.rich-text-editor__crop-handle {
+  position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 6px;
+  background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4);
+  pointer-events: auto; touch-action: none;
+}
+.rich-text-editor__crop-handle--top,
+.rich-text-editor__crop-handle--bottom {
+  left: 50%; width: 58px; height: 8px; transform: translateX(-50%); cursor: ns-resize;
+}
+.rich-text-editor__crop-handle--top { top: -4px; }
+.rich-text-editor__crop-handle--bottom { bottom: -4px; }
+.rich-text-editor__crop-handle--left,
+.rich-text-editor__crop-handle--right {
+  top: 50%; width: 8px; height: 58px; transform: translateY(-50%); cursor: ew-resize;
+}
+.rich-text-editor__crop-handle--left { left: -4px; }
+.rich-text-editor__crop-handle--right { right: -4px; }
+.rich-text-editor__crop-handle:hover { background: #e8ddff; }
+
+
+/* Ovládání obrázků v textu: přetažení a přirozené mazání klávesnicí. */
+.rich-text-editor__content img { -webkit-user-drag: none; user-select: none; }
+.rich-text-editor__content img.rich-text-editor__image-selected { cursor: grab; }
+.rich-text-editor__content img.rich-text-editor__image-selected:active { cursor: grabbing; }
+
+/* Skutečný ořez: rám je viewport a obsah mimo něj je skrytý. */
+.rich-text-editor__content [data-editor-image-frame="true"] {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 0;
+  box-sizing: border-box;
+}
+.rich-text-editor__content [data-editor-image-frame="true"] > img {
+  position: absolute;
+  display: block;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: fill;
+}
+.rich-text-editor__image-outline {
+  border: 1px solid rgba(139, 92, 246, .8);
+  background: transparent;
+  pointer-events: none;
+}
+
+
+/* Sdílený výběr vlastních emoji – stejná sada jako v komentářích. */
+.rich-text-editor__emoji-wrap{position:relative;display:inline-flex;align-items:center}
+.rich-text-editor__emoji-picker{position:absolute;z-index:100;left:0;top:calc(100% + 8px);display:grid;grid-template-columns:repeat(6,34px);gap:4px;width:232px;max-height:230px;overflow:auto;padding:9px;border:1px solid #d5b87988;border-radius:10px;background:#101d33;box-shadow:0 12px 35px #0009}
+.rich-text-editor__emoji-picker button{width:34px;height:34px;display:grid;place-items:center;padding:4px;border:1px solid transparent;border-radius:6px;background:transparent;cursor:pointer}
+.rich-text-editor__emoji-picker button:hover{border-color:#d5b879;background:#d5b87922}
+.rich-text-editor__emoji-picker img{width:25px;height:25px;object-fit:contain}
+.iu-comment-inline-emoji{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:-.35em}
+
+
+/* Zvýrazněný informační panel v článku – stejná třída se používá i na webu. */
+.rich-text-editor__content blockquote.newsletter-note-panel {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 118px;
+  margin: 24px 0;
+  padding: 20px 26px;
+  border: 0;
+  border-left: 3px solid rgba(239, 196, 145, .92);
+  border-radius: 0;
+  color: #fff0ff;
+  background: linear-gradient(100deg, rgba(222, 167, 203, .20), rgba(169, 137, 199, .11) 72%, transparent);
+  box-shadow: -10px 0 24px -17px rgba(255, 218, 164, .95), 0 0 22px rgba(224, 158, 232, .12);
+  font-family: "Biro Script Plus", "Biro", "Caveat", cursive;
+  font-size: clamp(22px, 1.9vw, 29px);
+  font-style: normal;
+  line-height: 1.25;
+  text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 8px rgba(255,214,255,.78), 0 0 18px rgba(221,145,236,.58);
+}
+.rich-text-editor__content blockquote.newsletter-note-panel p { width: 100%; margin: 0; text-align: left; }
+.rich-text-editor__content [data-note-continuation="true"] { min-height: 1.75em; }
+
+
+/* Reliable, visible continuation line after an inserted editorial note panel. */
+.rich-text-editor__content p[data-note-continuation="true"] {
+  display: block;
+  position: relative;
+  min-height: 3.2em;
+  margin: 10px 0 18px;
+  padding: 8px 2px;
+  cursor: text;
+  pointer-events: auto;
+  line-height: 1.8;
+}
+.rich-text-editor__content p[data-note-continuation="true"]::after {
+  content: attr(data-placeholder);
+  display: inline;
+  color: rgba(224, 214, 231, .28);
+  pointer-events: none;
+}
+.rich-text-editor__content p[data-note-continuation="true"]:focus,
+.rich-text-editor__content p[data-note-continuation="true"]:focus-within {
+  outline: none;
+}
+.rich-text-editor__content blockquote.newsletter-note-panel,
+.rich-text-editor__content blockquote[data-newsletter-note="true"] {
+  font-family: "Biro", "Caveat", cursive !important;
+  font-style: normal !important;
+}
+.rich-text-editor__content blockquote.newsletter-note-panel > p,
+.rich-text-editor__content blockquote[data-newsletter-note="true"] > p {
+  font: inherit !important;
+  font-style: normal !important;
+}
+
+
+/* Reliable, visible continuation line after an inserted editorial note panel. */
+.rich-text-editor__content p[data-note-continuation="true"] {
+  display: block;
+  position: relative;
+  min-height: 3.2em;
+  margin: 10px 0 18px;
+  padding: 8px 2px;
+  cursor: text;
+  pointer-events: auto;
+  line-height: 1.8;
+}
+.rich-text-editor__content p[data-note-continuation="true"]::after {
+  content: attr(data-placeholder);
+  display: inline;
+  color: rgba(224, 214, 231, .28);
+  pointer-events: none;
+}
+.rich-text-editor__content p[data-note-continuation="true"]:focus,
+.rich-text-editor__content p[data-note-continuation="true"]:focus-within {
+  outline: none;
+}
+.rich-text-editor__content blockquote.newsletter-note-panel,
+.rich-text-editor__content blockquote[data-newsletter-note="true"],
+.rich-text-editor__content blockquote:has(> h3) {
+  font-family: "Biro", "Caveat", cursive !important;
+  font-style: normal !important;
+}
+.rich-text-editor__content blockquote.newsletter-note-panel > h3,
+.rich-text-editor__content blockquote[data-newsletter-note="true"] > h3,
+.rich-text-editor__content blockquote:has(> h3) > h3 {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  font: inherit !important;
+  font-style: normal !important;
+  font-weight: 400;
+  text-align: left;
+}

@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 SUPPORTED_EVENTS = {
     "registration", "login", "private_message", "video_play", "soundtrack_play",
     "chapter_read", "comment_created", "post_created", "reaction_received",
-    "section_visit", "page_visit", "secret_found", "lyrics_opened",
+    "section_visit", "page_visit", "secret_found", "site_visit", "lyrics_opened",
     "soundtrack_download", "playlist_created", "video_download", "character_view",
     "poll_vote", "character_defended", "questionnaire_completed",
     "special_event_joined", "creative_challenge_joined", "theory_created",

@@ -2449,3 +2449,14 @@
 .iu-comment-drawer.newsletter-comments-drawer .iu-comment-richtext {
   border-color: rgba(231, 205, 151, .30) !important;
 }
+
+
+/* Odesílací tlačítko vedle počtu znaků – bez překrytí dekorací vpravo. */
+.iu-comment-composer-footer {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+.iu-comment-composer-footer > button {
+  margin-left: 0 !important;
+  flex: 0 0 auto;
+}

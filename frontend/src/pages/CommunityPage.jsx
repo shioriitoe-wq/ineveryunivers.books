@@ -16,18 +16,12 @@ function characterPath(bookId) {
   return bookPath(bookId);
 }
 
-const news = [
-  { category: "KAPITOLA", title: "Nová kapitola už brzy", text: "Podívejte se, co nového se chystá v našich příbězích.", action: "ZJISTIT VÍCE", tone: "rose", image: "sunset" },
-  { category: "ZE ZÁKULISÍ", title: "Nahlédněte do našeho světa", text: "Novinky, fotografie a malé střípky z tvorby.", action: "PROHLÉDNOUT", tone: "sage", image: "books" },
-  { category: "AKTUALITA", title: "Pomozte nám s novým webem", text: "Vaše názory a nápady nám pomohou posunout komunitu dál.", action: "VYJÁDŘIT SE", tone: "gold", image: "flowers" },
-];
-
 const panels = [
-  { icon: "comments", title: "Komentáře", description: "Podělte se o své názory, teorie a oblíbené momenty.", tone: "rose", number: "01" },
-  { icon: "fans", title: "Fanoušci", description: "Poznejte komunitu lidí, kteří milují naše příběhy stejně jako vy.", tone: "gold", number: "02" },
-  { icon: "updates", title: "Co se děje", description: "Novinky, zákulisí, fotografie, videa a všechno, co sdílíme.", tone: "sage", number: "03" },
+  { icon: "comments", title: "Hvězdný šum", description: "Podělte se o své názory, teorie a oblíbené momenty.", tone: "rose", number: "01" },
+  { icon: "fans", title: "Všechny mozkové buňky", description: "Poznejte komunitu lidí, kteří milují naše příběhy stejně jako vy.", tone: "gold", number: "02" },
+  { icon: "updates", title: "Zápisky z vesmíru", description: "Novinky, zákulisí, fotografie, videa a všechno, co sdílíme.", tone: "sage", number: "03" },
   { icon: "calendar", title: "Kalendář", description: "Sledujte, co chystáme a kdy vychází nové kapitoly.", tone: "blue", number: "04" },
-  { icon: "survey", title: "Dotazníky", description: "Řekněte nám, co si myslíte. Vaše zpětná vazba je důležitá.", tone: "lilac", number: "05" },
+  { icon: "survey", title: "Dotazníky a anketa", description: "Řekněte nám, co si myslíte. Vaše zpětná vazba je důležitá.", tone: "lilac", number: "05" },
   { icon: "universe", title: "Universe", description: "Nové možnosti a zážitky ze světa InEveryUniverse.", tone: "peach", number: "06", inactive: true },
 ];
 
@@ -46,6 +40,7 @@ function CommunityPanelIcon({ name }) {
 
 function CommunityPage() {
   const [dailyQuote, setDailyQuote] = useState(null);
+  const [news, setNews] = useState([]);
   const [quoteLoading, setQuoteLoading] = useState(true);
   const [quoteError, setQuoteError] = useState("");
   const [favoriteBusy, setFavoriteBusy] = useState(false);
@@ -58,6 +53,18 @@ function CommunityPage() {
   };
 
   const userToken = () => sessionStorage.getItem("userToken");
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/newsletter/articles`)
+      .then((response) => response.json().then((data) => ({ response, data })))
+      .then(({ response, data }) => {
+        if (!response.ok) throw new Error(data.message || "Novinky se nepodařilo načíst.");
+        if (active) setNews(Array.isArray(data.articles) ? data.articles.slice(0, 6) : []);
+      })
+      .catch(() => { if (active) setNews([]); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -182,23 +189,26 @@ function CommunityPage() {
           <aside className="community-v2-news">
           <div className="community-v2-news-window">
             <div className="community-v2-news-track">
-              {[...news, ...news].map((item, index) => (
-                <article className={`community-v2-news-item ${item.tone}`} key={`${item.title}-${index}`}>
-                  <div className={`community-v2-news-image image-${item.image}`} aria-hidden="true">
-                    <span>{item.image === "sunset" ? "☼" : item.image === "books" ? "✧" : "❀"}</span>
-                  </div>
-                  <div className="community-v2-news-copy">
-                    <span className="community-v2-tag">{item.category}</span>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                    <span className="community-v2-news-action">{item.action} →</span>
-                  </div>
-                  <span className="community-v2-news-dot" />
-                </article>
-              ))}
+              {news.length ? [...news, ...news].map((item, index) => {
+                const tone = ["rose", "sage", "gold"][index % 3];
+                return (
+                  <Link to={`/community/newsletter/${item.slug}`} className={`community-v2-news-item ${tone}`} key={`${item.id}-${index}`}>
+                    <div className={`community-v2-news-image image-${item.cover_class || "books"}`} aria-hidden="true">
+                      {item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <span>✧</span>}
+                    </div>
+                    <div className="community-v2-news-copy">
+                      <span className="community-v2-tag">{item.category}</span>
+                      <h3>{item.title}</h3>
+                      <p>{item.excerpt}</p>
+                      <span className="community-v2-news-action">PROHLÉDNOUT →</span>
+                    </div>
+                    <span className="community-v2-news-dot" />
+                  </Link>
+                );
+              }) : <p className="community-v2-news-empty">Nové zápisky se tu objeví už brzy.</p>}
             </div>
           </div>
-          <button type="button" className="community-v2-all-news">ZOBRAZIT VŠECHNY NOVINKY <span>⌄</span></button>
+          <Link to="/community/newsletter" className="community-v2-all-news">ZOBRAZIT VŠECHNY NOVINKY <span>⌄</span></Link>
           </aside>
         </div>
 
@@ -211,9 +221,9 @@ function CommunityPage() {
                 <p>{panel.description}</p>
                 {panel.inactive ? <span className="community-v2-panel-status">PŘIPRAVUJEME</span> : <span className="community-v2-panel-arrow">→</span>}
               </>;
-              return panel.title === "Fanoušci" ? (
+              return panel.icon === "fans" ? (
                 <Link to="/community/fans" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
-              ) : panel.title === "Co se děje" ? (
+              ) : panel.icon === "updates" ? (
                 <Link to="/community/newsletter" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
               ) : (
                 <article className={`community-v2-panel ${panel.tone} ${panel.inactive ? "is-inactive" : ""}`} key={panel.title}>{content}</article>

@@ -1,0 +1,8 @@
+/* Import this file on the public chapter page so stored editor formatting is visible. */
+.chapter-text em,
+.chapter-text i { font-style: italic !important; }
+.chapter-text strong,
+.chapter-text b { font-weight: 700 !important; }
+.chapter-text u { text-decoration: underline !important; }
+.chapter-text a { text-decoration: underline; }
+.chapter-text img { max-width: 100%; height: auto; }

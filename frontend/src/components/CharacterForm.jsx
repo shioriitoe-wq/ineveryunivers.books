@@ -16,6 +16,7 @@ import {
   addCharacter,
 } from "../services/charactersService";
 import DragonflyLoader from "./DragonflyLoader";
+import SharedRichTextEditor from "./RichTextEditor";
 
 
 /* =========================================================
@@ -581,7 +582,7 @@ function VideoPicker({
    RICH TEXT EDITOR
    ========================================================= */
 
-function RichTextEditor({
+function LegacyRichTextEditor({
   value,
   onChange,
 }) {
@@ -2232,7 +2233,7 @@ function CharacterForm({
             </label>
 
 
-            <RichTextEditor
+            <SharedRichTextEditor
               value={contentHtml}
               onChange={
                 setContentHtml

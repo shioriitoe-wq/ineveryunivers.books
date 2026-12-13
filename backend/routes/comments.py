@@ -34,11 +34,25 @@ class _CommentSanitizer(HTMLParser):
             attrs = dict(attrs)
             raw_style = (attrs.get("style") or "")
             safe_styles = []
-            color_match = re.search(r"(?:^|;)\s*color\s*:\s*(#[0-9a-fA-F]{3,8})\s*(?:;|$)", raw_style)
+            color_match = re.search(
+                r"(?:^|;)\s*color\s*:\s*(#[0-9a-fA-F]{3,8}|rgb\([^;]*\))\s*(?:;|$)",
+                raw_style,
+                re.I,
+            )
             weight_match = re.search(r"(?:^|;)\s*font-weight\s*:\s*(normal|bold|[6-9]00)\s*(?:;|$)", raw_style, re.I)
             italic_match = re.search(r"(?:^|;)\s*font-style\s*:\s*(normal|italic|oblique)\s*(?:;|$)", raw_style, re.I)
             if color_match:
-                safe_styles.append(f"color:{color_match.group(1)}")
+                candidate = color_match.group(1)
+                rgb_match = re.fullmatch(
+                    r"rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)",
+                    candidate,
+                    re.I,
+                )
+                if candidate.startswith("#"):
+                    safe_styles.append(f"color:{candidate}")
+                elif rgb_match and all(0 <= int(channel) <= 255 for channel in rgb_match.groups()):
+                    red, green, blue = (int(channel) for channel in rgb_match.groups())
+                    safe_styles.append(f"color:rgb({red}, {green}, {blue})")
             if weight_match:
                 safe_styles.append(f"font-weight:{weight_match.group(1)}")
             if italic_match:
@@ -126,8 +140,11 @@ def _resource_is_accessible(cursor, resource_type, resource_id, user_id):
     if resource_type == "soundtrack_home":
         return int(resource_id) == 1 and resource_is_accessible(cursor, "section:soundtrack", user_id)
     if resource_type == "newsletter_article":
-        # Newsletter articles currently use stable IDs from the frontend seed data.
-        return int(resource_id) > 0
+        cursor.execute(
+            "SELECT id FROM newsletter_articles WHERE id = ? AND status = 'published'",
+            (resource_id,),
+        )
+        return bool(cursor.fetchone())
     if resource_type == "track":
         cursor.execute("SELECT id, published FROM music_tracks WHERE id = ?", (resource_id,))
         track = cursor.fetchone()

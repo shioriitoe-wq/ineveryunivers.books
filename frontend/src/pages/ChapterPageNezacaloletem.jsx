@@ -9,6 +9,7 @@ import {
 
 import BookAccessGate from "../components/BookAccessGate";
 import "./ChapterPageNezacaloletem.css";
+import "./ChapterRichTextDisplay.css";
 
 import libraryLogo from "../assets/images/library-logo.png";
 

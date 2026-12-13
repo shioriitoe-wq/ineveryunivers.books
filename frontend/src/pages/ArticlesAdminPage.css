@@ -1,0 +1,95 @@
+.articles-admin{color:#e9e2d4;min-width:0}.articles-admin-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px}.articles-admin-kicker,.articles-admin-editor-head>div>span,.articles-admin-list-head>div>span{color:#d5b879;font-size:9px;letter-spacing:2px}.articles-admin-intro h2{margin:5px 0;color:#f0dfbd;font:34px 'Cormorant Garamond',serif}.articles-admin-intro p{margin:0;color:#aebbd0;font-size:12px}.articles-admin-new,.articles-admin-actions button{border:1px solid #d5b879;border-radius:8px;padding:11px 16px;background:linear-gradient(120deg,#b18b51,#e1c78f);color:#101728;font-weight:600;cursor:pointer}.articles-admin-message{margin:0 0 16px;padding:11px 14px;border:1px solid #c6a56866;border-radius:8px;font-size:13px}.articles-admin-message.is-error{color:#ffc1c1;background:#7d252522}.articles-admin-message.is-success{color:#d6edcf;background:#315d3b33}.articles-admin-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:18px;align-items:start}.articles-admin-editor,.articles-admin-list{min-width:0;padding:18px;border:1px solid #c6a56855;border-radius:12px;background:rgba(12,26,48,.75)}.articles-admin-editor-head,.articles-admin-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.articles-admin-editor-head h3,.articles-admin-list-head h3{margin:3px 0 0;color:#f0dfbd;font:25px 'Cormorant Garamond',serif}.articles-admin-editor-head select,.articles-admin-list-head select,.articles-admin-field input,.articles-admin-field textarea,.articles-admin-field select{width:100%;min-width:0;border:1px solid #bca16c66;border-radius:7px;padding:10px 11px;background:#09172b;color:#eee8da;font:13px Inter,Arial,sans-serif;box-sizing:border-box}.articles-admin-editor-head select{width:auto}.articles-admin-field{display:flex;flex-direction:column;gap:6px;margin:0 0 13px;color:#d9c89f;font-size:11px;letter-spacing:.3px}.articles-admin-field input:focus,.articles-admin-field textarea:focus,.articles-admin-field select:focus{outline:1px solid #d5b879;border-color:#d5b879}.articles-admin-field textarea{resize:vertical;line-height:1.5}.articles-admin-fields-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.articles-admin-placements{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 17px;padding:11px 12px;border:1px solid #bca16c44;border-radius:8px}.articles-admin-placements legend{padding:0 6px;color:#d9c89f;font-size:11px}.articles-admin-placements label{display:flex;align-items:center;gap:7px;color:#c9d1df;font-size:12px}.articles-admin-placements input{accent-color:#d5b879}.articles-admin-body-label{display:flex;justify-content:space-between;gap:12px;margin:18px 0 8px;color:#d9c89f;font-size:12px}.articles-admin-body-label small{color:#94a3b8}.articles-admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.articles-admin-actions button:disabled{opacity:.6;cursor:wait}.articles-admin-actions button.is-secondary{background:transparent;color:#d5b879}.articles-admin-list{position:sticky;top:15px}.articles-admin-list-head select{width:auto;max-width:130px;padding:8px}.articles-admin-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid #bca16c2b}.articles-admin-row-main{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 8px;border:0;background:transparent;color:#e9e2d4;text-align:left;cursor:pointer}.articles-admin-row-main strong{max-width:100%;overflow-wrap:anywhere;font:600 17px 'Cormorant Garamond',serif}.articles-admin-row-main small{color:#9eabc0;font-size:10px}.articles-admin-row.is-active{background:#d5b87912}.articles-admin-status{padding:3px 7px;border-radius:20px;font-size:9px}.status-published{background:#496d4a55;color:#c9e6c6}.status-draft{background:#a17b3255;color:#f0d99c}.status-archived{background:#64748b55;color:#cbd5e1}.articles-admin-archive{width:32px;height:32px;border:1px solid #bca16c44;border-radius:7px;background:transparent;color:#d6bd8b;cursor:pointer}.articles-admin-archive:disabled{opacity:.3;cursor:default}.articles-admin-empty{padding:20px 8px;color:#9eabc0;font-size:12px;line-height:1.6}@media(max-width:900px){.articles-admin-layout{grid-template-columns:1fr}.articles-admin-list{position:static;order:-1}}@media(max-width:600px){.articles-admin-intro{align-items:flex-start;flex-direction:column}.articles-admin-fields-two{grid-template-columns:1fr}.articles-admin-editor,.articles-admin-list{padding:12px}.articles-admin-body-label{flex-direction:column;gap:3px}}
+
+/* Cover artwork editor: full source image remains movable until final export. */
+.articles-admin-cover-preview{position:relative;display:flex;align-items:center;justify-content:center;min-height:170px;aspect-ratio:1600/360;overflow:hidden;border:1px solid #d8c1e6;border-radius:16px;background-position:center;background-size:cover;background-repeat:no-repeat;box-shadow:0 0 22px rgba(211,166,235,.22)}
+.articles-admin-cover-preview>span{position:relative;z-index:2;display:block;width:100%;padding:12px 3%;color:#fff7ff;text-align:center;font:clamp(28px,4vw,54px)/1.05 'Biro Script Plus','Segoe Print',cursive;letter-spacing:.015em;text-shadow:0 0 2px #fff,0 0 9px #f7c8ff,0 0 19px rgba(237,151,226,.95),0 0 34px rgba(177,144,255,.55);background:transparent;border:0;border-radius:0;box-shadow:none;pointer-events:none}
+.articles-admin-cover-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.articles-admin-file-button,.articles-admin-cover-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border:1px solid #d5b879;border-radius:9px;background:linear-gradient(120deg,#b18b51,#e1c78f);color:#101728;font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.articles-admin-file-button input{display:none}
+.articles-admin-cover-actions button.is-secondary{background:transparent;color:#d5b879}
+.articles-admin-cropper{margin-top:12px;padding:15px;border:1px solid #bca16c55;border-radius:12px;background:rgba(4,14,29,.55)}
+.articles-admin-cropper>p{margin:0 0 12px;color:#cbd5e1;font-size:13px}
+.articles-admin-crop-frame{position:relative;width:100%;aspect-ratio:1600/360;min-height:150px;overflow:hidden;border:1px solid rgba(237,213,245,.75);border-radius:12px;background:#1a1025;touch-action:none;cursor:grab}
+.articles-admin-crop-frame:active{cursor:grabbing}
+.articles-admin-crop-frame>img{position:absolute;left:50%;top:50%;max-width:none;object-fit:fill;user-select:none;pointer-events:none}
+.articles-admin-crop-frame>span{position:absolute;z-index:2;right:10px;bottom:10px;padding:6px 9px;border-radius:5px;background:rgba(9,12,25,.72);color:#fff;font:9px Inter,Arial,sans-serif;letter-spacing:2px;pointer-events:none}
+.articles-admin-zoom{display:flex;align-items:center;gap:12px;margin-top:12px;color:#d9c89f;font-size:12px}
+.articles-admin-zoom input{flex:1;accent-color:#d5b879}
+.articles-admin-tags{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 8px}
+.articles-admin-tags>span{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #c6a56866;border-radius:20px;background:#d5b87918;color:#eee8da;font-size:12px}
+.articles-admin-tags>span button{border:0;background:transparent;color:#e8c98c;font-size:17px;cursor:pointer}
+.articles-admin-tags-field small{color:#94a3b8;font-size:10px}
+@font-face{font-family:'Biro Script Plus';src:url('../assets/fonts/biro-script-plus.woff2') format('woff2'),url('../assets/fonts/biro-script-plus.woff') format('woff');font-display:swap}
+
+
+/* The crop workspace, admin preview and public cover must share one geometry. */
+.articles-admin-cover-preview,
+.articles-admin-crop-frame {
+  width: 100%;
+  min-height: 0 !important;
+  aspect-ratio: 1600 / 360;
+}
+.articles-admin-cover-preview {
+  background-size: 100% 100%;
+}
+
+
+/* Kompaktní obálka: stejný poměr v editoru, ořezu i na veřejné stránce. */
+.articles-admin-cover-preview,
+.articles-admin-crop-frame {
+  width: 100%;
+  aspect-ratio: 1600 / 360 !important;
+  min-height: 0 !important;
+}
+.articles-admin-cover-preview {
+  max-height: 230px;
+}
+.articles-admin-crop-frame {
+  max-height: 230px;
+}
+
+/* Knihovna výchozích obálek a vazba článku na skutečnou strukturu knih. */
+.articles-admin-cover-library{margin:0 0 20px;padding:14px 16px;border:1px solid #c6a56866;border-radius:12px;background:rgba(12,26,48,.72)}
+.articles-admin-cover-library>summary{color:#ecd7a8;font:600 18px 'Cormorant Garamond',serif;cursor:pointer}
+.articles-admin-cover-library>p{color:#aebbd0;font-size:12px;line-height:1.6}
+.articles-admin-cover-library-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.articles-admin-cover-library-actions>button{min-height:42px;padding:10px 16px;border:1px solid #d5b879;border-radius:9px;background:linear-gradient(120deg,#b18b51,#e1c78f);color:#101728;font-weight:600;cursor:pointer}
+.articles-admin-cover-library-actions>button:disabled{opacity:.5;cursor:not-allowed}
+.articles-admin-cover-hint{display:block;margin:7px 0 12px;color:#aebbd0;font-size:11px;line-height:1.5}
+.articles-admin-book-link{margin:0 0 14px;padding:12px;border:1px solid #c6a56855;border-radius:9px;background:rgba(4,14,29,.38)}
+.articles-admin-book-link small{display:block;color:#aebbd0;font-size:11px;line-height:1.5}
+.articles-admin-cover-library-target{margin:8px 0 12px;padding:9px 11px;border:1px solid #c6a56844;border-radius:8px;background:rgba(213,184,121,.07);color:#d9c89f;font-size:12px}
+.articles-admin-cover-library-target strong{color:#f0dfbd}
+.articles-admin-default-cropper{margin-top:14px}
+
+
+/* Výchozí obálky rubrik/knih/svazků: přesný poměr miniatur v levém pohyblivém seznamu.
+   Hlavní obálka článku zůstává široká 1600 × 360. */
+.articles-admin-default-cropper .articles-admin-default-crop-frame {
+  aspect-ratio: 16 / 10 !important;
+  width: 100%;
+  min-height: 0 !important;
+  max-height: none;
+}
+
+/* Persistent default-cover preview: always show the last saved database value. */
+.articles-admin-default-cover-saved {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid rgba(222, 194, 139, .28);
+  border-radius: 14px;
+  background: rgba(5, 17, 36, .34);
+}
+.articles-admin-default-cover-saved img {
+  display: block;
+  width: min(100%, 520px);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(222, 194, 139, .35);
+}
+
+
+/* Redakční panel poznámky je dostupný přímo v nástrojové liště editoru. */

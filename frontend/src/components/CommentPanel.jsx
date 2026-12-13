@@ -136,6 +136,9 @@ function renderSafeHtml(html = "") {
       const style = {};
       if (/^#[0-9a-f]{3,8}$/i.test(color) || /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(color)) {
         style.color = color;
+        // Theme rules set -webkit-text-fill-color on the comment body.
+        // Set it on the colored span too, otherwise the inherited theme fill wins.
+        style.WebkitTextFillColor = color;
       }
       const weight = node.style.fontWeight || "";
       if (/^(normal|bold|[6-9]00)$/i.test(weight)) style.fontWeight = weight;
@@ -226,18 +229,25 @@ function CommentEditor({ value, onChange, placeholder, maxLength = 3000, submitL
     const range = restoreSelection();
     if (!range || !editor.contains(range.commonAncestorContainer)) return;
 
-    // Apply bold formatting with DOM ranges instead of execCommand.
-    if (command === "bold") {
+    // Bold and italic use DOM ranges so the selection survives toolbar clicks.
+    if (command === "bold" || command === "italic") {
       const selection = window.getSelection();
       const startNode = range.startContainer.nodeType === Node.ELEMENT_NODE
         ? range.startContainer
         : range.startContainer.parentElement;
       const styledNode = startNode?.closest?.("strong, b, em, i, span") || startNode;
       const computed = styledNode ? window.getComputedStyle(styledNode) : null;
-      const isActive = Boolean(computed && (computed.fontWeight === "bold" || Number(computed.fontWeight) >= 600));
+      const isActive = command === "bold"
+        ? Boolean(computed && (computed.fontWeight === "bold" || Number(computed.fontWeight) >= 600))
+        : Boolean(computed && computed.fontStyle !== "normal");
 
-      const wrapper = document.createElement(isActive ? "span" : "strong");
-      if (isActive) wrapper.style.fontWeight = "normal";
+      const wrapper = document.createElement(
+        command === "bold" ? (isActive ? "span" : "strong") : (isActive ? "span" : "em")
+      );
+      if (isActive) {
+        if (command === "bold") wrapper.style.fontWeight = "normal";
+        else wrapper.style.fontStyle = "normal";
+      }
 
       if (range.collapsed) {
         // Insert a zero-width anchor carrying the selected typing style.
@@ -266,10 +276,34 @@ function CommentEditor({ value, onChange, placeholder, maxLength = 3000, submitL
       return;
     }
 
-    // Color formatting remains native, but selection is explicitly restored.
+    // Wrap the selected text in a real colored span. Avoid execCommand("foreColor"),
+    // which may create legacy FONT markup that the comment sanitizer strips.
     if (command === "foreColor") {
-      document.execCommand("styleWithCSS", false, true);
-      document.execCommand("foreColor", false, commandValue);
+      const safeColor = String(commandValue || "");
+      if (!/^#[0-9a-f]{6}$/i.test(safeColor)) return;
+      const selection = window.getSelection();
+      const wrapper = document.createElement("span");
+      wrapper.style.color = safeColor;
+
+      if (range.collapsed) {
+        const marker = document.createTextNode("\u200B");
+        wrapper.appendChild(marker);
+        range.insertNode(wrapper);
+        const next = document.createRange();
+        next.setStart(marker, 1);
+        next.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(next);
+        savedRangeRef.current = next.cloneRange();
+      } else {
+        wrapper.appendChild(range.extractContents());
+        range.insertNode(wrapper);
+        const next = document.createRange();
+        next.selectNodeContents(wrapper);
+        selection.removeAllRanges();
+        selection.addRange(next);
+        savedRangeRef.current = next.cloneRange();
+      }
       emitEditorValue();
     }
   };
@@ -312,6 +346,9 @@ function CommentEditor({ value, onChange, placeholder, maxLength = 3000, submitL
         <button type="button" title="Tučně" aria-label="Tučně"
           onMouseDown={(event) => { saveSelection(); event.preventDefault(); }}
           onClick={() => format("bold")}><strong>B</strong></button>
+        <button type="button" title="Kurzíva" aria-label="Kurzíva"
+          onMouseDown={(event) => { saveSelection(); event.preventDefault(); }}
+          onClick={() => format("italic")}><em>I</em></button>
         <label className="iu-comment-color-control" title="Barva textu" aria-label="Barva textu">
           <span>A</span>
           <input type="color" value={color}

@@ -5,6 +5,7 @@ import {
   addCharacter,
 } from "../services/charactersService";
 import DragonflyLoader from "./DragonflyLoader";
+import SharedRichTextEditor from "./RichTextEditor";
 
 /* =========================================================
    AEIL – POZADÍ KAPITOL
@@ -757,7 +758,7 @@ function ChapterBackgroundPicker({ value, onChange }) {
    RICH TEXT EDITOR
 ========================================================= */
 
-function RichTextEditor({ value, onChange }) {
+function LegacyRichTextEditor({ value, onChange }) {
   const editorRef = useRef(null);
 
   useEffect(() => {
@@ -1366,7 +1367,7 @@ function AEILCharacterForm({
             >
               Popis
             </label>
-            <RichTextEditor
+            <SharedRichTextEditor
               value={contentHtml}
               onChange={setContentHtml}
             />

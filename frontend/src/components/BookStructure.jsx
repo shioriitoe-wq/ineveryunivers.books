@@ -291,7 +291,13 @@ function BookStructure({ book }) {
   const visibleChapters = chapters.filter((chapter) => {
     if (Number(chapter.book_id) !== Number(book.id)) return false;
     if (selectedPartId) {
-      return Number(chapter.part_id) === Number(selectedPartId);
+      // Also surface published/concept chapters that were saved without a
+      // structure assignment, so they can be opened and assigned instead of
+      // becoming invisible in the selected part.
+      return (
+        Number(chapter.part_id) === Number(selectedPartId) ||
+        (chapter.part_id == null && chapter.volume_id == null)
+      );
     }
     if (selectedVolumeId) {
       return (
@@ -567,8 +573,10 @@ function BookStructure({ book }) {
       chapter.volume_id ?? selectedVolumeId ?? ""
     );
 
+    // Keep the chapter's actual saved structure. Do not silently assign the
+    // currently selected part when an existing chapter has no part_id.
     setChapterPartId(
-      chapter.part_id ?? selectedPartId ?? ""
+      chapter.part_id ?? ""
     );
 
     setChapterContent(
@@ -615,6 +623,18 @@ function BookStructure({ book }) {
         return;
       }
 
+      // When creating a chapter from inside a selected structure node, use
+      // that node as a fallback. React state updates from handleNewChapter
+      // are asynchronous, so chapterPartId/chapterVolumeId can briefly still
+      // be empty even though the user is already inside the selected part.
+      // When editing, preserve the chapter's explicitly loaded assignment.
+      const effectiveVolumeId = editingChapterId
+        ? chapterVolumeId
+        : (chapterVolumeId || selectedVolumeId || "");
+      const effectivePartId = editingChapterId
+        ? chapterPartId
+        : (chapterPartId || selectedPartId || "");
+
       const data = {
         number:
           chapterNumber === ""
@@ -625,14 +645,14 @@ function BookStructure({ book }) {
 
         volume_id:
           book.uses_volumes &&
-          chapterVolumeId !== ""
-            ? Number(chapterVolumeId)
+          effectiveVolumeId !== ""
+            ? Number(effectiveVolumeId)
             : null,
 
         part_id:
           book.uses_parts &&
-          chapterPartId !== ""
-            ? Number(chapterPartId)
+          effectivePartId !== ""
+            ? Number(effectivePartId)
             : null,
 
         content_html: chapterContent,

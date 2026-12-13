@@ -963,3 +963,60 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
     padding-top: 16px;
   }
 }
+
+
+/* V8: slightly larger community circles and a subtle upward heading adjustment. */
+@media (min-width: 701px) {
+  .community-v2-page-title {
+    transform: translateY(-9px);
+  }
+
+  .community-v2-join-banner-top {
+    translate: 0 -9px;
+  }
+
+  .community-v2-panel {
+    width: min(100%, 38vh);
+  }
+}
+
+@media (max-height: 760px) and (min-width: 701px) {
+  .community-v2-panel {
+    width: min(100%, 34vh);
+  }
+}
+
+
+/* V9: keep interactive community controls above decorative/background layers. */
+.community-v2-main {
+  position: relative;
+  z-index: 2;
+}
+.community-v2-sidebar {
+  position: relative;
+  z-index: 3;
+}
+.community-v2-join-banner-top,
+.community-v2-panel-link,
+.community-v2-quote-card-link,
+.community-v2-quote-heart {
+  pointer-events: auto;
+}
+.community-v2-panel-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* Article cards are links to the live editorial records. */
+.community-v2-news-item { color: inherit; text-decoration: none; }
+.community-v2-news-item:hover .community-v2-news-copy h3 { text-shadow: 0 0 10px rgba(255,255,255,.55); }
+.community-v2-news-image.image-picnic { background: linear-gradient(145deg,#d9b8cb,#66536e 58%,#344b4b); }
+.community-v2-news-image.image-book { background: radial-gradient(circle at 50% 35%,#d5b5d4,#30253d 70%); }
+.community-v2-news-image.image-music { background: linear-gradient(145deg,#b79acb,#4b426f 60%,#24253d); }
+.community-v2-news-image.image-video { background: linear-gradient(145deg,#d6b28b,#735d69 60%,#303447); }
+.community-v2-news-image.image-community { background: linear-gradient(145deg,#c7c69d,#647c71 60%,#344e4b); }
+.community-v2-all-news { text-decoration: none; }
+.community-v2-news-empty { margin: auto; padding: 18px; color: #777b69; text-align: center; font: italic 16px "Cormorant Garamond",serif; }
+
+.community-v2-news-image{position:relative;background-size:cover;background-position:center;}
+.community-v2-news-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}

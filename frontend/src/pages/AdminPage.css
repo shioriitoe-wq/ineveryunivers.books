@@ -47,3 +47,77 @@
 @media (max-width: 600px) {
   .iu-admin-card-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Redakční systém – vnitřní navigace agend */
+.iu-editor-section-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1050px;
+  margin: 8px auto 4px;
+}
+.iu-editor-section-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 170px;
+  padding: 22px;
+  border: 1px solid #c6a56866;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(26,43,73,.92), rgba(10,20,40,.96));
+  color: #eee5d4;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+  animation: iu-card-in .4s both;
+  animation-delay: var(--card-delay, 0ms);
+}
+.iu-editor-section-card:hover {
+  transform: translateY(-3px);
+  border-color: #e1c27e;
+  box-shadow: 0 12px 30px #0005, 0 0 22px #d3b36a18;
+}
+.iu-editor-section-icon {
+  color: #dfc17d;
+  font: 30px 'Cormorant Garamond', Georgia, serif;
+}
+.iu-editor-section-title {
+  margin-top: 10px;
+  color: #f1e2c4;
+  font: 600 23px 'Cormorant Garamond', Georgia, serif;
+}
+.iu-editor-section-desc {
+  margin-top: 6px;
+  color: #aebbd0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.iu-editor-section-action {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 16px;
+  color: #d4b879;
+  font-size: 11px;
+  letter-spacing: .5px;
+}
+.iu-admin-workspace .admin-page {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.iu-admin-workspace .admin-header {
+  display: none;
+}
+.iu-admin-workspace .admin-book-selector,
+.iu-admin-workspace .admin-book-form,
+.iu-admin-workspace .admin-workspace {
+  max-width: none;
+}
+@media (max-width: 650px) {
+  .iu-editor-section-grid { grid-template-columns: 1fr; }
+  .iu-editor-section-card { min-height: 145px; }
+}

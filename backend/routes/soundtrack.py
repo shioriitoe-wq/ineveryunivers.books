@@ -582,10 +582,16 @@ def admin_upload_media_file():
             "folder": "volume-covers",
             "max_size": 5 * 1024 * 1024,
         },
+        "editor_image": {
+            "extensions": {".jpg", ".jpeg", ".png", ".webp", ".gif"},
+            "mimetypes": {"image/jpeg", "image/png", "image/webp", "image/gif"},
+            "folder": "inline-images",
+            "max_size": 8 * 1024 * 1024,
+        },
     }
 
     if file_type not in allowed_types:
-        return jsonify({"message": "Typ musí být audio, cover, book_cover nebo volume_cover."}), 400
+        return jsonify({"message": "Typ musí být audio, cover, book_cover, volume_cover nebo editor_image."}), 400
 
     config = allowed_types[file_type]
     extension = Path(uploaded_file.filename).suffix.lower()
@@ -606,7 +612,7 @@ def admin_upload_media_file():
 
     supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
     supabase_key = os.getenv("SUPABASE_SECRET_KEY", "")
-
+    supabase_api_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     if not supabase_url or not supabase_key:
         return jsonify({"message": "Úložiště není nakonfigurováno."}), 500
 
@@ -618,12 +624,29 @@ def admin_upload_media_file():
                             "url": stored_value, "path": object_path, "type": file_type}), 201
 
         upload_url = f"{supabase_url}/storage/v1/object/ineveryunivers-media/{object_path}"
-        response = requests.post(upload_url, headers={
-            "Authorization": f"Bearer {supabase_key}", "apikey": supabase_key,
-            "Content-Type": uploaded_file.mimetype, "x-upsert": "false",
-        }, data=file_bytes, timeout=60)
+        response = requests.post(
+    upload_url,
+    headers={
+    "Authorization": f"Bearer {supabase_api_key}",
+    "apikey": supabase_key,
+    "Content-Type": uploaded_file.mimetype,
+    "x-upsert": "false",
+},
+    data=file_bytes,
+    timeout=60,
+)
+       
         if not response.ok:
-            return jsonify({"message": "Nahrávání do úložiště selhalo.", "status": response.status_code}), 502
+            print(
+                    "[SUPABASE-UPLOAD-ERROR]",
+                    "status=", response.status_code,
+                    "response=", response.text[:2000],
+                    flush=True,
+                    )
+            return jsonify({
+        "message": "Nahrávání do úložiště selhalo.",
+        "status": response.status_code,
+        "details": response.text[:2000],}), 502
         public_url = f"{supabase_url}/storage/v1/object/public/ineveryunivers-media/{object_path}"
         return jsonify({"message": "Soubor byl nahrán.", "url": public_url, "path": object_path, "type": file_type}), 201
 

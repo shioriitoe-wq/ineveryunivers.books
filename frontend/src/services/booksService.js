@@ -95,6 +95,22 @@ export async function uploadBookMedia(file, type = "book_cover") {
 }
 
 
+
+/** Nahraje obrázek vložený přímo do textu kapitoly do veřejného Supabase úložiště. */
+export async function uploadEditorImage(file) {
+  if (!file) throw new Error("Nejdřív vyber obrázek.");
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("type", "editor_image");
+  const result = await request(
+    `${API}/admin/media/upload`,
+    { method: "POST", body: formData },
+    "Obrázek se nepodařilo nahrát."
+  );
+  if (!result?.url) throw new Error("Server nevrátil adresu nahraného obrázku.");
+  return result;
+}
+
 export function getBooks() {
   return request(
     `${API}/books`,
