@@ -1561,3 +1561,44 @@ body:has(.newsletter-page) #root {
   font: inherit;
 }
 
+/* --- Page-level scrolling: article follows the document, not an inner scroller --- */
+.newsletter-layout {
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  align-items: start;
+}
+
+.newsletter-recent-panel {
+  align-self: start;
+  height: min(72vh, 760px);
+  min-height: 360px;
+}
+
+.newsletter-article-panel {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.newsletter-article-scroll {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+
+@media (max-width: 680px) {
+  .newsletter-layout {
+    align-items: stretch;
+  }
+
+  .newsletter-recent-panel {
+    height: 255px;
+    min-height: 0;
+  }
+
+  .newsletter-article-panel {
+    min-height: 0 !important;
+  }
+}
