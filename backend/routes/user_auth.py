@@ -209,7 +209,14 @@ def register():
         token = _issue_session(cursor, user_id)
         # Import locally: notifications depends on require_user from this module.
         from routes.notifications import create_notification
-        create_notification(cursor, user_id, "welcome", "Vítej v ineveryunivers.books", "Tvůj účet je připravený. Můžeš si upravit profil a poznávat ostatní členy komunity.", "/account", {})
+        create_notification(cursor, user_id, "welcome",
+    "Vítej v našem multivesmíru!",
+    "Oficiálně máš přístup do vesmíru plného příběhů, nápadů a lidí, kteří rozhodně tráví až podezřele mnoho času ve vlastní fantazii. Neboj, zapadneš.",
+"In Every Universe",
+    "/account",
+    {}
+)
+
         connection.commit()
         user = _load_user(cursor, user_id)
         from services.email_service import send_email

@@ -316,7 +316,7 @@ def save_newsletter_cover_setting():
         book_id = None
         volume_id = None
         if scope_type == "category":
-            allowed = {"Ze zákulisí", "Knihy", "Hudba", "Videa", "Komunita", "Oznámení"}
+            allowed = {"Ze zákulisí", "Knihy", "Postavy", "Hudba", "Videa", "Komunita", "Oznámení"}
             if scope_key not in allowed:
                 return jsonify({"message": "Neznámá rubrika."}), 400
             category = scope_key

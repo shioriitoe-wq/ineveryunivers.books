@@ -14,7 +14,7 @@ const EMPTY = {
   tags: [], placements: ["zapiski"], status: "draft", published_at: "",
 };
 
-const CATEGORIES = ["Ze zákulisí", "Knihy", "Hudba", "Videa", "Komunita", "Oznámení"];
+const CATEGORIES = ["Ze zákulisí", "Knihy", "Postavy", "Hudba", "Videa", "Komunita", "Oznámení"];
 const COVER_STYLES = ["picnic", "book", "music", "video", "community"];
 
 function slugify(value) {
@@ -228,7 +228,7 @@ export default function ArticlesAdminPage() {
       const payload = {
         scope_type: scope, scope_key: String(scopeKey),
         category: coverSettingsCategory,
-        cover_image: uploaded.url, cover_class: scope === "category" ? ({"Ze zákulisí":"picnic",Knihy:"book",Hudba:"music",Videa:"video",Komunita:"community",Oznámení:"picnic"}[coverSettingsCategory] || "picnic") : "book",
+        cover_image: uploaded.url, cover_class: scope === "category" ? ({"Ze zákulisí":"picnic",Knihy:"book",Hudba:"music",Videa:"video",Postavy:"community",Komunita:"community",Oznámení:"picnic"}[coverSettingsCategory] || "picnic") : "book",
         cover_eyebrow: scope === "category" ? coverSettingsCategory.toUpperCase() : (selectedVolumeForSetting?.title || selectedBookForSetting?.title || ""),
       };
       const response = await fetch(`${API_BASE}/admin/newsletter/covers`, { method: "PUT", headers: headers(), body: JSON.stringify(payload) });

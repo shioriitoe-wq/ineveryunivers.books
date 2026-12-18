@@ -9,7 +9,7 @@ const API_BASE = window.location.hostname === "localhost" || window.location.hos
   ? "http://localhost:5000/api"
   : "https://ineveryunivers-books-api.onrender.com/api";
 
-const CATEGORIES = ["Vše", "Ze zákulisí", "Knihy", "Hudba", "Videa", "Komunita", "Oznámení"];
+const CATEGORIES = ["Vše", "Ze zákulisí", "Knihy", "Postavy", "Hudba", "Videa", "Komunita", "Oznámení"];
 
 const FIREFLIES = [
   [5, 14, 0, 9], [12, 72, 2, 11], [19, 34, 4, 10], [27, 86, 1, 12],

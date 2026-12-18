@@ -24,6 +24,7 @@ from routes.private_messages import private_messages_bp
 from routes.notifications import notifications_bp
 from routes.comments import comments_bp
 from routes.newsletter_articles import newsletter_articles_bp
+from routes.surveys import surveys_bp
 from routes.site_settings import site_settings_bp
 from routes.access_control import access_control_bp
 from routes.badge_discovery import badge_discovery_bp
@@ -206,13 +207,25 @@ def protect_api_mutations_by_permission():
     if not request.path.startswith("/api/") or request.method in ("GET", "HEAD", "OPTIONS"):
         return None
 
+    path_parts = request.path.strip("/").split("/")
+    is_public_survey_response = (
+        len(path_parts) == 4
+        and path_parts[0] == "api"
+        and path_parts[1] == "surveys"
+        and path_parts[2].isdigit()
+        and path_parts[3] == "responses"
+    )
+
     if (request.path.startswith("/api/auth/")
             or request.path.startswith("/api/admin/users")
+            or request.path.startswith("/api/admin/surveys")
             or request.path.startswith("/api/messages/")
             or request.path.startswith("/api/notifications")
             or request.path.startswith("/api/comments")
-            or request.path.startswith("/api/moderation/private-message-reports")):
+            or request.path.startswith("/api/moderation/private-message-reports")
+            or is_public_survey_response):
 
+        # Survey-specific access is checked inside routes/surveys.py.
         return None
 
     user_id = _current_user_id()
@@ -243,14 +256,26 @@ def protect_api_mutations_by_permission():
 # Funguje pro localhost i Vercel.
 CORS(
     app,
-    resources={
-        r"/api/*": {
-            "origins": "*"
-        }
-    },
-methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-allow_headers=["Content-Type", "Authorization"],
+    resources={r"/api/*": {"origins": "*"}},
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Survey-Respondent"],
+    max_age=86400,
 )
+
+
+@app.after_request
+def ensure_api_cors_headers(response):
+    """Keep CORS headers on API responses, including handled errors and preflights."""
+    if request.path.startswith("/api/"):
+        response.headers.setdefault("Access-Control-Allow-Origin", "*")
+        response.headers.setdefault(
+            "Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        )
+        response.headers.setdefault(
+            "Access-Control-Allow-Headers", "Content-Type, Authorization, X-Survey-Respondent"
+        )
+        response.headers.setdefault("Access-Control-Max-Age", "86400")
+    return response
 
 
 app.register_blueprint(books_bp)
@@ -267,6 +292,7 @@ app.register_blueprint(private_messages_bp)
 app.register_blueprint(notifications_bp)
 app.register_blueprint(comments_bp)
 app.register_blueprint(newsletter_articles_bp)
+app.register_blueprint(surveys_bp)
 app.register_blueprint(site_settings_bp)
 app.register_blueprint(access_control_bp)
 app.register_blueprint(badge_discovery_bp)

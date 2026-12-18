@@ -612,7 +612,6 @@ def admin_upload_media_file():
 
     supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
     supabase_key = os.getenv("SUPABASE_SECRET_KEY", "")
-    supabase_api_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     if not supabase_url or not supabase_key:
         return jsonify({"message": "Úložiště není nakonfigurováno."}), 500
 
@@ -625,16 +624,15 @@ def admin_upload_media_file():
 
         upload_url = f"{supabase_url}/storage/v1/object/ineveryunivers-media/{object_path}"
         response = requests.post(
-    upload_url,
-    headers={
-    "Authorization": f"Bearer {supabase_api_key}",
-    "apikey": supabase_key,
-    "Content-Type": uploaded_file.mimetype,
-    "x-upsert": "false",
-},
-    data=file_bytes,
-    timeout=60,
-)
+            upload_url,
+            headers={
+                "apikey": supabase_key,
+                "Content-Type": uploaded_file.mimetype,
+                "x-upsert": "false",
+            },
+            data=file_bytes,
+            timeout=60,
+        )
        
         if not response.ok:
             print(

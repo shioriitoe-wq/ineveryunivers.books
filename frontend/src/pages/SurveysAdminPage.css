@@ -1,0 +1,95 @@
+.iu-surveys-admin{color:#e9e3d6;max-width:1180px;margin:0 auto;padding:8px 4px 22px;font-family:Inter,Arial,sans-serif}.iu-surveys-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:8px 0 24px}.iu-surveys-eyebrow{margin:0 0 5px;color:#c9ae73;font-size:9px;letter-spacing:2.5px}.iu-surveys-toolbar h3{margin:0;color:#efdfbf;font:400 30px 'Cormorant Garamond',Georgia,serif}.iu-surveys-subtitle{margin:5px 0 0;color:#aebbd0;font-size:12px}.iu-surveys-primary,.iu-surveys-secondary,.iu-surveys-danger{border-radius:7px;padding:10px 15px;font:600 12px Inter,Arial,sans-serif;cursor:pointer;transition:.18s}.iu-surveys-primary{border:1px solid #e0c58a;background:linear-gradient(110deg,#b18b51,#e1c78f);color:#111a2b}.iu-surveys-primary:hover{filter:brightness(1.08);box-shadow:0 0 18px #d5b66b38}.iu-surveys-secondary{border:1px solid #bda16a66;background:#142440;color:#e3ce9f}.iu-surveys-secondary:hover{border-color:#dfc17d;background:#1a2c49}.iu-surveys-danger{border:1px solid #b66b6b88;background:#3a202b;color:#f0c7c7}.iu-surveys-primary:disabled,.iu-surveys-secondary:disabled,.iu-surveys-danger:disabled{opacity:.55;cursor:not-allowed}.iu-surveys-alert{padding:11px 14px;margin:12px 0;border-radius:8px;font-size:12px;line-height:1.5}.iu-surveys-alert.error{border:1px solid #b86c6c88;background:#572b344d;color:#ffd2d2}.iu-surveys-alert.success{border:1px solid #8eaa8266;background:#304b3a55;color:#d4ebce}.iu-surveys-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 20px}.iu-surveys-summary>div{display:flex;align-items:baseline;gap:9px;padding:13px 16px;border:1px solid #c6a56845;border-radius:9px;background:#13244088}.iu-surveys-summary strong{font:26px 'Cormorant Garamond',Georgia,serif;color:#e4c985}.iu-surveys-summary span{color:#aebbd0;font-size:11px}.iu-surveys-empty{padding:48px 20px;text-align:center;border:1px dashed #c6a56855;border-radius:12px;background:#0b193055}.iu-surveys-empty>span{font-size:35px;color:#d9bd7b}.iu-surveys-empty h4{margin:9px 0;color:#efdfbf;font:26px 'Cormorant Garamond',Georgia,serif}.iu-surveys-empty p{max-width:440px;margin:0 auto 18px;color:#aebbd0;font-size:12px;line-height:1.7}.iu-surveys-list{display:grid;gap:9px}.iu-survey-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 17px;border:1px solid #c6a56845;border-radius:9px;background:linear-gradient(120deg,#172947d9,#0d1a31e8);color:#eee5d4;text-align:left;cursor:pointer}.iu-survey-row:hover{border-color:#d8bc7c;box-shadow:0 0 20px #d5b66b15}.iu-survey-row-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid #c6a56855;border-radius:50%;color:#dfc17d;font-size:19px}.iu-survey-row-main{display:grid;gap:4px;flex:1;min-width:0}.iu-survey-row-main strong{color:#f0e2c6;font:600 18px 'Cormorant Garamond',Georgia,serif}.iu-survey-row-main small{color:#aebbd0;font-size:10px}.iu-survey-status{display:inline-flex;align-items:center;white-space:nowrap;padding:5px 9px;border:1px solid #aebbd044;border-radius:20px;color:#cbd2df;font-size:10px}.iu-survey-status.active{border-color:#82b68a77;color:#b9e1bd;background:#284b3544}.iu-survey-status.draft{border-color:#c6a56866;color:#e1c98e}.iu-survey-status.scheduled{border-color:#8ba9ce77;color:#c6d9f3}.iu-survey-status.closed{border-color:#b78a8a77;color:#e5bebe}.iu-survey-status.archived{opacity:.65}.iu-survey-open{color:#d7bc7c;font-size:11px;white-space:nowrap}.iu-surveys-form,.iu-survey-add-question{padding:21px;border:1px solid #c6a56855;border-radius:11px;background:linear-gradient(145deg,#142541dd,#0a172ddd);display:grid;gap:14px}.iu-surveys-form h4,.iu-survey-add-question h5{margin:0;color:#efdfbf;font:25px 'Cormorant Garamond',Georgia,serif}.iu-surveys-form label,.iu-survey-add-question label,.iu-survey-question-edit label{display:grid;gap:6px;color:#d8c99f;font-size:11px}.iu-surveys-form input:not([type=checkbox]),.iu-surveys-form textarea,.iu-surveys-form select,.iu-survey-add-question input,.iu-survey-add-question textarea,.iu-survey-add-question select,.iu-survey-question-edit input,.iu-survey-question-edit textarea{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid #a88d5b66;border-radius:6px;background:#09172b;color:#eee8da;font:12px Inter,Arial,sans-serif;outline:none}.iu-surveys-form input:focus,.iu-surveys-form textarea:focus,.iu-surveys-form select:focus,.iu-survey-add-question input:focus,.iu-survey-add-question textarea:focus,.iu-survey-add-question select:focus{border-color:#dfc17d;box-shadow:0 0 0 2px #dfc17d1c}.iu-surveys-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.iu-surveys-check{display:flex!important;align-items:center;gap:9px!important;color:#c9cbd2!important}.iu-surveys-check input{accent-color:#c5a363}.iu-surveys-form-actions{display:flex;gap:9px;flex-wrap:wrap}.iu-survey-detail{display:grid;gap:18px}.iu-survey-detail-head{display:flex;justify-content:space-between;gap:20px;padding:18px;border:1px solid #c6a56855;border-radius:10px;background:#13244088}.iu-survey-detail-head h4{margin:8px 0 3px;color:#f0dfbd;font:29px 'Cormorant Garamond',Georgia,serif}.iu-survey-detail-head p{margin:0 0 8px;color:#b8c2d2;font-size:12px}.iu-survey-detail-head small{color:#8f9db3;font-size:10px}.iu-survey-actions{display:flex;align-content:flex-start;justify-content:flex-end;gap:7px;flex-wrap:wrap;min-width:180px}.iu-survey-config{display:flex;gap:9px;flex-wrap:wrap}.iu-survey-config span{padding:8px 11px;border:1px solid #c6a56835;border-radius:6px;background:#101f36;color:#aebbd0;font-size:10px}.iu-survey-config b{color:#e1cc9b;font-weight:500}.iu-survey-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid #c6a56844;padding-bottom:8px}.iu-survey-section-heading h5{margin:0;color:#efdfbf;font:23px 'Cormorant Garamond',Georgia,serif}.iu-survey-section-heading span{color:#8f9db3;font-size:10px}.iu-survey-question-card{padding:14px 16px;border:1px solid #c6a56844;border-radius:8px;background:#10203a99}.iu-survey-question-title{display:flex;align-items:flex-start;gap:12px}.iu-survey-question-title>span{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#c9aa6b22;color:#e3c781;font:16px 'Cormorant Garamond',serif}.iu-survey-question-title>div{flex:1;min-width:0}.iu-survey-question-title strong{color:#eee2c9;font:18px 'Cormorant Garamond',Georgia,serif}.iu-survey-question-title small{display:block;margin-top:3px;color:#9eabc0;font-size:10px}.iu-survey-question-title p{margin:7px 0 0;color:#b6c0d0;font-size:11px}.iu-surveys-text-button{border:0;background:transparent;color:#d9bd7b;font-size:11px;cursor:pointer}.iu-survey-options{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0 39px}.iu-survey-options span{padding:5px 9px;border:1px solid #a88d5b44;border-radius:20px;color:#d2c5a7;background:#0a172b;font-size:10px}.iu-survey-question-edit{display:grid;gap:12px}.iu-survey-add-question{margin-top:5px}.iu-survey-add-question h5{font-size:23px}.iu-survey-add-question small{color:#91a0b7;font-weight:400}.iu-survey-add-question>.iu-surveys-primary{justify-self:start}@media(max-width:760px){.iu-surveys-toolbar,.iu-survey-detail-head{align-items:flex-start;flex-direction:column}.iu-surveys-summary{grid-template-columns:1fr}.iu-surveys-fields{grid-template-columns:1fr}.iu-survey-row{align-items:flex-start;flex-wrap:wrap}.iu-survey-row-main{flex-basis:calc(100% - 60px)}.iu-survey-status{margin-left:51px}.iu-survey-open{margin-left:auto}.iu-survey-actions{justify-content:flex-start;min-width:0}.iu-survey-section-heading{align-items:flex-start;flex-direction:column}}
+
+/* Multimédia u možností odpovědí */
+.iu-survey-options-list{display:grid;gap:12px;margin:12px 0 0 39px}
+.iu-survey-option-admin{display:grid;gap:9px;padding:12px;border:1px solid #a88d5b44;border-radius:8px;background:#09172b88;min-width:0}
+.iu-survey-option-label{color:#e6d7b6;font-size:12px;font-weight:600}
+.iu-survey-media-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iu-survey-file-label{position:relative;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.iu-survey-file-label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.iu-survey-media-url{flex:1 1 240px;min-width:160px;box-sizing:border-box;padding:9px 10px;border:1px solid #a88d5b66;border-radius:6px;background:#09172b;color:#eee8da;font:11px Inter,Arial,sans-serif}
+.iu-survey-media-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#b9c5d5;font-size:11px}
+.iu-survey-media-preview img{display:block;max-width:180px;max-height:130px;object-fit:contain;border:1px solid #c6a56866;border-radius:6px;background:#071326}
+.iu-survey-media-preview video{display:block;width:min(360px,100%);max-height:220px;border-radius:6px;background:#000}
+.iu-survey-media-preview audio{max-width:min(360px,100%)}
+.iu-survey-media-preview a{color:#dfc17d}
+@media(max-width:600px){.iu-survey-options-list{margin-left:0}.iu-survey-media-tools{align-items:stretch;flex-direction:column}.iu-survey-media-url{width:100%}}
+.iu-survey-media-type{padding:9px 10px;border:1px solid #a88d5b66;border-radius:6px;background:#09172b;color:#eee8da;font:11px Inter,Arial,sans-serif}
+
+/* Survey option management controls */
+.iu-survey-option-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.iu-survey-option-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.iu-survey-add-option{display:flex;align-items:center;gap:8px;margin:10px 0 4px 39px}
+.iu-survey-add-option input{flex:1;min-width:0;padding:9px 11px;border:1px solid #a88d5b66;border-radius:7px;background:#09172b88;color:inherit}
+.iu-survey-add-option button{white-space:nowrap}
+@media(max-width:600px){.iu-survey-add-option{margin-left:0;align-items:stretch;flex-direction:column}.iu-survey-option-heading{align-items:flex-start;flex-direction:column}.iu-survey-option-actions{align-self:flex-end}}
+
+/* Results and response review */
+.iu-survey-results { margin: 24px 0; padding: 22px; border: 1px solid rgba(190, 160, 105, .35); border-radius: 14px; background: rgba(25, 30, 27, .45); }
+.iu-survey-results-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:16px; }
+.iu-survey-results-head h5, .iu-survey-individual-responses h5 { margin:0 0 5px; }
+.iu-survey-results-head p { margin:0; opacity:.75; }
+.iu-survey-result-question { padding:16px 0; border-top:1px solid rgba(190,160,105,.2); }
+.iu-survey-result-question h6 { margin:0 0 4px; font-size:1rem; }
+.iu-survey-result-question > small { opacity:.7; }
+.iu-survey-result-options { display:grid; gap:12px; margin-top:12px; }
+.iu-survey-result-option > div:first-child { display:flex; justify-content:space-between; gap:12px; }
+.iu-survey-result-bar { height:7px; margin-top:5px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.1); }
+.iu-survey-result-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b99a63,#e6d5a5); }
+.iu-survey-result-texts { display:grid; gap:7px; padding-left:20px; }
+.iu-survey-individual-responses { margin-top:20px; }
+.iu-survey-individual-responses details { border-top:1px solid rgba(190,160,105,.2); padding:12px 0; }
+.iu-survey-individual-responses summary { cursor:pointer; }
+.iu-survey-individual-answer { display:grid; grid-template-columns:minmax(160px, .8fr) 1.2fr; gap:12px; padding:8px 0; }
+@media (max-width:640px) { .iu-survey-results { padding:14px; } .iu-survey-individual-answer { grid-template-columns:1fr; gap:3px; } }
+
+/* Výsledky dotazníků – vizuálně sjednocené s ostatními panely Redakčního systému. */
+.iu-survey-results{margin:24px 0;padding:20px;border:1px solid #c6a56855;border-radius:12px;background:linear-gradient(145deg,rgba(12,26,48,.88),rgba(7,18,35,.92));box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.iu-survey-results-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:15px;border-bottom:1px solid #c6a56835}
+.iu-survey-results-head h5{margin:2px 0 5px;color:#efdfbf;font:26px 'Cormorant Garamond',Georgia,serif}
+.iu-survey-results-head p:not(.iu-surveys-eyebrow){margin:0;color:#aebbd0;font-size:11px}
+.iu-survey-results-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0 8px;padding:5px;border:1px solid #c6a56838;border-radius:9px;background:rgba(4,14,29,.48)}
+.iu-survey-results-tabs button{display:flex;flex-direction:column;gap:3px;min-width:170px;padding:10px 14px;border:1px solid transparent;border-radius:7px;background:transparent;color:#cbd5e1;text-align:left;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+.iu-survey-results-tabs button small{color:#93a3b8;font-size:10px;font-weight:400}
+.iu-survey-results-tabs button.is-active{border-color:#c6a56866;background:linear-gradient(120deg,#b18b512b,#e1c78f16);color:#f0dfbd;box-shadow:inset 0 0 15px #d5b66b0b}
+.iu-survey-results-tabs button.is-active small{color:#d9c89f}
+.iu-survey-result-question{padding:17px 0;border-top:1px solid #c6a5682b}
+.iu-survey-result-title{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}
+.iu-survey-result-title>span{display:grid;place-items:center;flex:0 0 27px;height:27px;border:1px solid #c6a56866;border-radius:50%;color:#e2c98e;font:15px 'Cormorant Garamond',Georgia,serif}
+.iu-survey-result-title h6{margin:0 0 3px;color:#f0dfbd;font:600 17px 'Cormorant Garamond',Georgia,serif}
+.iu-survey-result-title small{color:#9eabc0;font-size:10px}
+.iu-survey-result-options{display:grid;gap:10px;margin:12px 0 8px;padding-left:38px}
+.iu-survey-result-option>div:first-child{display:flex;justify-content:space-between;gap:12px;color:#dce3ed;font-size:12px}
+.iu-survey-result-option b{color:#e5cc91}
+.iu-survey-result-bar{height:6px;margin-top:5px;border-radius:99px;overflow:hidden;background:#ffffff13}
+.iu-survey-result-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a77e42,#e6d5a5)}
+.iu-survey-result-stat{margin:12px 0 6px 38px;color:#b9c5d5;font-size:12px}
+.iu-survey-result-stat b{color:#e7d19c}
+.iu-survey-result-texts{display:grid;gap:7px;margin:10px 0 10px 38px;padding-left:17px;color:#dce3ed;font-size:12px}
+.iu-survey-question-all-answers{margin:12px 0 0 38px;border:1px solid #c6a56835;border-radius:8px;background:rgba(4,14,29,.35)}
+.iu-survey-question-all-answers>summary{padding:10px 12px;color:#dfc58e;font-size:11px;cursor:pointer}
+.iu-survey-question-all-answers>div{padding:0 12px 8px}
+.iu-survey-question-all-answers article{padding:9px 0;border-top:1px solid #c6a56822}
+.iu-survey-question-all-answers article strong{color:#e8d7b4;font-size:11px}
+.iu-survey-question-all-answers article small{margin-left:9px;color:#8798ae;font-size:10px}
+.iu-survey-question-all-answers article p{margin:5px 0 0;color:#d7deea;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.iu-survey-individual-responses{display:grid;gap:9px;margin-top:15px}
+.iu-survey-individual-intro{margin:0 0 4px}
+.iu-survey-individual-intro h5{margin:0 0 4px;color:#efdfbf;font:23px 'Cormorant Garamond',Georgia,serif}
+.iu-survey-individual-intro p{margin:0;color:#9eabc0;font-size:11px}
+.iu-survey-response-card{overflow:hidden;border:1px solid #c6a5683b;border-radius:9px;background:rgba(12,26,48,.55)}
+.iu-survey-response-card[open]{border-color:#c6a56877;background:rgba(12,26,48,.78)}
+.iu-survey-response-card>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+.iu-survey-response-card>summary::-webkit-details-marker{display:none}
+.iu-survey-response-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #c6a56855;border-radius:50%;color:#e2c98e;font:16px 'Cormorant Garamond',Georgia,serif}
+.iu-survey-response-person{display:grid;gap:3px;flex:1;min-width:0}
+.iu-survey-response-person strong{color:#f0dfbd;font:600 16px 'Cormorant Garamond',Georgia,serif;overflow-wrap:anywhere}
+.iu-survey-response-person small{color:#93a3b8;font-size:10px}
+.iu-survey-response-chevron{color:#d5b879;font-size:20px;transition:transform .18s}
+.iu-survey-response-card[open] .iu-survey-response-chevron{transform:rotate(180deg)}
+.iu-survey-response-answers{padding:4px 14px 12px 60px;border-top:1px solid #c6a5682b}
+.iu-survey-individual-answer{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.2fr);gap:12px;padding:10px 0;border-bottom:1px solid #c6a5681c}
+.iu-survey-individual-answer:last-child{border-bottom:0}
+.iu-survey-individual-answer b{color:#d9c89f;font-size:11px}
+.iu-survey-individual-answer span{color:#e1e6ed;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.iu-survey-results{padding:13px}.iu-survey-results-head{flex-direction:column}.iu-survey-results-tabs{display:grid;grid-template-columns:1fr 1fr}.iu-survey-results-tabs button{min-width:0;padding:9px}.iu-survey-response-answers{padding-left:14px}.iu-survey-individual-answer{grid-template-columns:1fr;gap:4px}.iu-survey-result-options,.iu-survey-result-stat,.iu-survey-result-texts,.iu-survey-question-all-answers{margin-left:0;padding-left:0}}

@@ -1,0 +1,2225 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Cinzel:wght@400;500;600&display=swap");
+.public-surveys-page{box-sizing:border-box;max-width:100%;--gold:#c7a45c;--green:#77896b;--ink:#303832;position:relative;isolation:isolate;width:100%;min-height:100vh;min-height:100dvh;overflow:hidden;padding:0 clamp(16px,2.4vw,38px) 28px;color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif;background:#d9d8ca var(--survey-backdrop) center/cover fixed no-repeat}
+.public-surveys-page:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,rgba(232,190,195,.24),rgba(255,255,255,.14) 38%,rgba(119,143,112,.18) 100%)}
+.public-surveys-page *{box-sizing:border-box}.public-surveys-top{height:56px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;font:10px "Cinzel",serif;letter-spacing:.13em;color:#58614e}.public-surveys-top a{color:inherit;text-decoration:none}.public-surveys-top a:hover{color:#a47b35;text-shadow:0 0 8px #fff}
+.public-surveys-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(280px,32%) minmax(0,68%);gap:clamp(16px,2.2vw,34px);max-width:1700px;margin:0 auto;min-height:calc(100vh - 84px);align-items:stretch}
+.public-surveys-sidebar{align-self:stretch;min-height:0;padding:clamp(18px,2vw,30px);border:1px solid rgba(255,255,255,.72);border-radius:26px;background:rgba(244,242,230,.38);box-shadow:0 0 0 1px rgba(190,166,108,.2),0 0 24px rgba(255,255,255,.35),inset 0 0 32px rgba(255,255,255,.28);backdrop-filter:blur(8px);display:flex;flex-direction:column;overflow:auto}
+.public-surveys-sidebar-heading{display:flex;align-items:center;gap:14px;padding:0 4px 17px;border-bottom:1px solid rgba(166,145,91,.38)}.public-surveys-sidebar-heading>span{font-size:35px;color:#b79a5a;text-shadow:0 0 8px #fff0b5,0 0 16px #b8a05e}.public-surveys-sidebar-heading h1{font:clamp(22px,2.1vw,31px) "Cinzel",serif;letter-spacing:.035em;margin:0;color:#465444}.public-surveys-sidebar-heading p{margin:3px 0 0;font-size:15px;color:#77735f;font-style:italic}
+.public-surveys-search{height:42px;display:flex;align-items:center;gap:10px;margin:18px 0 10px;padding:0 13px;border:1px solid rgba(175,151,92,.5);border-radius:22px;background:rgba(255,255,255,.35);box-shadow:inset 0 0 12px rgba(255,255,255,.3)}.public-surveys-search span{font:28px/1 Arial;color:#a88b4d}.public-surveys-search input{width:100%;border:0;outline:0;background:transparent;color:#41483c;font:16px "Cormorant Garamond",serif}.public-surveys-search input::placeholder{color:#888779}
+.public-surveys-sort{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 14px;color:#77745f;font-size:14px}.public-surveys-sort select{border:0;border-bottom:1px solid rgba(165,139,79,.6);background:transparent;color:#555b48;font:14px "Cormorant Garamond",serif;padding:4px 18px 4px 5px;outline:0}
+.public-surveys-categories{display:flex;flex-direction:column;gap:9px}.public-surveys-category{border:1px solid rgba(255,255,255,.62);border-radius:18px;background:rgba(249,247,237,.25);box-shadow:inset 0 0 14px rgba(255,255,255,.2);overflow:hidden;transition:border-color .22s,box-shadow .22s,background .22s}.public-surveys-category:hover,.public-surveys-category.active{border-color:rgba(214,181,103,.85);box-shadow:0 0 0 1px rgba(198,166,91,.3),0 0 15px rgba(226,199,124,.42),inset 0 0 20px rgba(255,255,255,.4);background:rgba(255,251,235,.35)}
+.public-surveys-category-head{width:100%;min-height:66px;display:flex;align-items:center;gap:12px;padding:9px 13px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}.public-surveys-category-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid rgba(194,159,83,.82);border-radius:50%;color:#b08e48;filter:drop-shadow(0 0 4px rgba(244,220,146,.8));transition:filter .2s,transform .2s}.public-surveys-category-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.public-surveys-category:hover .public-surveys-category-icon{filter:drop-shadow(0 0 5px #fff2b0) drop-shadow(0 0 10px #c9a34e);transform:scale(1.06)}.public-surveys-category-copy{min-width:0;display:flex;flex-direction:column;flex:1}.public-surveys-category-copy strong{font:16px "Cinzel",serif;color:#4b5546}.public-surveys-category-copy small{font-size:13px;color:#827e6c}.public-surveys-category-count{font:12px "Cinzel",serif;color:#9b854d}.public-surveys-chevron{font-size:21px;color:#a88e52;transition:transform .2s}.public-surveys-category.expanded .public-surveys-chevron{transform:rotate(180deg)}
+.public-surveys-category-items{padding:0 12px 11px 66px;display:flex;flex-direction:column;gap:5px}.public-surveys-list-item{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:8px 9px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.22);color:#4b5046;text-align:left;font:15px "Cormorant Garamond",serif;cursor:pointer;transition:all .2s}.public-surveys-list-item:hover,.public-surveys-list-item.selected{border-color:rgba(202,167,89,.65);background:rgba(255,255,255,.48);box-shadow:0 0 12px rgba(222,194,119,.4);color:#8b6c31}.public-surveys-list-dot{width:6px;height:6px;border-radius:50%;background:#c2a15d;box-shadow:0 0 6px #f7e6a8}.public-surveys-list-item small{font-size:11px;color:#8c8875}.public-surveys-empty-list{margin:5px 0;color:#827e70;font-size:14px;font-style:italic}.public-surveys-sidebar-foot{margin-top:auto;padding-top:22px;text-align:center;color:#a18a54;font:10px "Cinzel",serif;letter-spacing:.12em}
+.public-surveys-stage{min-width:0;display:flex;align-items:center;justify-content:center;padding:clamp(0px,1vw,16px)}.public-surveys-frame-wrap{position:relative;width:min(100%,min(76vh,850px));aspect-ratio:1/1;display:grid;place-items:center;isolation:isolate}.public-surveys-frame-back{position:absolute;inset:5%;z-index:-2;background:var(--survey-frame-back) center/contain no-repeat;opacity:.72;filter:drop-shadow(0 0 12px rgba(213,190,125,.42))}.public-surveys-frame{position:absolute;inset:0;z-index:-1;background:var(--survey-frame) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(207,179,105,.55))}.public-surveys-form-panel{width:76%;height:76%;padding:clamp(22px,3vw,46px);display:flex;flex-direction:column;justify-content:center;overflow:auto;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.76),rgba(248,246,233,.63) 62%,rgba(221,224,202,.55));box-shadow:0 0 28px rgba(255,255,255,.35),inset 0 0 35px rgba(255,255,255,.48);backdrop-filter:blur(5px)}
+.public-surveys-form-kicker{text-align:center;color:#9b8350;font:10px "Cinzel",serif;letter-spacing:.16em;margin-bottom:8px}.public-surveys-form-panel h2{text-align:center;margin:0 0 5px;color:#465344;font:clamp(24px,2.5vw,36px)/1.08 "Cormorant Garamond",serif;font-weight:600}.public-surveys-description{text-align:center;max-width:500px;margin:0 auto 13px;color:#666b5c;font-size:15px;line-height:1.25}.public-surveys-progress{margin:0 auto 14px;width:min(100%,450px);display:flex;flex-direction:column;gap:5px;color:#8e8059;font:9px "Cinzel",serif;letter-spacing:.12em}.public-surveys-progress>div{height:4px;border-radius:8px;background:rgba(143,145,117,.25);overflow:hidden}.public-surveys-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d4ad67,#8d9a70);box-shadow:0 0 7px rgba(205,174,104,.7);transition:width .25s}
+.public-surveys-question-list{width:min(100%,510px);margin:0 auto;display:flex;flex-direction:column;gap:13px;overflow:auto}.public-surveys-question{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px}.public-surveys-question-number{width:23px;height:23px;display:grid;place-items:center;border:1px solid rgba(184,151,82,.75);border-radius:50%;color:#9e8145;font:11px "Cinzel",serif}.public-surveys-question-content h3{margin:0 0 3px;color:#454d41;font-size:17px;font-weight:600;line-height:1.12}.public-surveys-question-content h3 sup{color:#b77b67}.public-surveys-question-content>p{margin:0 0 6px;color:#777968;font-size:13px}.public-survey-options{display:grid;gap:5px}.public-survey-option{position:relative;display:flex;align-items:center;gap:9px;min-height:30px;padding:5px 10px;border:1px solid rgba(190,169,116,.43);border-radius:17px;background:rgba(255,255,255,.36);color:#535849;font-size:14px;cursor:pointer;transition:all .2s}.public-survey-option input{position:absolute;opacity:0;pointer-events:none}.public-survey-option-mark{width:13px;height:13px;flex:0 0 13px;border:1px solid #b39450;border-radius:50%;box-shadow:0 0 4px rgba(220,190,112,.4)}.public-survey-option input[type=checkbox]+.public-survey-option-mark{border-radius:4px}.public-survey-option.selected,.public-survey-option:has(input:checked){border-color:#b99a5c;background:rgba(255,255,255,.65);box-shadow:0 0 9px rgba(222,194,124,.38)}.public-survey-option:has(input:checked) .public-survey-option-mark{background:#b89a5c;box-shadow:inset 0 0 0 3px #fff8e9}.public-survey-option-copy{min-width:0;display:flex;flex-direction:column}.public-survey-option-copy strong{font-weight:500}.public-survey-option-copy small{color:#777968}.public-survey-option-media{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.public-survey-option-media img{max-width:115px;max-height:76px;object-fit:contain;border-radius:8px}.public-survey-option-media video{max-width:160px;max-height:90px}.public-survey-option-media audio{width:min(220px,100%)}.public-survey-option-media a{color:#8a7445}.public-survey-yesno{display:flex;gap:8px}.public-survey-yesno button,.public-survey-actions button,.public-surveys-success button{border:1px solid rgba(181,147,77,.7);border-radius:18px;padding:7px 19px;background:rgba(255,255,255,.42);color:#6e684f;font:14px "Cormorant Garamond",serif;cursor:pointer;transition:all .2s}.public-survey-yesno button.selected,.public-survey-yesno button:hover{background:rgba(203,178,116,.35);box-shadow:0 0 10px rgba(222,193,118,.55)}.public-survey-stars{display:flex;gap:7px}.public-survey-stars button{border:0;background:none;color:rgba(166,145,94,.35);font-size:25px;cursor:pointer;padding:0}.public-survey-stars button.selected{color:#c6a254;text-shadow:0 0 8px rgba(227,195,119,.7)}.public-survey-scale{display:flex;align-items:center;gap:12px;color:#8b794b;font-size:13px}.public-survey-scale input{flex:1;accent-color:#9b9b70}.public-survey-text-input{width:100%;border:1px solid rgba(183,158,105,.48);border-radius:10px;background:rgba(255,255,255,.4);padding:8px 11px;color:#454c41;font:15px "Cormorant Garamond",serif;outline:none;resize:vertical}.public-survey-text-input:focus{border-color:#b89b60;box-shadow:0 0 9px rgba(211,182,112,.38)}.public-surveys-actions{display:flex;justify-content:flex-end;gap:9px;width:min(100%,510px);margin:14px auto 0}.public-surveys-actions button:last-child{background:linear-gradient(135deg,rgba(213,183,120,.8),rgba(143,157,120,.8));color:#fffdf4;border-color:rgba(255,255,255,.8);box-shadow:0 0 12px rgba(204,177,111,.45)}.public-surveys-actions button:hover{transform:translateY(-1px);box-shadow:0 0 14px rgba(216,189,119,.55)}.public-surveys-actions button:disabled{opacity:.55;cursor:wait}.public-surveys-error{text-align:center;color:#a34e49;font-size:13px;margin:8px 0 0}.public-surveys-state,.public-surveys-success{margin:auto;text-align:center;color:#66705b}.public-surveys-state>span,.public-surveys-success>span{font-size:42px;color:#c0a05d;text-shadow:0 0 12px #fff0b7}.public-surveys-state h2,.public-surveys-success h2{margin:8px 0;font:30px "Cormorant Garamond",serif}.public-surveys-state p,.public-surveys-success p{font-size:16px}.public-surveys-success button{margin-top:12px}
+@media(max-width:900px){.public-surveys-page{overflow:auto}.public-surveys-layout{grid-template-columns:minmax(250px,34%) minmax(0,66%);min-height:calc(100vh - 70px)}.public-surveys-frame-wrap{width:100%;aspect-ratio:1/1}.public-surveys-form-panel{width:79%;height:79%;padding:18px}.public-surveys-form-panel h2{font-size:26px}.public-surveys-question-content h3{font-size:15px}}
+@media(max-width:680px){.public-surveys-top{height:48px}.public-surveys-top>span{display:none}.public-surveys-layout{display:flex;flex-direction:column;gap:18px;min-height:0}.public-surveys-sidebar{max-height:none;padding:16px}.public-surveys-categories{display:grid;grid-template-columns:1fr 1fr}.public-surveys-category-head{gap:7px;padding:8px;min-height:60px}.public-surveys-category-icon{width:34px;height:34px;flex-basis:34px}.public-surveys-category-copy strong{font-size:12px}.public-surveys-category-copy small{display:none}.public-surveys-category-count{display:none}.public-surveys-category-items{padding:0 7px 8px}.public-surveys-list-item{grid-template-columns:6px minmax(0,1fr);font-size:13px}.public-surveys-list-item small{display:none}.public-surveys-stage{padding:0}.public-surveys-frame-wrap{width:100%;aspect-ratio:1/1;min-height:360px}.public-surveys-form-panel{width:78%;height:78%;padding:20px 17px}.public-surveys-form-panel h2{font-size:25px}.public-surveys-description{font-size:13px}.public-surveys-question-content h3{font-size:15px}.public-survey-option{font-size:13px}.public-surveys-actions{margin-top:9px}.public-surveys-sidebar-foot{padding-top:15px}}
+@media(prefers-reduced-motion:reduce){.public-surveys-page *{transition:none!important}}
+
+
+/* Vzhledové doladění podle náhledu: tmavší zelené sklo a starorůžový neon. */
+.public-surveys-page{
+  height:100vh;height:100dvh;min-height:0;overflow:hidden;
+  padding:0 clamp(14px,2vw,30px) 10px;
+  --rose:#c98291;--rose-light:#f0b4c0;--deep-green:#536b58;
+}
+.public-surveys-top{height:38px;flex:0 0 38px;}
+.public-surveys-layout{
+  height:calc(100dvh - 48px);min-height:0;
+  grid-template-columns:minmax(290px,32%) minmax(0,68%);
+  gap:clamp(12px,1.5vw,24px);
+}
+.public-surveys-sidebar{
+  height:100%;min-height:0;overflow:hidden;
+  padding:clamp(13px,1.35vw,21px);
+  background:rgba(48,76,58,.48);
+  border:1px solid rgba(198,218,190,.48);
+  box-shadow:0 0 0 1px rgba(94,126,91,.18),0 0 25px rgba(38,67,48,.22),inset 0 0 34px rgba(207,231,201,.09);
+  backdrop-filter:blur(13px);
+}
+.public-surveys-sidebar-heading{padding:0 4px 10px;gap:11px;border-bottom-color:rgba(231,174,187,.48)}
+.public-surveys-sidebar-heading>span{font-size:29px;color:#e3b2a1;text-shadow:0 0 7px rgba(255,215,193,.8),0 0 15px rgba(225,143,161,.72)}
+.public-surveys-sidebar-heading h1{font-size:clamp(23px,2vw,30px);color:#f0e9d8;text-shadow:0 0 12px rgba(235,174,188,.34)}
+.public-surveys-sidebar-heading p{display:none}
+.public-surveys-search{margin:12px 0 8px;flex:0 0 40px;background:rgba(235,242,224,.13);border-color:rgba(226,177,185,.65);box-shadow:0 0 10px rgba(213,139,158,.13),inset 0 0 12px rgba(255,255,255,.08)}
+.public-surveys-search span{color:#e2a8b5;text-shadow:0 0 8px rgba(236,161,180,.7)}
+.public-surveys-search input{color:#f4eee1}.public-surveys-search input::placeholder{color:rgba(242,231,220,.72)}
+.public-surveys-sort{margin:0 2px 9px;color:#e7d9c8;flex:0 0 auto}
+.public-surveys-sort select{color:#f1e5d7;border-bottom-color:rgba(224,160,177,.72)}
+.public-surveys-sort select option{color:#344638;background:#f4eee5}
+.public-surveys-categories{gap:7px;min-height:0;}
+.public-surveys-category{
+  flex:0 0 auto;border-color:rgba(226,180,190,.42);border-radius:16px;
+  background:rgba(224,238,216,.105);
+  box-shadow:inset 0 0 14px rgba(255,255,255,.045),0 0 8px rgba(204,129,150,.08);
+}
+.public-surveys-category:hover,.public-surveys-category.active{
+  border-color:rgba(237,164,183,.95);
+  background:rgba(217,153,169,.16);
+  box-shadow:0 0 0 1px rgba(222,151,170,.34),0 0 10px rgba(222,133,158,.55),0 0 22px rgba(214,129,153,.25),inset 0 0 18px rgba(245,190,202,.13);
+}
+.public-surveys-category-head{min-height:58px;padding:7px 10px;gap:10px}
+.public-surveys-category-icon{width:37px;height:37px;flex-basis:37px;color:#f0c6a0;border-color:rgba(231,186,139,.9);filter:drop-shadow(0 0 4px rgba(242,191,148,.85)) drop-shadow(0 0 8px rgba(224,139,163,.45))}
+.public-surveys-category-icon svg{width:21px;height:21px}
+.public-surveys-category:hover .public-surveys-category-icon,.public-surveys-category.active .public-surveys-category-icon{color:#ffd3d8;filter:drop-shadow(0 0 5px #ffe0d2) drop-shadow(0 0 11px #e58da8) drop-shadow(0 0 17px rgba(217,126,154,.8))}
+.public-surveys-category-copy strong{font-size:14px;color:#f2e9dc}
+.public-surveys-category-copy small{font-size:12px;color:rgba(241,229,214,.76)}
+.public-surveys-category-count,.public-surveys-chevron{color:#e9b5a2;text-shadow:0 0 8px rgba(229,154,174,.6)}
+.public-surveys-category-items{padding:0 9px 8px 57px;gap:4px}
+.public-surveys-list-item{padding:6px 8px;background:rgba(245,239,222,.10);color:#f0e8db;font-size:14px}
+.public-surveys-list-item:hover,.public-surveys-list-item.selected{border-color:rgba(237,164,183,.86);background:rgba(219,143,163,.2);color:#fff0e8;box-shadow:0 0 8px rgba(221,132,157,.55),inset 0 0 10px rgba(255,202,214,.1)}
+.public-surveys-list-dot{background:#e8b6a0;box-shadow:0 0 7px #f4c4ca}
+.public-surveys-list-item small{color:rgba(245,224,214,.74)}
+.public-surveys-empty-list{color:rgba(245,231,220,.78)}
+.public-surveys-sidebar-foot{padding-top:10px;color:#edc1b2;font-size:9px;text-shadow:0 0 9px rgba(222,139,159,.6)}
+.public-surveys-stage{height:100%;min-height:0;padding:0;}
+.public-surveys-frame-wrap{
+  width:min(100%,calc(100dvh - 62px),920px);
+  height:min(100%,calc(100dvh - 62px),920px);
+  aspect-ratio:1/1;flex:0 1 auto;
+}
+.public-surveys-frame-back{inset:3%;opacity:.78;filter:drop-shadow(0 0 15px rgba(224,165,126,.5)) drop-shadow(0 0 19px rgba(211,132,157,.28))}
+.public-surveys-frame{filter:drop-shadow(0 0 9px rgba(218,173,120,.72)) drop-shadow(0 0 15px rgba(216,132,158,.42))}
+.public-surveys-form-panel{
+  width:82%;height:82%;padding:clamp(20px,2.4vw,38px);
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,rgba(255,250,242,.84),rgba(240,239,220,.72) 62%,rgba(190,207,177,.58));
+  box-shadow:0 0 24px rgba(255,226,222,.35),0 0 30px rgba(218,139,160,.2),inset 0 0 35px rgba(255,255,255,.48);
+  border-color:rgba(242,202,204,.68);
+}
+.public-surveys-question-list{overflow:visible;min-height:0;}
+.public-surveys-actions button,.public-survey-yesno button,.public-surveys-success button{border-color:rgba(207,132,154,.75);box-shadow:0 0 8px rgba(213,128,154,.2)}
+.public-surveys-actions button:last-child{background:linear-gradient(135deg,rgba(207,139,157,.9),rgba(131,151,112,.9));box-shadow:0 0 12px rgba(214,130,157,.48),0 0 18px rgba(217,153,163,.24)}
+.public-surveys-actions button:hover,.public-survey-yesno button:hover{box-shadow:0 0 10px rgba(228,140,165,.68),0 0 20px rgba(218,136,157,.4)}
+.public-survey-option:hover,.public-survey-option.selected,.public-survey-option:has(input:checked){border-color:rgba(210,133,155,.85);box-shadow:0 0 9px rgba(219,133,158,.38)}
+@media(max-height:760px) and (min-width:681px){
+  .public-surveys-sidebar{padding:11px 14px}
+  .public-surveys-sidebar-heading{padding-bottom:7px}
+  .public-surveys-sidebar-heading h1{font-size:23px}
+  .public-surveys-search{height:35px;flex-basis:35px;margin:8px 0 6px}
+  .public-surveys-sort{margin-bottom:6px}
+  .public-surveys-categories{gap:5px}
+  .public-surveys-category-head{min-height:49px;padding:5px 8px}
+  .public-surveys-category-icon{width:32px;height:32px;flex-basis:32px}
+  .public-surveys-category-copy strong{font-size:12px}
+  .public-surveys-category-copy small{font-size:10px}
+  .public-surveys-category-items{padding-bottom:5px}
+  .public-surveys-list-item{padding:4px 7px;font-size:12px}
+  .public-surveys-sidebar-foot{display:none}
+}
+@media(max-width:900px){
+  .public-surveys-page{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
+  .public-surveys-layout{height:auto;min-height:calc(100vh - 50px);min-height:calc(100dvh - 50px)}
+  .public-surveys-sidebar{height:auto;overflow:visible}
+  .public-surveys-frame-wrap{width:100%;height:auto;aspect-ratio:1/1}
+  .public-surveys-form-panel{overflow:auto}
+}
+@media(max-width:680px){
+  .public-surveys-page{padding-bottom:18px}
+  .public-surveys-top{height:48px}
+  .public-surveys-layout{min-height:0}
+  .public-surveys-sidebar{padding:14px;background:rgba(48,76,58,.52)}
+  .public-surveys-category-head{min-height:55px}
+  .public-surveys-stage{height:auto}
+  .public-surveys-frame-wrap{min-height:360px}
+}
+
+/* Final visual refinement: translucent categories, rose neon haze and layered survey frame. */
+.public-surveys-sidebar{
+  background:rgba(48,76,58,.25);
+  border-color:rgba(218,231,207,.28);
+  box-shadow:0 0 28px rgba(38,67,48,.12),inset 0 0 34px rgba(207,231,201,.045);
+  backdrop-filter:blur(9px);
+}
+.public-surveys-category{
+  border-radius:25px;
+  border-color:rgba(242,190,202,.28);
+  background:rgba(245,238,226,.055);
+  box-shadow:inset 0 0 15px rgba(255,255,255,.025),0 0 12px rgba(221,139,164,.10);
+}
+.public-surveys-category:hover,
+.public-surveys-category.active{
+  border-color:rgba(244,190,207,.48);
+  background:rgba(220,158,177,.075);
+  box-shadow:0 0 12px 2px rgba(225,143,169,.36),0 0 30px 7px rgba(225,143,169,.27),0 0 54px 12px rgba(225,143,169,.13),inset 0 0 22px rgba(255,205,220,.08);
+}
+.public-surveys-category-icon{
+  border:0;
+  border-radius:50%;
+  background:var(--survey-frame) center/112% 112% no-repeat;
+  color:#f5d6ad;
+  filter:drop-shadow(0 0 5px rgba(240,198,150,.9)) drop-shadow(0 0 10px rgba(226,148,171,.52));
+}
+.public-surveys-category-icon svg{width:20px;height:20px;filter:drop-shadow(0 0 3px rgba(255,224,184,.9))}
+.public-surveys-category:hover .public-surveys-category-icon,
+.public-surveys-category.active .public-surveys-category-icon{
+  color:#fff0e8;
+  filter:drop-shadow(0 0 6px #fff0dc) drop-shadow(0 0 13px #e9a2b8) drop-shadow(0 0 20px rgba(225,132,165,.85));
+}
+.public-surveys-category-copy strong{
+  color:#fffdf8;
+  text-shadow:0 0 5px rgba(255,255,255,.95),0 0 12px rgba(255,245,242,.8),0 0 22px rgba(239,180,199,.55);
+}
+.public-surveys-category-copy small{color:rgba(250,243,232,.83)}
+.public-surveys-category-items{padding-left:56px;padding-right:10px}
+.public-surveys-list-item{
+  border-radius:999px;
+  background:rgba(246,236,227,.065);
+  border-color:rgba(243,190,205,.14);
+  box-shadow:0 0 12px rgba(222,139,164,.08);
+}
+.public-surveys-list-item:hover,
+.public-surveys-list-item.selected{
+  border-color:rgba(246,188,207,.38);
+  background:rgba(225,153,177,.10);
+  color:#fff8f2;
+  box-shadow:0 0 12px 2px rgba(225,143,169,.34),0 0 27px 6px rgba(225,143,169,.20),inset 0 0 14px rgba(255,210,223,.08);
+}
+.public-surveys-stage{width:100%;height:100%;min-width:0;}
+.public-surveys-frame-wrap{
+  width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;
+  aspect-ratio:auto;flex:1 1 auto;position:relative;
+}
+.public-surveys-frame-back{
+  inset:-4%;z-index:0;opacity:.92;
+  background-size:112% 112%;
+  filter:drop-shadow(0 0 18px rgba(220,175,129,.42)) drop-shadow(0 0 26px rgba(221,137,166,.25));
+}
+.public-surveys-form-panel{
+  position:relative;width:84%;height:84%;max-width:none;max-height:none;
+  padding:clamp(24px,3vw,54px);
+  overflow:visible;
+  background:radial-gradient(ellipse at 50% 38%,rgba(255,251,244,.82),rgba(244,242,225,.68) 63%,rgba(192,211,183,.48));
+  box-shadow:0 0 28px rgba(255,226,222,.30),0 0 44px rgba(218,139,160,.24),inset 0 0 38px rgba(255,255,255,.43);
+  border-color:rgba(246,207,211,.48);
+  backdrop-filter:blur(7px);
+}
+.public-surveys-frame{
+  inset:-1.5%;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 0 11px rgba(218,173,120,.8)) drop-shadow(0 0 20px rgba(216,132,158,.62)) drop-shadow(0 0 34px rgba(216,132,158,.24));
+}
+.public-surveys-actions{position:relative;z-index:5;justify-content:center;gap:12px;margin-top:15px;}
+.public-surveys-actions button,
+.public-surveys-actions button:last-child{
+  position:relative;z-index:5;border-radius:999px;padding:10px 28px;
+  border:1px solid rgba(255,222,220,.86);
+  background:linear-gradient(120deg,rgba(195,126,147,.96),rgba(145,157,117,.96));
+  color:#fffaf4;font-size:16px;
+  box-shadow:0 0 12px rgba(224,143,168,.62),0 0 27px 6px rgba(224,143,168,.34),0 5px 16px rgba(59,65,46,.18);
+}
+.public-surveys-actions button:hover{
+  box-shadow:0 0 15px rgba(255,208,221,.9),0 0 34px 9px rgba(224,143,168,.48);
+  transform:translateY(-1px);
+}
+@media(max-width:900px){
+  .public-surveys-frame-wrap{width:100%;height:auto;min-height:520px;aspect-ratio:1/1;}
+  .public-surveys-form-panel{width:82%;height:82%;overflow:auto;}
+  .public-surveys-frame{inset:0;}
+  .public-surveys-frame-back{inset:-3%;}
+}
+@media(max-width:680px){
+  .public-surveys-frame-wrap{min-height:430px;}
+  .public-surveys-form-panel{width:84%;height:84%;padding:20px;}
+}
+
+
+/* Podkladový PNG/WebP artwork: skutečný obrázek mezi stránkou a zlatým kruhovým rámem. */
+@media (min-width: 901px) {
+  .public-surveys-page {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+  }
+  .public-surveys-layout {
+    height: calc(100dvh - 48px) !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .public-surveys-sidebar,
+  .public-surveys-stage,
+  .public-surveys-frame-wrap {
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .public-surveys-sidebar { overflow: hidden !important; }
+  .public-surveys-stage {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+  }
+  .public-surveys-frame-wrap {
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 1 auto !important;
+    width: min(100%, calc(100dvh - 70px)) !important;
+    height: min(100%, calc(100dvh - 70px)) !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    isolation: isolate !important;
+    margin: 0 auto !important;
+  }
+  /* Široký organický podklad zůstává v původním poměru stran, bez CSS oválu. */
+  .public-surveys-frame-back {
+    position: absolute !important;
+    display: block !important;
+    z-index: 0 !important;
+    left: 70% !important;
+    top: 50% !important;
+    width: 160% !important;
+    height: auto !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    transform: translate(-50%, -50%) !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    filter: drop-shadow(0 0 15px rgba(224, 190, 160, .20)) !important;
+  }
+.public-surveys-frame {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    width: 116% !important;
+    height: 116% !important;
+    inset: auto !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+    background: var(--survey-frame) center / contain no-repeat !important;
+  }
+  .public-surveys-form-panel {
+    position: relative !important;
+    z-index: 1 !important;
+    width: 98% !important;
+    height: 98% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .public-surveys-question-list {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+/* Bez vnitřních posuvníků; otázky se již zobrazují po dvou na stránku. */
+.public-surveys-form-panel,
+.public-surveys-question-list {
+  overflow: visible !important;
+  scrollbar-width: none;
+}
+.public-surveys-form-panel::-webkit-scrollbar,
+.public-surveys-question-list::-webkit-scrollbar,
+.public-surveys-sidebar::-webkit-scrollbar { display: none !important; }
+@media (max-width: 900px) {
+  .public-surveys-frame-back {
+    position: absolute !important;
+    display: block !important;
+    width: 116% !important;
+    height: auto !important;
+    left: 50% !important;
+    top: 50% !important;
+    inset: auto !important;
+    transform: translate(-50%, -50%) !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+  }
+  .public-surveys-frame {
+    position: absolute !important;
+    inset: -8% !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+    background: var(--survey-frame) center / contain no-repeat !important;
+  }
+  .public-surveys-form-panel {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+}
+
+
+/* Definitivní sjednocení pozic vrstev na desktopu: žádné centrování transformací. */
+@media (min-width: 901px) {
+  .public-surveys-stage {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  .public-surveys-frame-wrap {
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 1 auto !important;
+    width: min(100%, calc(100dvh - 70px)) !important;
+    height: min(100%, calc(100dvh - 70px)) !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 auto !important;
+    isolation: isolate !important;
+  }
+  .public-surveys-frame-back {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    transform: none !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+  .public-surveys-frame {
+    position: absolute !important;
+    /* Natáhnout rámeček symetricky kolem frame-wrap. Důležité:
+       nedefinovat následně left/top/right/bottom:auto, protože by to
+       přepsalo inset a absolutní prvek by se vrátil na statickou pozici. */
+    inset: -35% !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    background: var(--survey-frame) center center / contain no-repeat !important;
+    z-index: 3 !important;
+    pointer-events: none !important;
+  }
+  .public-surveys-form-panel {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+}
+
+
+/* Samostatná grafická vrstva – artwork už není uvnitř kruhového rámečku. */
+.public-surveys-stage {
+  position: relative !important;
+  overflow: visible !important;
+  isolation: isolate;
+  /* Pozici a velikost podkladového obrázku lze měnit nezávisle na rámečku. */
+  --survey-art-left: 35%;
+  --survey-art-top: 50%;
+  --survey-art-width: 100%;
+  --survey-art-shift-x: -50%;
+  --survey-art-shift-y: -50%;
+}
+
+.public-surveys-frame-back {
+  position: absolute !important;
+  display: block !important;
+  inset: auto !important;
+  left: var(--survey-art-left) !important;
+  top: var(--survey-art-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--survey-art-width) !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: translate(var(--survey-art-shift-x), var(--survey-art-shift-y)) !important;
+  z-index: 0 !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 0 15px rgba(224, 190, 160, .20)) !important;
+}
+
+.public-surveys-frame-wrap {
+  position: relative !important;
+  z-index: 1 !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 900px) {
+  .public-surveys-stage {
+    --survey-art-left: 50%;
+    --survey-art-top: 50%;
+    --survey-art-width: 116%;
+    --survey-art-shift-x: -50%;
+    --survey-art-shift-y: -50%;
+  }
+  .public-surveys-frame-back {
+    position: absolute !important;
+    inset: auto !important;
+    left: var(--survey-art-left) !important;
+    top: var(--survey-art-top) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--survey-art-width) !important;
+    height: auto !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    transform: translate(var(--survey-art-shift-x), var(--survey-art-shift-y)) !important;
+    z-index: 0 !important;
+  }
+  .public-surveys-frame-wrap {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+}
+
+
+/*
+ * Definitivní oprava šířky stránky a desktopového rozložení.
+ * Původní pravidla výše ponecháváme kvůli vzhledu; tato poslední pravidla
+ * sjednocují výslednou geometrii po všech starších overridech.
+ */
+.public-surveys-page {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.public-surveys-page > *,
+.public-surveys-layout,
+.public-surveys-top {
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.public-surveys-top {
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 12px;
+}
+
+.public-surveys-top > * {
+  min-width: 0 !important;
+}
+
+.public-surveys-top > span:last-child {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+@media (min-width: 901px) {
+  .public-surveys-page {
+    overflow-x: clip !important;
+    overflow-y: hidden !important;
+    padding-left: clamp(14px, 2vw, 30px) !important;
+    padding-right: clamp(14px, 2vw, 30px) !important;
+  }
+
+  .public-surveys-layout {
+    display: grid !important;
+    grid-template-columns: minmax(290px, clamp(290px, 32vw, 550px)) minmax(0, 1fr) !important;
+    column-gap: clamp(12px, 1.5vw, 24px) !important;
+    row-gap: 0 !important;
+    width: 100% !important;
+    max-width: 1700px !important;
+    min-width: 0 !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .public-surveys-sidebar,
+  .public-surveys-stage {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .public-surveys-stage {
+    width: auto !important;
+    overflow: visible !important;
+  }
+
+  .public-surveys-frame-wrap {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-surveys-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .public-surveys-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+
+/* Úprava levého panelu: zelený střed, měkké vytracení do pozadí a čistá typografie. */
+.public-surveys-sidebar {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(43, 78, 53, .82) 0%,
+      rgba(58, 91, 64, .70) 38%,
+      rgba(82, 111, 84, .43) 66%,
+      rgba(111, 137, 111, .16) 86%,
+      rgba(111, 137, 111, 0) 100%
+    ) !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Kategorie jsou samostatné řádky bez rámečků a bez dlaždicového vzhledu. */
+.public-surveys-categories {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: stretch !important;
+  gap: 5px !important;
+}
+
+.public-surveys-category {
+  flex: 1 1 0 !important;
+  min-height: 68px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.public-surveys-category:hover,
+.public-surveys-category.active {
+  border: 0 !important;
+  background: rgba(235, 244, 224, .075) !important;
+  box-shadow: inset 0 0 0 1px rgba(224, 194, 125, .22),
+              0 0 12px rgba(224, 194, 125, .10) !important;
+}
+
+.public-surveys-category-head {
+  min-height: 68px !important;
+  height: 100% !important;
+  padding: 9px 13px !important;
+  gap: 14px !important;
+}
+
+/* Zlatý jednoduchý kroužek kolem každého symbolu. */
+.public-surveys-category-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  border: 1px solid rgba(220, 184, 104, .95) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #e4c47d !important;
+  filter: none !important;
+  box-shadow: 0 0 5px rgba(220, 184, 104, .18) !important;
+}
+
+.public-surveys-category-icon svg {
+  width: 21px !important;
+  height: 21px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.45 !important;
+  filter: none !important;
+}
+
+.public-surveys-category:hover .public-surveys-category-icon,
+.public-surveys-category.active .public-surveys-category-icon {
+  color: #f0d99e !important;
+  border-color: #e4c47d !important;
+  filter: none !important;
+  box-shadow: 0 0 7px rgba(236, 207, 142, .35) !important;
+}
+
+/* Větší, ostré písmo s jemným bílým světelným okrajem. */
+.public-surveys-sidebar-heading {
+  gap: 14px !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid rgba(226, 199, 139, .25) !important;
+}
+
+.public-surveys-sidebar-heading h1 {
+  font-size: clamp(27px, 2.25vw, 35px) !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 0 1px rgba(255,255,255,.95),
+               0 0 5px rgba(255,255,255,.38) !important;
+}
+
+.public-surveys-sidebar-heading p {
+  display: none !important;
+}
+
+.public-surveys-search {
+  height: 48px !important;
+  flex-basis: 48px !important;
+  border: 1px solid rgba(220, 184, 104, .42) !important;
+  background: rgba(235, 243, 226, .075) !important;
+  box-shadow: none !important;
+}
+
+.public-surveys-search input {
+  font-size: 19px !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 0 1px rgba(255,255,255,.8) !important;
+}
+
+.public-surveys-search input::placeholder {
+  color: rgba(255, 252, 242, .82) !important;
+  text-shadow: none !important;
+}
+
+.public-surveys-sort {
+  font-size: 18px !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 0 1px rgba(255,255,255,.8) !important;
+}
+
+.public-surveys-sort select {
+  font-size: 18px !important;
+  color: #fffdf5 !important;
+  text-shadow: 0 0 1px rgba(255,255,255,.8) !important;
+}
+
+.public-surveys-category-copy strong {
+  font-size: clamp(16px, 1.2vw, 19px) !important;
+  color: #fffdf7 !important;
+  text-shadow: 0 0 1px #fff,
+               0 0 5px rgba(255,255,255,.48) !important;
+}
+
+.public-surveys-category-copy small {
+  font-size: clamp(13px, .95vw, 15px) !important;
+  color: rgba(255, 253, 246, .94) !important;
+  text-shadow: 0 0 1px rgba(255,255,255,.72) !important;
+}
+
+.public-surveys-category-count {
+  font-size: 14px !important;
+  color: #e6c982 !important;
+  text-shadow: none !important;
+}
+
+.public-surveys-chevron {
+  font-size: 22px !important;
+  color: #e6c982 !important;
+  text-shadow: none !important;
+}
+
+.public-surveys-category-items {
+  padding-left: 70px !important;
+  padding-right: 10px !important;
+}
+
+.public-surveys-list-item {
+  font-size: 16px !important;
+  color: #fffdf5 !important;
+  background: rgba(235, 243, 226, .055) !important;
+  border: 1px solid rgba(220, 184, 104, .16) !important;
+  box-shadow: none !important;
+}
+
+.public-surveys-list-item small {
+  font-size: 13px !important;
+  color: rgba(255, 250, 237, .86) !important;
+}
+
+.public-surveys-sidebar-foot {
+  color: rgba(235, 211, 157, .9) !important;
+  text-shadow: none !important;
+}
+
+/* Nadpisový symbol: jemný zlatý obrys vážky místo hvězdičky. */
+.public-surveys-sidebar-heading > span {
+  display: block !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23dfbd72' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='32' cy='17' rx='2' ry='4'/%3E%3Cpath d='M32 21v27M32 25C24 13 10 7 6 13c-3 5 10 14 25 17M32 25C40 13 54 7 58 13c3 5-10 14-25 17M32 30C23 27 14 29 13 35c-1 5 10 7 19 1M32 30c9-3 18-1 19 5 1 5-10 7-19 1M32 48l-4 7m4-7 4 7M29 24l-3-5m9 5 3-5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (max-height: 760px) and (min-width: 681px) {
+  .public-surveys-category-head {
+    min-height: 58px !important;
+  }
+  .public-surveys-category {
+    min-height: 58px !important;
+  }
+  .public-surveys-category-copy strong {
+    font-size: 16px !important;
+  }
+  .public-surveys-category-copy small {
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .public-surveys-categories {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .public-surveys-category {
+    min-height: 60px !important;
+  }
+  .public-surveys-category-head {
+    min-height: 60px !important;
+  }
+}
+
+
+/* Finální doladění levého panelu: světlejší zelené sklo, výraznější neon a funkční accordion. */
+.public-surveys-sidebar {
+  background:
+    radial-gradient(ellipse at 50% 45%,
+      rgba(91, 126, 96, .62) 0%,
+      rgba(105, 139, 107, .52) 38%,
+      rgba(132, 157, 127, .34) 68%,
+      rgba(164, 180, 151, .13) 88%,
+      rgba(164, 180, 151, 0) 100%) !important;
+  overflow: hidden !important;
+}
+
+/* Seznam kategorií má vlastní scroll; rozbalení položky zvětší její řádek
+   a posune následující rubriky dolů místo překrytí. */
+.public-surveys-categories {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(221, 190, 119, .55) transparent;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  padding: 2px 5px 8px 2px !important;
+}
+
+.public-surveys-categories::-webkit-scrollbar {
+  width: 5px;
+}
+.public-surveys-categories::-webkit-scrollbar-track {
+  background: transparent;
+}
+.public-surveys-categories::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(221, 190, 119, .48);
+}
+
+.public-surveys-category {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: background .22s ease, box-shadow .22s ease !important;
+}
+
+.public-surveys-category-head {
+  min-height: 68px !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+/* Původní tmavý ovál s fialovou září při najetí i na vybranou rubriku. */
+.public-surveys-category:hover,
+.public-surveys-category.active {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(43, 31, 57, .36) !important;
+  box-shadow:
+    0 0 0 1px rgba(205, 157, 220, .22),
+    0 0 13px 3px rgba(174, 116, 205, .50),
+    0 0 30px 8px rgba(151, 96, 188, .34),
+    inset 0 0 18px rgba(211, 170, 226, .12) !important;
+}
+
+/* Po rozbalení zůstává obsah v běžném toku a rozšíří kategorii směrem dolů. */
+.public-surveys-category-items {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 12px 12px 70px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  z-index: auto !important;
+}
+
+/* Biro Script Plus pro doplňující popisky pod názvy rubrik. */
+.public-surveys-category-copy small {
+  font-family: "Biro", "Biro Script Plus", "Caveat", cursive !important;
+  font-size: clamp(16px, 1.12vw, 19px) !important;
+  font-weight: 400 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .01em !important;
+  color: rgba(255, 255, 249, .98) !important;
+  text-shadow: 0 0 2px rgba(255,255,255,.95),
+               0 0 7px rgba(255,255,255,.72),
+               0 0 15px rgba(238,247,224,.42) !important;
+}
+
+/* Výraznější, čistá bílá neonová záře textů. */
+.public-surveys-sidebar-heading h1,
+.public-surveys-category-copy strong,
+.public-surveys-search input,
+.public-surveys-sort,
+.public-surveys-sort select {
+  text-shadow:
+    0 0 2px rgba(255,255,255,1),
+    0 0 8px rgba(255,255,255,.82),
+    0 0 17px rgba(231,247,224,.60),
+    0 0 27px rgba(202,235,203,.34) !important;
+}
+
+.public-surveys-category-copy strong {
+  color: #fff !important;
+}
+
+/* Zlatá záře všech ikon, kroužků, počtů i šipek. */
+.public-surveys-category-icon {
+  color: #ffe4a0 !important;
+  border-color: rgba(245, 211, 133, .98) !important;
+  box-shadow:
+    0 0 5px rgba(255, 221, 143, .9),
+    0 0 12px rgba(239, 193, 95, .62),
+    inset 0 0 7px rgba(255, 230, 169, .20) !important;
+}
+.public-surveys-category-icon svg {
+  stroke: currentColor !important;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 224, 153, .95))
+    drop-shadow(0 0 7px rgba(231, 184, 87, .78)) !important;
+}
+.public-surveys-category:hover .public-surveys-category-icon,
+.public-surveys-category.active .public-surveys-category-icon {
+  color: #fff1bd !important;
+  border-color: #ffe5a0 !important;
+  box-shadow:
+    0 0 7px rgba(255, 232, 174, 1),
+    0 0 16px rgba(244, 202, 112, .85),
+    0 0 25px rgba(226, 173, 79, .55),
+    inset 0 0 8px rgba(255, 239, 190, .30) !important;
+}
+.public-surveys-category:hover .public-surveys-category-icon svg,
+.public-surveys-category.active .public-surveys-category-icon svg {
+  filter:
+    drop-shadow(0 0 4px #fff0bd)
+    drop-shadow(0 0 9px rgba(255, 211, 112, .98))
+    drop-shadow(0 0 15px rgba(236, 180, 72, .82)) !important;
+}
+.public-surveys-category-count,
+.public-surveys-chevron {
+  color: #ffe3a0 !important;
+  text-shadow:
+    0 0 4px rgba(255, 224, 151, .95),
+    0 0 10px rgba(235, 190, 99, .75) !important;
+}
+
+/* Světlejší střed a měkčí vytracení zelené do okolního pozadí. */
+.public-surveys-sidebar {
+  background:
+    radial-gradient(ellipse at 50% 44%,
+      rgba(126, 157, 125, .58) 0%,
+      rgba(139, 166, 132, .47) 42%,
+      rgba(157, 178, 146, .28) 70%,
+      rgba(178, 190, 162, .10) 89%,
+      rgba(178, 190, 162, 0) 100%) !important;
+}
+
+@media (max-height: 760px) and (min-width: 681px) {
+  .public-surveys-categories { overflow-y: auto !important; }
+  .public-surveys-category-head { min-height: 60px !important; }
+}
+@media (max-width: 680px) {
+  .public-surveys-categories {
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
+  .public-surveys-category { flex: 0 0 auto !important; }
+}
+
+
+/* Jemné finální doladění zeleného panelu a starorůžového světla. */
+.public-surveys-sidebar {
+  background:
+    radial-gradient(ellipse at 50% 46%,
+      rgba(103, 137, 105, .58) 0%,
+      rgba(119, 150, 117, .45) 40%,
+      rgba(145, 169, 137, .25) 68%,
+      rgba(169, 185, 153, .08) 88%,
+      rgba(169, 185, 153, 0) 100%) !important;
+}
+
+/* Vybraná rubrika má lahvově zelené skleněné pozadí, nikoli tmavě fialovou výplň. */
+.public-surveys-category.active,
+.public-surveys-category.expanded {
+  background: rgba(37, 78, 55, .60) !important;
+  box-shadow:
+    0 0 18px 5px rgba(190, 133, 158, .20),
+    0 0 38px 13px rgba(190, 133, 158, .12),
+    inset 0 0 18px rgba(206, 232, 198, .10) !important;
+  border: 0 !important;
+}
+
+/* Hover si ponechá starorůžový neon, ale bez tvrdé hrany a tmavé výplně. */
+.public-surveys-category:hover:not(.active):not(.expanded) {
+  background: rgba(71, 91, 70, .20) !important;
+  box-shadow:
+    0 0 16px 5px rgba(196, 139, 158, .20),
+    0 0 34px 12px rgba(196, 139, 158, .11),
+    inset 0 0 14px rgba(255, 218, 228, .045) !important;
+  border: 0 !important;
+}
+
+/* Záře se rozptyluje do stran; žádný ostrý růžový obrys. */
+.public-surveys-category.active::before,
+.public-surveys-category:hover::before,
+.public-surveys-category.expanded::before {
+  content: none !important;
+}
+
+/* Zlatá vážka vedle nadpisu Dotazníky. */
+.public-surveys-sidebar-heading > span {
+  color: #f2d18a !important;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 235, 174, .98))
+    drop-shadow(0 0 8px rgba(238, 193, 91, .88))
+    drop-shadow(0 0 15px rgba(222, 169, 73, .62)) !important;
+  text-shadow:
+    0 0 4px rgba(255, 235, 174, .95),
+    0 0 11px rgba(238, 193, 91, .78),
+    0 0 20px rgba(222, 169, 73, .48) !important;
+}
+
+
+/* Finální doladění: vážka vlevo v jedné linii s nadpisem. */
+.public-surveys-sidebar-heading {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+.public-surveys-sidebar-heading > span {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 4px 0 0 !important;
+  line-height: 1 !important;
+  color: #f7d88e !important;
+  filter:
+    drop-shadow(0 0 4px rgba(255, 239, 183, 1))
+    drop-shadow(0 0 10px rgba(244, 202, 112, .95))
+    drop-shadow(0 0 19px rgba(220, 165, 67, .72)) !important;
+}
+.public-surveys-sidebar-heading h1 { order: 1 !important; }
+
+/* Rozbalená rubrika: pouze měkký tmavě zelený ovál, který se ztrácí do skla.
+   Pseudo-element kopíruje výšku celé kategorie, takže se obsah nepřekrývá. */
+.public-surveys-category {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.public-surveys-category::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: 28px !important;
+  opacity: 0 !important;
+  background: radial-gradient(ellipse at 48% 24%,
+    rgba(39, 82, 57, .68) 0%,
+    rgba(47, 91, 64, .48) 46%,
+    rgba(62, 103, 75, .22) 72%,
+    rgba(62, 103, 75, 0) 100%) !important;
+  transition: opacity .24s ease, filter .24s ease !important;
+}
+.public-surveys-category.active::before,
+.public-surveys-category.expanded::before {
+  opacity: 1 !important;
+}
+.public-surveys-category:hover:not(.active):not(.expanded)::before {
+  opacity: .48 !important;
+  background: radial-gradient(ellipse at 50% 35%,
+    rgba(45, 84, 60, .40) 0%,
+    rgba(67, 103, 75, .20) 65%,
+    rgba(67, 103, 75, 0) 100%) !important;
+}
+.public-surveys-category.active,
+.public-surveys-category.expanded {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 17px 4px rgba(197, 126, 151, .25),
+    0 0 35px 11px rgba(197, 126, 151, .16) !important;
+}
+.public-surveys-category:hover:not(.active):not(.expanded) {
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 16px 4px rgba(205, 137, 160, .30),
+    0 0 34px 11px rgba(205, 137, 160, .19),
+    0 0 54px 17px rgba(205, 137, 160, .10) !important;
+}
+
+/* Biro popisky ve stejné starorůžové jako okolní neonové světlo. */
+.public-surveys-category-copy small {
+  color: #e6a8b8 !important;
+  text-shadow:
+    0 0 2px rgba(255, 226, 233, .98),
+    0 0 7px rgba(231, 160, 181, .92),
+    0 0 15px rgba(213, 126, 155, .72),
+    0 0 24px rgba(205, 119, 150, .42) !important;
+}
+
+
+/* Jemnější starorůžová záře: rozptýlená do všech stran, bez viditelného okraje. */
+.public-surveys-category.active,
+.public-surveys-category.expanded,
+.public-surveys-category:hover:not(.active):not(.expanded) {
+  box-shadow: none !important;
+}
+
+.public-surveys-category::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -18px -24px !important;
+  z-index: -2 !important;
+  pointer-events: none !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(199, 132, 155, .27) 0%,
+    rgba(199, 132, 155, .18) 34%,
+    rgba(199, 132, 155, .09) 58%,
+    rgba(199, 132, 155, .035) 74%,
+    rgba(199, 132, 155, 0) 100%) !important;
+  filter: blur(13px) !important;
+  transition: opacity .24s ease !important;
+}
+
+.public-surveys-category.active::after,
+.public-surveys-category.expanded::after {
+  opacity: 1 !important;
+}
+
+.public-surveys-category:hover:not(.active):not(.expanded)::after {
+  opacity: .78 !important;
+}
+
+/* Jemně tmavší starorůžový obrys zvyšuje čitelnost Biro popisků. */
+.public-surveys-category-copy small {
+  color: #e6a8b8 !important;
+  -webkit-text-stroke: .38px rgba(139, 70, 96, .82) !important;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 1px rgba(116, 60, 82, .72),
+    0 0 3px rgba(255, 224, 232, .96),
+    0 0 8px rgba(222, 143, 166, .88),
+    0 0 16px rgba(205, 119, 150, .62) !important;
+}
+
+/* Finální požadovaná úprava: bílé Biro popisky s růžovým obrysem. */
+.public-surveys-category-copy small {
+  font-family: "Biro", "Biro Script Plus", "Caveat", cursive !important;
+  color: #fffdfb !important;
+  -webkit-text-stroke: .55px #c97898 !important;
+  paint-order: stroke fill !important;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, .92),
+    0 0 6px rgba(224, 139, 165, .62),
+    0 0 12px rgba(205, 112, 145, .38) !important;
+}
+
+/* Vážka napravo od nadpisu, bez změny velikosti ani její grafiky. */
+.public-surveys-sidebar-heading {
+  display: flex !important;
+  align-items: center !important;
+}
+.public-surveys-sidebar-heading h1 {
+  order: 1 !important;
+}
+.public-surveys-sidebar-heading > span {
+  order: 2 !important;
+  margin: 0 0 0 auto !important;
+}
+
+/* Poslední jemné doladění podle náhledu: vážka hned za nadpisem. */
+.public-surveys-sidebar-heading {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+.public-surveys-sidebar-heading h1 {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+.public-surveys-sidebar-heading > span {
+  order: 2 !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+/* Tmavší pouze střed zeleného skla; barvy a průhlednost okrajů zůstávají stejné. */
+.public-surveys-sidebar {
+  background:
+    radial-gradient(ellipse at 50% 45%,
+      rgba(66, 103, 73, .72) 0%,
+      rgba(105, 139, 107, .52) 38%,
+      rgba(132, 157, 127, .34) 68%,
+      rgba(164, 180, 151, .13) 88%,
+      rgba(164, 180, 151, 0) 100%) !important;
+}
+
+
+/* Jemný lahvově zelený ovál pod každou rubrikou – decentní i v klidovém stavu. */
+.public-surveys-category::before {
+  opacity: .30 !important;
+  background: radial-gradient(ellipse at 50% 48%,
+    rgba(55, 91, 65, .34) 0%,
+    rgba(69, 105, 77, .23) 48%,
+    rgba(88, 121, 91, .11) 72%,
+    rgba(88, 121, 91, 0) 100%) !important;
+}
+.public-surveys-category.active::before,
+.public-surveys-category.expanded::before {
+  opacity: .88 !important;
+  background: radial-gradient(ellipse at 48% 42%,
+    rgba(47, 86, 59, .58) 0%,
+    rgba(61, 99, 71, .38) 50%,
+    rgba(85, 119, 89, .17) 76%,
+    rgba(85, 119, 89, 0) 100%) !important;
+}
+.public-surveys-category:hover:not(.active):not(.expanded)::before {
+  opacity: .58 !important;
+  background: radial-gradient(ellipse at 50% 48%,
+    rgba(57, 91, 66, .43) 0%,
+    rgba(75, 109, 82, .25) 58%,
+    rgba(88, 121, 91, 0) 100%) !important;
+}
+
+/* Logo je umístěné přímo v horní liště; rozměry a průhlednost řídí JSX inline styl. */
+.public-surveys-top {
+  position: relative !important;
+}
+.public-surveys-page-logo {
+  flex: 0 0 auto;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+}
+
+
+/* Logo vážky: samostatná vrstva vůči celé stránce, nikoli vůči 38px horní liště.
+   Velikost, průhlednost a svislou pozici lze měnit právě zde. */
+.public-surveys-page {
+  --survey-logo-size: 100px;
+  --survey-logo-opacity: 1;
+  --survey-logo-top: 1px;
+}
+.public-surveys-page > .public-surveys-page-logo {
+  position: absolute !important;
+  display: block !important;
+  left: 50% !important;
+  top: var(--survey-logo-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--survey-logo-size) !important;
+  height: var(--survey-logo-size) !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: translateX(-50%) !important;
+  opacity: var(--survey-logo-opacity) !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  mix-blend-mode: screen;
+  filter: brightness(1.25) sepia(.55) saturate(1.1)
+    drop-shadow(0 0 5px rgba(255, 226, 151, .55))
+    drop-shadow(0 0 11px rgba(218, 174, 91, .32)) !important;
+}
+@media (max-width: 680px) {
+  .public-surveys-page { --survey-logo-size: 36px; --survey-logo-top: 48px; }
+}
+
+
+
+/* Odesílací tlačítko – samostatné doladění pozice a vzhledu. */
+.public-surveys-actions {
+  justify-content: flex-end !important;
+  padding-right: clamp(8px, 2.2vw, 28px) !important;
+  margin-top: clamp(22px, 2.4vh, 34px) !important;
+  transform: translate(18px, 14px) !important;
+}
+
+.public-surveys-actions button,
+.public-surveys-actions button:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(164, 188, 151, .20) 0%,
+    rgba(91, 126, 91, .38) 22%,
+    rgba(48, 87, 59, .78) 50%,
+    rgba(91, 126, 91, .38) 78%,
+    rgba(164, 188, 151, .20) 100%
+  ) !important;
+  color: #fffafc !important;
+  font-family: "Biro", "Biro Script Plus", "Caveat", cursive !important;
+  font-size: clamp(18px, 1.55vw, 23px) !important;
+  font-weight: 400 !important;
+  letter-spacing: .015em !important;
+  -webkit-text-stroke: .45px rgba(190, 105, 137, .95) !important;
+  text-shadow:
+    0 0 1px rgba(255,255,255,.95),
+    0 0 3px rgba(231,151,177,.9),
+    0 0 7px rgba(207,112,148,.72) !important;
+  box-shadow:
+    0 0 12px rgba(221, 143, 169, .42),
+    0 0 25px rgba(221, 143, 169, .24),
+    inset 0 0 12px rgba(255,255,255,.12) !important;
+  border-radius: 999px !important;
+  padding: 11px 30px !important;
+  border: none !important;
+outline: none !important;
+box-shadow: none !important;
+}
+
+.public-surveys-actions button:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 15px rgba(232, 157, 181, .62),
+    0 0 30px rgba(221, 143, 169, .34),
+    inset 0 0 14px rgba(255,255,255,.16) !important;
+}
+
+@media (max-width: 680px) {
+  .public-surveys-actions {
+    padding-right: 4px !important;
+    margin-top: 16px !important;
+    transform: translate(8px, 8px) !important;
+  }
+}
+
+
+/* Poloprůhledný zelený gradient tlačítka */
+.public-surveys-actions button,
+.public-surveys-actions button:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(164, 188, 151, 0) 0%,
+    rgba(110, 145, 105, .22) 18%,
+    rgba(48, 87, 59, .38) 50%,
+    rgba(110, 145, 105, .22) 82%,
+    rgba(164, 188, 151, 0) 100%
+  ) !important;
+}
+
+
+/* Úprava hlavičky dotazníku podle posledního náhledu.
+   Skryje pouze horní kicker a posune celý obsah panelu výš. */
+.public-surveys-form-kicker {
+  display: none !important;
+}
+
+@media (min-width: 901px) {
+  .public-surveys-form-panel {
+    justify-content: flex-start !important;
+    padding-top: clamp(26px, 4vh, 40px) !important;
+  }
+
+  .public-surveys-form-panel h2 {
+    margin-top: 0 !important;
+  }
+
+  .public-surveys-description {
+    margin-bottom: 13px !important;
+  }
+
+  .public-surveys-progress {
+    margin-top: 0 !important;
+  }
+}
+
+
+/* Média v možnostech odpovědí – ovládání je oddělené od výběru odpovědi. */
+.public-survey-option-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}
+.public-survey-option-wrap>.public-survey-option{width:100%}
+.public-survey-option-media{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:0 8px 3px 30px}
+.public-survey-media-button{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:5px 11px;border:1px solid rgba(207,132,154,.55);border-radius:999px;background:rgba(255,249,242,.58);color:#765d50;font:13px "Cormorant Garamond",serif;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s}
+.public-survey-media-button:hover{background:rgba(255,245,239,.9);box-shadow:0 0 10px rgba(219,133,158,.38);transform:translateY(-1px)}
+.public-survey-media-thumb{display:block;width:52px;height:38px;object-fit:cover;border-radius:6px}
+.public-survey-media-button-label{white-space:nowrap}
+.public-survey-media-symbol{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#d49aaa,#899b7b);color:white;font:11px Arial;padding-left:2px;box-shadow:0 0 8px rgba(215,139,160,.35)}
+.public-survey-media-player-wrap{width:min(100%,360px);min-width:0}
+.public-survey-media-player,.public-survey-video-player{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:8px;border:1px solid rgba(207,132,154,.35);border-radius:12px;background:rgba(255,250,242,.52)}
+.public-survey-media-player audio{display:block;width:100%;max-width:100%;height:38px}
+.public-survey-video-player video,.public-survey-video-player iframe{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#171717}
+.public-survey-video-player video{height:auto;max-height:230px;object-fit:contain}
+.public-survey-media-close-inline{align-self:flex-end;padding:3px 10px;border:1px solid rgba(174,142,99,.42);border-radius:20px;background:rgba(255,255,255,.55);color:#786653;font:12px "Cormorant Garamond",serif;cursor:pointer}
+.public-survey-media-lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,48px);background:rgba(18,25,20,.88);backdrop-filter:blur(8px);cursor:zoom-out}
+.public-survey-media-lightbox img{display:block;max-width:min(94vw,1500px);max-height:90dvh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 0 35px rgba(255,224,202,.22);cursor:default}
+.public-survey-media-close{position:absolute;top:18px;right:22px;width:42px;height:42px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,255,255,.14);color:white;font:30px/1 Arial;cursor:pointer}
+@media(max-width:680px){
+  .public-survey-option-media{padding-left:22px}
+  .public-survey-media-player-wrap{width:100%}
+  .public-survey-video-player video{max-height:190px}
+}
+
+
+/* Lightbox otevřeného obrázku: pouze během zobrazení obrázku překryje
+   celý dotazník, zlatý rámeček, horní logo i navigaci.
+   Po zavření se původní vrstvení stránky automaticky obnoví. */
+.public-surveys-page:has(.public-survey-media-lightbox) .public-surveys-layout {
+  position: relative !important;
+  z-index: 2147483646 !important;
+}
+.public-surveys-page:has(.public-survey-media-lightbox) .public-surveys-frame-wrap {
+  isolation: auto !important;
+}
+.public-surveys-page:has(.public-survey-media-lightbox) .public-surveys-form-panel {
+  position: relative !important;
+  z-index: 2147483647 !important;
+}
+.public-surveys-page .public-survey-media-lightbox {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+}
+
+
+/* Navigace dotazníku: tlačítka Zpět a Odeslat zůstávají dole
+   na každé stránce dotazníku, bez zásahu do ostatního vzhledu. */
+.public-surveys-form-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+}
+
+.public-surveys-question-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+.public-surveys-actions {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 6 !important;
+  margin-top: auto !important;
+  padding-top: 14px !important;
+  padding-bottom: 8px !important;
+  transform: none !important;
+}
+
+@media (max-width: 900px) {
+  .public-surveys-form-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+  }
+
+  .public-surveys-question-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  .public-surveys-actions {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+    padding-bottom: 8px !important;
+    transform: none !important;
+  }
+}
+
+
+/* Tlačítka Zpět a Odeslat zarovnat doleva; spodní ukotvení zůstává zachováno. */
+.public-surveys-actions {
+  justify-content: flex-start !important;
+}
+
+
+/* Každé navigační tlačítko do vlastního spodního rohu. */
+.public-surveys-actions {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.public-surveys-actions button:first-child {
+  margin-right: auto !important;
+}
+
+.public-surveys-actions button:last-child {
+  margin-left: auto !important;
+}
+
+
+/* Hlavní nadpis dotazníku: čistě bílý text s jemnou neonově bílou září. */
+.public-surveys-form-panel h2 {
+  color: #fff !important;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 1),
+    0 0 6px rgba(255, 255, 255, .95),
+    0 0 13px rgba(255, 255, 255, .78),
+    0 0 23px rgba(235, 250, 239, .58) !important;
+}
+
+
+/* Hlavní nadpis dotazníku vždy verzálkami. */
+.public-surveys-form-panel h2 {
+  text-transform: uppercase !important;
+}
+
+
+/* Rubrikové panely: stejný poloprůhledný zelený gradient jako navigační tlačítka.
+   Zachováváme veškeré texty, fonty, ikony, symboly i jejich rozmístění. */
+.public-surveys-category {
+  background: linear-gradient(
+    90deg,
+    rgba(164, 188, 151, 0) 0%,
+    rgba(110, 145, 105, .22) 18%,
+    rgba(48, 87, 59, .38) 50%,
+    rgba(110, 145, 105, .22) 82%,
+    rgba(164, 188, 151, 0) 100%
+  ) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: background .22s ease, filter .22s ease !important;
+}
+
+/* Vypnutí starších zelených podkladů, aby se nový gradient nemíchal s nimi. */
+.public-surveys-category::before {
+  content: none !important;
+  display: none !important;
+}
+.public-surveys-category::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -10px -16px !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 9px 3px rgba(235, 157, 190, .30),
+    0 0 22px 8px rgba(224, 139, 174, .20),
+    0 0 38px 13px rgba(211, 119, 158, .11) !important;
+  filter: blur(7px) !important;
+  opacity: 0 !important;
+  transition: opacity .22s ease !important;
+}
+
+/* Jemná světlá béžová záře pouze při najetí myší. */
+.public-surveys-category:hover::after {
+  opacity: 1 !important;
+}
+.public-surveys-category:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(188, 199, 157, .04) 0%,
+    rgba(142, 165, 119, .27) 18%,
+    rgba(72, 111, 77, .44) 50%,
+    rgba(142, 165, 119, .27) 82%,
+    rgba(188, 199, 157, .04) 100%
+  ) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+
+/* Růžová záře pouze kolem vnější hrany oválu, nikoli uvnitř panelu. */
+.public-surveys-category:hover::after {
+  opacity: 1 !important;
+}
+
+
+/* Řazení: stejný skleněný zelený gradient jako panely rubrik.
+   Zachovává text, font, šipku i rozměry ovládacího prvku. */
+.public-surveys-sort,
+.public-surveys-sort select {
+  color: #fffaf0 !important;
+  background: linear-gradient(
+    90deg,
+    rgba(164, 188, 151, 0) 0%,
+    rgba(110, 145, 105, .22) 18%,
+    rgba(48, 87, 59, .38) 50%,
+    rgba(110, 145, 105, .22) 82%,
+    rgba(164, 188, 151, 0) 100%
+  ) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+/* Nativní nabídka po rozkliknutí: stejná zelená paleta, bez modrého zvýraznění. */
+.public-surveys-sort select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 8px 34px 8px 14px !important;
+  cursor: pointer !important;
+}
+
+.public-surveys-sort select option {
+  color: #fffaf0 !important;
+  background: #496b4d !important;
+}
+
+.public-surveys-sort select option:checked,
+.public-surveys-sort select option:hover {
+  color: #fff !important;
+  background: #668765 !important;
+}
+
+/* Jemná růžová záře okolo řazení při najetí, stejně jako u rubrik. */
+.public-surveys-sort:hover,
+.public-surveys-sort:focus-within {
+  box-shadow:
+    0 0 8px 2px rgba(235, 157, 190, .22),
+    0 0 19px 6px rgba(224, 139, 174, .15),
+    0 0 32px 10px rgba(211, 119, 158, .08) !important;
+}
+
+
+/* Vážka vedle nadpisu Dotazníky: nahradit původní symbol obrázkem. */
+.public-surveys-sidebar-heading > span {
+  display: inline-block !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 0 0 4px !important;
+  padding: 0 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  background-image: url("../assets/images/dragonfly-account.png") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 226, 151, .72))
+    drop-shadow(0 0 8px rgba(218, 174, 91, .42)) !important;
+  text-shadow: none !important;
+}
+.public-surveys-sidebar-heading > span svg {
+  display: none !important;
+}
+
+
+/* Jemné živé pozadí: drobné růžové, zlaté a zelené jiskřičky.
+   Vrstva zůstává za obsahem stránky a nijak neblokuje ovládací prvky. */
+.public-surveys-page::before {
+  z-index: -2 !important;
+  background:
+    radial-gradient(circle, rgba(246, 190, 211, .72) 0 1px, transparent 1.8px) 12px 18px / 173px 157px,
+    radial-gradient(circle, rgba(235, 205, 133, .78) 0 1px, transparent 1.9px) 74px 63px / 211px 193px,
+    radial-gradient(circle, rgba(180, 211, 165, .72) 0 1px, transparent 1.8px) 31px 102px / 239px 217px,
+    radial-gradient(circle, rgba(255, 225, 233, .48) 0 .8px, transparent 1.7px) 120px 35px / 137px 181px,
+    linear-gradient(115deg, rgba(232,190,195,.24), rgba(255,255,255,.14) 38%, rgba(119,143,112,.18) 100%) !important;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat !important;
+  animation: surveySparkleDrift 58s ease-in-out infinite alternate !important;
+  opacity: .78 !important;
+}
+
+.public-surveys-page::after {
+  content: "" !important;
+  position: fixed !important;
+  inset: -8% !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background:
+    radial-gradient(circle, rgba(245, 190, 211, .55) 0 1px, transparent 2px) 22px 40px / 263px 229px,
+    radial-gradient(circle, rgba(235, 207, 142, .58) 0 .9px, transparent 2px) 130px 88px / 307px 271px,
+    radial-gradient(circle, rgba(185, 213, 171, .52) 0 1px, transparent 2px) 68px 150px / 331px 293px;
+  background-repeat: repeat;
+  opacity: .52;
+  animation: surveySparkleFloat 76s ease-in-out infinite alternate;
+}
+
+/* Zlatý ornament se jen nepatrně pohupuje kolem svého středu.
+   Samostatná vlastnost rotate nepřepisuje jeho stávající transform/pozici. */
+.public-surveys-frame {
+  transform-origin: 50% 50% !important;
+  rotate: 0deg;
+  animation: surveyFrameSway 52s ease-in-out infinite alternate !important;
+  will-change: rotate;
+}
+
+@keyframes surveySparkleDrift {
+  0% {
+    background-position: 12px 18px, 74px 63px, 31px 102px, 120px 35px, 0 0;
+  }
+  100% {
+    background-position: 48px 66px, 28px 112px, 88px 42px, 72px 94px, 0 0;
+  }
+}
+
+@keyframes surveySparkleFloat {
+  0% {
+    background-position: 22px 40px, 130px 88px, 68px 150px;
+    opacity: .32;
+  }
+  50% {
+    opacity: .62;
+  }
+  100% {
+    background-position: 84px 104px, 54px 152px, 142px 68px;
+    opacity: .42;
+  }
+}
+
+@keyframes surveyFrameSway {
+  0% { rotate: -1.1deg; }
+  100% { rotate: 1.1deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-surveys-page::before,
+  .public-surveys-page::after,
+  .public-surveys-frame {
+    animation: none !important;
+  }
+}
+
+
+/* OPRAVA ŽIVÝCH DETAILŮ
+   Jiskřičky jsou samostatná průhledná vrstva nad pozadím, ale pod obsahem.
+   Předchozí zápis je mohl schovat pod neprůhledné pozadí stránky. */
+.public-surveys-page {
+  position: relative !important;
+  isolation: isolate !important;
+}
+
+.public-surveys-page::before,
+.public-surveys-page::after {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+  background-repeat: repeat !important;
+}
+
+.public-surveys-page::before {
+  z-index: 2 !important;
+  background-image:
+    radial-gradient(circle, rgba(255, 190, 218, .95) 0 1.15px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 220, 145, .95) 0 1.1px, transparent 2.6px),
+    radial-gradient(circle, rgba(192, 230, 173, .9) 0 1px, transparent 2.4px),
+    radial-gradient(circle, rgba(255, 240, 244, .85) 0 .8px, transparent 2.2px);
+  background-size: 173px 157px, 211px 193px, 239px 217px, 137px 181px;
+  background-position: 12px 18px, 74px 63px, 31px 102px, 120px 35px;
+  animation: surveySparklesVisibleA 34s linear infinite !important;
+  opacity: .68 !important;
+}
+
+.public-surveys-page::after {
+  z-index: 2 !important;
+  background-image:
+    radial-gradient(circle, rgba(255, 190, 218, .78) 0 1px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 220, 145, .82) 0 1px, transparent 2.5px),
+    radial-gradient(circle, rgba(192, 230, 173, .78) 0 .9px, transparent 2.4px);
+  background-size: 263px 229px, 307px 271px, 331px 293px;
+  background-position: 22px 40px, 130px 88px, 68px 150px;
+  animation: surveySparklesVisibleB 49s ease-in-out infinite alternate !important;
+  opacity: .55 !important;
+}
+
+/* Obsah zůstává nad jiskřičkami a všechny prvky zůstávají klikatelné. */
+.public-surveys-layout,
+.public-surveys-top,
+.public-surveys-page-logo {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+/* Skutečný zlatý ornament je obrázek frame-back, ne prázdný .frame div.
+   Animujeme jej samostatnou vlastností rotate, takže zachováme jeho posunutí. */
+.public-surveys-stage .public-surveys-frame-back {
+  transform-origin: 50% 50% !important;
+  animation: surveyGoldFrameSlowTurn 90s ease-in-out infinite alternate !important;
+  will-change: rotate;
+}
+
+@keyframes surveySparklesVisibleA {
+  0% { background-position: 12px 18px, 74px 63px, 31px 102px, 120px 35px; opacity: .42; }
+  50% { opacity: .78; }
+  100% { background-position: 58px 76px, 24px 119px, 94px 48px, 66px 108px; opacity: .52; }
+}
+
+@keyframes surveySparklesVisibleB {
+  0% { background-position: 22px 40px, 130px 88px, 68px 150px; opacity: .30; }
+  50% { opacity: .66; }
+  100% { background-position: 91px 116px, 48px 164px, 153px 73px; opacity: .48; }
+}
+
+@keyframes surveyGoldFrameSlowTurn {
+  0% { rotate: -0.65deg; }
+  100% { rotate: 0.65deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-surveys-page::before,
+  .public-surveys-page::after,
+  .public-surveys-stage .public-surveys-frame-back {
+    animation: none !important;
+  }
+}
+
+
+/* Obnovené náhledy obrázků, hudby a videí v možnostech odpovědí.
+   Animace jiskřiček a pohyb zlatého rámečku výše zůstávají beze změny. */
+.public-survey-media-preview {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid rgba(207, 176, 119, .25);
+  border-radius: 12px;
+  background: rgba(255, 249, 242, .16);
+}
+.public-survey-image-preview {
+  width: fit-content;
+  max-width: 100%;
+  background: transparent;
+  border-color: transparent;
+  padding: 2px 8px;
+}
+.public-survey-image-preview .public-survey-media-thumb {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 115px;
+  max-height: 76px;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(32, 43, 32, .18);
+}
+.public-survey-audio-preview {
+  width: min(100%, 390px);
+}
+.public-survey-audio-preview audio {
+  display: block;
+  width: min(100%, 280px);
+  max-width: 100%;
+  height: 38px;
+}
+.public-survey-video-preview {
+  width: min(100%, 360px);
+  align-items: flex-start;
+}
+.public-survey-video-preview video,
+.public-survey-video-preview iframe {
+  display: block;
+  width: min(100%, 240px);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 145px;
+  border: 0;
+  border-radius: 8px;
+  background: #171717;
+  object-fit: contain;
+}
+.public-survey-media-button {
+  flex: 0 0 auto;
+}
+.public-survey-media-modal-player {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(92vw, 680px);
+  max-height: 90dvh;
+  padding: 28px 20px 20px;
+  border: 1px solid rgba(231, 199, 144, .58);
+  border-radius: 18px;
+  background: rgba(245, 240, 228, .97);
+  box-shadow: 0 0 28px rgba(224, 178, 133, .25);
+  color: #4a5144;
+}
+.public-survey-media-modal-player p {
+  margin: 0;
+  font: 17px "Cormorant Garamond", Georgia, serif;
+}
+.public-survey-media-modal-player audio {
+  display: block;
+  width: min(100%, 520px);
+  max-width: 100%;
+}
+.public-survey-media-modal-player video,
+.public-survey-media-modal-player iframe {
+  display: block;
+  width: 100%;
+  max-height: 72dvh;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: #171717;
+  object-fit: contain;
+}
+.public-survey-media-modal-player .public-survey-media-close {
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+@media (max-width: 680px) {
+  .public-survey-audio-preview,
+  .public-survey-video-preview { width: 100%; }
+  .public-survey-video-preview video,
+  .public-survey-video-preview iframe { width: min(100%, 220px); }
+  .public-survey-media-modal-player { padding: 32px 12px 14px; }
+}
+
+
+/* FINÁLNÍ OPRAVA ŽIVÝCH DETAILŮ – samostatná vrstva jiskřiček v DOM. */
+.public-surveys-page {
+  position: relative !important;
+  isolation: isolate !important;
+}
+.public-surveys-page::before,
+.public-surveys-page::after {
+  content: none !important;
+  display: none !important;
+}
+.public-surveys-atmosphere {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  opacity: .9 !important;
+  background-image:
+    radial-gradient(circle, rgba(255, 190, 218, .98) 0 1.2px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 220, 145, .98) 0 1.15px, transparent 2.6px),
+    radial-gradient(circle, rgba(192, 230, 173, .94) 0 1.1px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 240, 244, .90) 0 .9px, transparent 2.3px);
+  background-size: 149px 137px, 197px 181px, 223px 211px, 127px 163px;
+  background-position: 14px 21px, 83px 47px, 39px 111px, 107px 69px;
+  background-repeat: repeat;
+  animation: surveyAtmosphereDrift 32s linear infinite alternate !important;
+  will-change: background-position;
+}
+.public-surveys-top,
+.public-surveys-layout,
+.public-surveys-page-logo {
+  position: relative !important;
+  z-index: 2 !important;
+}
+/* rotate bez !important, aby animace mohla měnit jeho hodnotu. */
+.public-surveys-stage .public-surveys-frame-back {
+  transform-origin: 50% 50% !important;
+  rotate: 0deg;
+  animation: surveyGoldFrameSlowTurn 90s ease-in-out infinite alternate !important;
+  will-change: rotate;
+}
+@keyframes surveyAtmosphereDrift {
+  0% { background-position: 14px 21px, 83px 47px, 39px 111px, 107px 69px; }
+  100% { background-position: 72px 94px, 21px 126px, 104px 38px, 49px 118px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-surveys-atmosphere,
+  .public-surveys-stage .public-surveys-frame-back {
+    animation: none !important;
+  }
+}
+
+/* Publicly visible survey results */
+.public-surveys-results { position:relative; z-index:2; width:min(100%, 850px); margin:24px auto 10px; padding:22px 26px; border:1px solid rgba(196,166,111,.45); border-radius:16px; background:rgba(24,30,27,.88); color:#f2ead8; box-shadow:0 10px 35px rgba(0,0,0,.24),0 0 24px rgba(194,157,92,.12); }
+.public-surveys-results-heading { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+.public-surveys-results-heading > span { color:#d7b878; font-size:28px; }
+.public-surveys-results-heading h2 { margin:0; }
+.public-surveys-results-heading p { margin:3px 0 0; opacity:.75; }
+.public-surveys-result-question { padding:15px 0; border-top:1px solid rgba(215,184,120,.2); }
+.public-surveys-result-question h3 { margin:0 0 10px; font-size:1rem; }
+.public-surveys-result-options { display:grid; gap:12px; }
+.public-surveys-result-option > div:first-child { display:flex; justify-content:space-between; gap:12px; }
+.public-surveys-result-option b { color:#e4c98e; white-space:nowrap; }
+.public-surveys-result-bar { height:8px; margin-top:6px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.12); }
+.public-surveys-result-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b99a63,#e6d5a5); }
+.public-surveys-result-question ul { display:grid; gap:7px; padding-left:20px; }
+@media (max-width:700px) { .public-surveys-results { padding:16px; } }
+
+/* Results and thank-you state stay inside the original light, gold-framed survey design. */
+.public-surveys-form-panel:has(.public-surveys-success) {
+  justify-content: flex-start;
+  padding-top: clamp(24px, 3vw, 42px);
+  padding-bottom: clamp(24px, 3vw, 42px);
+}
+.public-surveys-success { width: 100%; margin: 0 auto; color: #59614e; }
+.public-surveys-success > span { display: block; color: #b99a5c; }
+.public-surveys-success h2 { color: #465344; }
+.public-surveys-success > p { color: #6d715f; }
+.public-surveys-results {
+  width: min(100%, 620px);
+  margin: 16px auto 8px;
+  padding: 16px 19px;
+  border: 1px solid rgba(184,151,82,.65);
+  border-radius: 15px;
+  background: rgba(255,252,239,.58);
+  color: #4d5547;
+  box-shadow: inset 0 0 18px rgba(255,255,255,.48), 0 0 13px rgba(198,166,99,.17);
+  text-align: left;
+}
+.public-surveys-results-heading { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.public-surveys-results-heading > span { color:#b99a5c; font-size:23px; }
+.public-surveys-results-heading h3 { margin:0; color:#4b5546; font:600 23px/1.1 "Cormorant Garamond",serif; }
+.public-surveys-results-heading p { margin:2px 0 0; color:#85806d; font-size:12px; }
+.public-surveys-result-question { padding:11px 0; border-top:1px solid rgba(184,151,82,.3); }
+.public-surveys-result-question h4 { margin:0 0 8px; color:#4b5546; font:600 18px/1.15 "Cormorant Garamond",serif; }
+.public-surveys-result-question p,.public-surveys-result-question li { color:#626958; font-size:13px; }
+.public-surveys-result-options { display:grid; gap:9px; }
+.public-surveys-result-option > div:first-child { display:flex; justify-content:space-between; gap:10px; color:#626958; font-size:13px; }
+.public-surveys-result-option b { color:#987c43; white-space:nowrap; }
+.public-surveys-result-bar { height:6px; margin-top:4px; border-radius:99px; overflow:hidden; background:rgba(143,145,117,.2); }
+.public-surveys-result-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#d6b66f,#9aa47e); }
+.public-surveys-result-question ul { display:grid; gap:5px; padding-left:19px; }
+.public-surveys-private-results { width:min(100%,500px); margin:18px auto 6px; padding:15px 18px; border:1px solid rgba(184,151,82,.55); border-radius:15px; background:rgba(255,252,239,.48); color:#626958; box-shadow:0 0 12px rgba(198,166,99,.13); }
+.public-surveys-private-results span { display:block; color:#b99a5c; font-size:25px; }
+.public-surveys-private-results p { margin:5px 0 0; font:17px/1.35 "Cormorant Garamond",serif; }
+.public-surveys-success button { margin-top:13px; }
+@media (max-width:680px) {
+  .public-surveys-form-panel:has(.public-surveys-success) { padding:18px 15px; }
+  .public-surveys-results { padding:12px; }
+  .public-surveys-result-option > div:first-child { font-size:12px; }
+}
+
+
+/* Public survey results: no large background card; keep every question and
+   its answers contained in a bounded, transparent field. */
+.public-surveys-results {
+  box-sizing: border-box;
+  width: min(100%, 620px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 16px auto 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #4d5547;
+  overflow: visible;
+  text-align: left;
+}
+
+.public-surveys-results-heading {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.public-surveys-result-question {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(184,151,82,.42);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.public-surveys-result-question h4,
+.public-surveys-result-question p,
+.public-surveys-result-question li,
+.public-surveys-result-option,
+.public-surveys-result-option span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.public-surveys-result-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 9px;
+}
+
+.public-surveys-result-option {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.public-surveys-result-option > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.public-surveys-result-option > div:first-child > span {
+  flex: 1 1 180px;
+}
+
+.public-surveys-result-option b {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.public-surveys-result-bar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.public-surveys-result-question ul {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.public-surveys-result-question li {
+  padding-right: 2px;
+}
+
+@media (max-width: 680px) {
+  .public-surveys-results {
+    width: 100%;
+    padding: 0;
+  }
+  .public-surveys-result-question {
+    padding: 12px;
+  }
+  .public-surveys-result-option > div:first-child {
+    gap: 3px 8px;
+  }
+}
+
+
+/* Thank-you and already-responded copy: transparent, open text on the green artwork. */
+.public-surveys-success {
+  width: 100%;
+  margin: 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.public-surveys-success .public-surveys-confirmation {
+  width: min(100%, 650px);
+  margin: 12px auto 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #596653;
+  font: 20px/1.45 "Cormorant Garamond", Georgia, serif;
+  text-align: center;
+}
+.public-surveys-voice {
+  margin: 12px auto 16px !important;
+  color: #fff !important;
+  font-family: "Biro", "Biro Script Plus", "Caveat", cursive !important;
+  font-size: clamp(27px, 3vw, 39px) !important;
+  line-height: 1.25 !important;
+  text-align: center;
+  text-shadow: 0 0 5px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.8), 0 0 24px rgba(255,255,255,.62);
+}
+.public-surveys-already-responded {
+  width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.public-surveys-already-responded h2 {
+  margin-bottom: 8px;
+}
+.public-surveys-results-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  margin: 10px auto 8px !important;
+}
+.public-surveys-success > .public-surveys-results-toggle,
+.public-surveys-already-responded > .public-surveys-results-toggle {
+  border: 1px solid rgba(207,132,154,.75);
+  border-radius: 999px;
+  padding: 10px 24px;
+  color: #bd7892;
+  background: rgba(255,255,255,.12);
+  box-shadow: 0 0 8px rgba(213,128,154,.2);
+  font: 18px "Cormorant Garamond", Georgia, serif;
+  cursor: pointer;
+}
+.public-surveys-success > .public-surveys-results-toggle:hover,
+.public-surveys-already-responded > .public-surveys-results-toggle:hover {
+  background: rgba(255,255,255,.28);
+  box-shadow: 0 0 13px rgba(255,255,255,.45), 0 0 10px rgba(213,128,154,.28);
+}
+.public-surveys-success > .public-surveys-results {
+  margin-top: 16px;
+}
+.public-surveys-success > button:not(.public-surveys-results-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
