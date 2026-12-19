@@ -2308,82 +2308,234 @@ box-shadow: none !important;
 }
 
 
-/* Requested final refinement: only shrink the text area, never the decorative circular frame. */
-.public-surveys-form-panel {
-  width: 70% !important;
-  height: 70% !important;
-  box-sizing: border-box !important;
-  padding: clamp(14px, 1.8vw, 26px) !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+/* Results scrolling: keep a persistent scroll track and let the whole result panel drive it. */
+.public-surveys-results-viewport {
+  overflow-y: scroll !important;
+  overscroll-behavior-y: contain !important;
+  scrollbar-width: auto !important;
+  scrollbar-color: rgba(190, 158, 91, .82) rgba(190, 158, 91, .16) !important;
+  scrollbar-gutter: stable;
+  touch-action: pan-y;
+  pointer-events: auto !important;
 }
-
-/* Results sit directly on the artwork; remove the rectangular card behind them. */
-.public-surveys-success > .public-surveys-results,
-.public-surveys-already-responded > .public-surveys-results,
-.public-surveys-results {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+.public-surveys-results-viewport::-webkit-scrollbar {
+  width: 9px !important;
+  display: block !important;
 }
-
-/* Remove individual result boxes too; keep a subtle separator between questions. */
-.public-surveys-result-question {
-  background: transparent !important;
-  border: 0 !important;
-  border-top: 1px solid rgba(184,151,82,.24) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 10px 4px !important;
-}
-
-/* Keep long thank-you/result content scrollable inside the smaller text area. */
-.public-surveys-success,
-.public-surveys-already-responded {
-  box-sizing: border-box !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  min-height: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(190,158,91,.65) transparent;
-  padding: 4px 8px 10px !important;
-}
-.public-surveys-success::-webkit-scrollbar,
-.public-surveys-already-responded::-webkit-scrollbar {
-  width: 6px;
-}
-.public-surveys-success::-webkit-scrollbar-thumb,
-.public-surveys-already-responded::-webkit-scrollbar-thumb {
-  background: rgba(190,158,91,.58);
+.public-surveys-results-viewport::-webkit-scrollbar-track {
+  background: rgba(190, 158, 91, .16) !important;
   border-radius: 99px;
 }
-.public-surveys-results-viewport {
-  max-height: min(28vh, 250px) !important;
+.public-surveys-results-viewport::-webkit-scrollbar-thumb {
+  background: rgba(190, 158, 91, .82) !important;
+  border: 2px solid rgba(255,255,255,.25);
+  border-radius: 99px;
+}
+
+/* External video URLs must remain visible and clickable even if the host has no embed player. */
+.public-survey-video-preview {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  pointer-events: auto;
+}
+.public-survey-video-preview iframe,
+.public-survey-video-preview video {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 150px;
+  aspect-ratio: 16 / 9;
+  pointer-events: auto !important;
+}
+.public-survey-video-external-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 110px;
+  padding: 18px;
+  box-sizing: border-box;
+  border: 1px solid rgba(207,132,154,.5);
+  border-radius: 12px;
+  color: #806b55;
+  background: rgba(255,255,255,.28);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+.public-survey-video-external-link:hover {
+  background: rgba(255,255,255,.48);
+  border-color: rgba(207,132,154,.8);
+}
+
+
+/* Final correction: fixed inner content area; the decorative circular frame
+   and its outer dimensions are intentionally left untouched. */
+.public-surveys-form-panel {
+  overflow: hidden !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Questions have a defined viewport. Long surveys and embedded media scroll
+   inside this area instead of expanding the panel beyond the circular frame. */
+.public-surveys-question-list {
+  display: flex !important;
+  flex: 0 1 42% !important;
+  height: 42% !important;
+  max-height: 42% !important;
+  min-height: 0 !important;
   overflow-x: hidden !important;
-  overflow-y: auto !important;
-  background: transparent !important;
+  overflow-y: scroll !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: auto !important;
+  scrollbar-color: rgba(190,158,91,.82) rgba(190,158,91,.16) !important;
+  scrollbar-gutter: stable;
+  touch-action: pan-y;
+  padding: 0 9px 8px 0 !important;
+}
+.public-surveys-question-list::-webkit-scrollbar {
+  display: block !important;
+  width: 8px !important;
+}
+.public-surveys-question-list::-webkit-scrollbar-track {
+  background: rgba(190,158,91,.14) !important;
+  border-radius: 99px;
+}
+.public-surveys-question-list::-webkit-scrollbar-thumb {
+  background: rgba(190,158,91,.78) !important;
+  border-radius: 99px;
+}
+
+/* Media stays usable but cannot force the survey content area to grow. */
+.public-survey-video-preview {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.public-survey-video-preview iframe,
+.public-survey-video-preview video {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 124px !important;
+  aspect-ratio: 16 / 9 !important;
+  object-fit: contain !important;
+  pointer-events: auto !important;
+}
+.public-survey-video-external-link {
+  min-height: 76px !important;
+  max-height: 100px !important;
+  overflow: hidden !important;
+}
+
+/* Keep results visually transparent: no rectangular card behind the results. */
+.public-surveys-results {
   border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
+}
+.public-surveys-result-question {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* The outer circular ornament keeps its existing dimensions at every breakpoint. */
+@media (max-width: 900px) {
+  .public-surveys-question-list {
+    flex-basis: 42% !important;
+    height: 42% !important;
+    max-height: 42% !important;
+  }
 }
 @media (max-width: 680px) {
   .public-surveys-form-panel {
-    width: 70% !important;
-    height: 70% !important;
-    padding: 12px !important;
+    overflow: hidden !important;
   }
+  .public-surveys-question-list {
+    flex-basis: 42% !important;
+    height: 42% !important;
+    max-height: 42% !important;
+  }
+  .public-survey-video-preview iframe,
+  .public-survey-video-preview video {
+    max-height: 96px !important;
+  }
+}
+
+
+/* Final visual adjustments requested: remove the inner rectangular survey frame.
+   The separate circular gold ornament (.public-surveys-frame) is not modified. */
+.public-surveys-form-panel {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.public-surveys-question-list {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.public-surveys-question,
+.public-surveys-question-content {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Pink highlight for the selected category; hover remains softer. */
+.public-surveys-category.active,
+.public-surveys-category.expanded.active {
+  border-color: rgba(232, 153, 180, .95) !important;
+  background: linear-gradient(110deg, rgba(235, 166, 190, .30), rgba(244, 205, 215, .18)) !important;
+  box-shadow:
+    0 0 0 1px rgba(231, 153, 180, .42),
+    0 0 16px rgba(226, 125, 163, .48),
+    inset 0 0 18px rgba(255, 213, 226, .30) !important;
+}
+.public-surveys-category.active::before,
+.public-surveys-category.active::after,
+.public-surveys-category.expanded.active::before,
+.public-surveys-category.expanded.active::after {
+  border-color: rgba(232, 153, 180, .55) !important;
+  background: linear-gradient(90deg, rgba(232,153,180,.20), rgba(255,218,229,.10)) !important;
+  opacity: .8 !important;
+}
+.public-surveys-category.active .public-surveys-category-copy strong,
+.public-surveys-category.active .public-surveys-category-copy small,
+.public-surveys-category.active .public-surveys-category-count,
+.public-surveys-category.active .public-surveys-chevron {
+  text-shadow: 0 0 8px rgba(224, 123, 158, .45) !important;
+}
+.public-surveys-category.active .public-surveys-category-icon {
+  border-color: rgba(235, 165, 190, .95) !important;
+  color: #ffe0e8 !important;
+  filter: drop-shadow(0 0 5px rgba(238, 164, 190, .95))
+          drop-shadow(0 0 12px rgba(222, 116, 157, .75)) !important;
+}
+
+
+/* Results list: keep its visible height compact enough to remain within the gold circle. */
+.public-surveys-results-viewport {
+  max-height: min(25vh, 220px) !important;
+  height: min(25vh, 220px) !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 680px) {
   .public-surveys-results-viewport {
-    max-height: 30vh !important;
+    max-height: min(28vh, 190px) !important;
+    height: min(28vh, 190px) !important;
   }
 }

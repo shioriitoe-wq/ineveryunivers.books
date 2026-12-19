@@ -84,19 +84,38 @@ function getVideoEmbedUrl(url) {
     const parsed = new URL(url);
     const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
     let videoId = "";
+
     if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
-    else if (host.endsWith("youtube.com")) {
-      videoId = parsed.searchParams.get("v") || parsed.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1] || "";
+    else if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+      videoId = parsed.searchParams.get("v") || parsed.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] || "";
     }
-    if (videoId) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+    if (videoId) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
+
     if (host === "vimeo.com" || host === "player.vimeo.com") {
       const vimeoId = parsed.pathname.split("/").filter(Boolean).pop();
-      if (vimeoId && /^\d+$/.test(vimeoId)) return `https://player.vimeo.com/video/${vimeoId}?autoplay=1`;
+      if (vimeoId && /^\d+$/.test(vimeoId)) return `https://player.vimeo.com/video/${vimeoId}`;
     }
-    return url;
+
+    if (host === "dailymotion.com" || host === "dai.ly") {
+      const dailymotionId = host === "dai.ly"
+        ? parsed.pathname.split("/").filter(Boolean)[0]
+        : parsed.pathname.match(/\/video\/([^_/?]+)/)?.[1];
+      if (dailymotionId) return `https://www.dailymotion.com/embed/video/${encodeURIComponent(dailymotionId)}`;
+    }
+
+    if (host === "streamable.com") {
+      const streamableId = parsed.pathname.split("/").filter(Boolean)[0];
+      if (streamableId) return `https://streamable.com/e/${encodeURIComponent(streamableId)}`;
+    }
+
+    return "";
   } catch {
     return "";
   }
+}
+
+function isDirectVideoUrl(url) {
+  return /\.(mp4|webm|ogg|mov|m4v)(?:$|[?#])/i.test(url || "");
 }
 
 function SurveyMedia({ media, label }) {
@@ -107,7 +126,8 @@ function SurveyMedia({ media, label }) {
   const isImage = media.media_type === "image";
   const isAudio = media.media_type === "audio";
   const isVideo = media.media_type === "video";
-  const embedUrl = isVideo && media.source_type === "embed" ? getVideoEmbedUrl(media.external_url) : "";
+  const embedUrl = isVideo ? getVideoEmbedUrl(media.external_url || src) : "";
+  const directVideoUrl = isVideo && (isDirectVideoUrl(src) || isDirectVideoUrl(media.external_url));
 
   useEffect(() => {
     if (!opened) return undefined;
@@ -171,27 +191,27 @@ function SurveyMedia({ media, label }) {
     <div className="public-survey-media-player-wrap">
       <div className="public-survey-media-preview public-survey-video-preview">
         {embedUrl ? (
-          <iframe src={getVideoEmbedUrl(media.external_url).replace(/([?&])autoplay=1/, "$1autoplay=0")} title={media.title || `Video – ${label}`} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+          <iframe
+            src={embedUrl}
+            title={media.title || `Video – ${label}`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            loading="lazy"
+          />
+        ) : directVideoUrl ? (
+          <video controls playsInline preload="metadata" src={src || media.external_url} />
         ) : (
-          <video controls playsInline preload="metadata" src={src} />
+          <a
+            className="public-survey-video-external-link"
+            href={media.external_url || src}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="public-survey-media-symbol" aria-hidden="true">▶</span>
+            <span className="public-survey-media-button-label">Otevřít video v novém okně</span>
+          </a>
         )}
-        <button type="button" className="public-survey-media-button" onClick={() => setOpened(true)}>
-          <span className="public-survey-media-symbol" aria-hidden="true">▶</span>
-          <span className="public-survey-media-button-label">Otevřít video</span>
-        </button>
       </div>
-      {opened && (
-        <div className="public-survey-media-lightbox" role="dialog" aria-modal="true" aria-label="Přehrávač videa" onClick={() => { videoRef.current?.pause(); setOpened(false); }}>
-          <div className="public-survey-video-player public-survey-media-modal-player" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="public-survey-media-close" onClick={() => { videoRef.current?.pause(); setOpened(false); }} aria-label="Zavřít video">×</button>
-            {embedUrl ? (
-              <iframe src={embedUrl} title={media.title || `Video – ${label}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-            ) : (
-              <video ref={videoRef} controls autoPlay playsInline preload="metadata" src={src} />
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 
@@ -389,7 +409,7 @@ export default function PublicSurveysPage() {
         <img className="public-surveys-frame-back" src={surveyFrameBack} alt="" aria-hidden="true"/>
         <div className="public-surveys-frame-wrap"><div className="public-surveys-frame"/>
           <div className="public-surveys-form-panel">
-            {detailLoading ? <div className="public-surveys-state">Načítáme dotazník…</div> : success ? <div className="public-surveys-success"><span>✧</span><h2>Děkujeme!</h2><p className="public-surveys-confirmation">Odpověď byla úspěšně uložena. Co si myslí ostatní, zůstává prozatím malým vesmírným tajemstvím.</p><p className="public-surveys-voice">Vesmír si už vyslechl tvůj hlas.</p>
+            {detailLoading ? <div className="public-surveys-state">Načítáme dotazník…</div> : success ? <div className="public-surveys-success" onWheel={(event) => { const viewport = event.currentTarget.querySelector(".public-surveys-results-viewport"); if (viewport && !event.target.closest(".public-surveys-results-viewport") && viewport.scrollHeight > viewport.clientHeight) viewport.scrollTop += event.deltaY; }}><span>✧</span><h2>Děkujeme!</h2><p className="public-surveys-confirmation">Odpověď byla úspěšně uložena. Co si myslí ostatní, zůstává prozatím malým vesmírným tajemstvím.</p><p className="public-surveys-voice">Vesmír si už vyslechl tvůj hlas.</p>
               {publicResults && <button type="button" className="public-surveys-results-toggle" onClick={() => { setShowResults((visible) => !visible); setResultsPage(0); }}>{showResults ? "Skrýt výsledky" : "Výsledky"}</button>}
               {showResults && renderPublicResults()}
               <button type="button" onClick={() => { setSuccess(false); setSelected(null); setAnswers({}); setStep(0); setPublicResults(null); setShowResults(false); }}>Zpět k dotazníkům</button></div> : selected?.already_responded ? <div className="public-surveys-state public-surveys-already-responded"><h2>{selected.title}</h2><p className="public-surveys-voice">Vesmír si už vyslechl tvůj hlas.</p>{publicResults && <><button type="button" className="public-surveys-results-toggle" onClick={() => { setShowResults((visible) => !visible); setResultsPage(0); }}>{showResults ? "Skrýt výsledky" : "Výsledky"}</button>{showResults && renderPublicResults()}</>}</div> : selected?.status === "closed" ? <div className="public-surveys-state"><span>✧</span><h2>Dotazník je uzavřený</h2><p>Odpovědi už není možné odesílat. Níže najdeš zveřejněné výsledky, pokud jsou dostupné.</p></div> : selected ? <>
