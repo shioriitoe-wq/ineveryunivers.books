@@ -347,25 +347,19 @@ export default function PublicSurveysPage() {
   const renderPublicResults = () => publicResults ? (
     <section className="public-surveys-results">
       <div className="public-surveys-results-heading"><span>✧</span><div><h3>Výsledky dotazníku</h3><p>{publicResults.response_count} odeslaných odpovědí</p></div></div>
-      {publicResults.questions?.length > 0 ? <>
-        <div className="public-surveys-results-counter">OTÁZKA {resultsPage + 1} / {publicResults.questions.length}</div>
-        <div className="public-surveys-results-viewport">
-          {(() => {
-            const question = publicResults.questions[Math.min(resultsPage, publicResults.questions.length - 1)];
-            return <article className="public-surveys-result-question" key={question.id}>
+      {publicResults.questions?.length > 0 ? (
+        <div className="public-surveys-results-viewport" role="region" aria-label="Výsledky všech otázek" tabIndex={0}>
+          {publicResults.questions.map((question) => (
+            <article className="public-surveys-result-question" key={question.id}>
               <h4>{question.title}</h4>
               {question.options?.length > 0 && <div className="public-surveys-result-options">{question.options.map((option) => <div className="public-surveys-result-option" key={option.id}><div><span>{option.label}</span><b>{option.count} · {publicResults.response_count ? Math.round(option.count / publicResults.response_count * 100) : 0}%</b></div><div className="public-surveys-result-bar"><i style={{ width: `${publicResults.response_count ? option.count / publicResults.response_count * 100 : 0}%` }} /></div></div>)}</div>}
               {question.question_type === "yesno" && <p>Ano: {question.boolean_counts.yes} · Ne: {question.boolean_counts.no}</p>}
               {question.number_answers?.length > 0 && <p>Průměr: <b>{question.average.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })}</b></p>}
               {question.text_answers?.length > 0 && <ul>{question.text_answers.map((answer, i) => <li key={i}>{answer}</li>)}</ul>}
-            </article>;
-          })()}
+            </article>
+          ))}
         </div>
-        <div className="public-surveys-results-navigation">
-          <button type="button" className="secondary" disabled={resultsPage === 0} onClick={() => setResultsPage((page) => Math.max(0, page - 1))}>← Předchozí</button>
-          <button type="button" disabled={resultsPage >= publicResults.questions.length - 1} onClick={() => setResultsPage((page) => Math.min(publicResults.questions.length - 1, page + 1))}>Další →</button>
-        </div>
-      </> : <p className="public-surveys-results-empty">Zatím nejsou k dispozici žádné výsledky.</p>}
+      ) : <p className="public-surveys-results-empty">Zatím nejsou k dispozici žádné výsledky.</p>}
     </section>
   ) : null;
 

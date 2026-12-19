@@ -10,7 +10,7 @@
 .public-surveys-categories{display:flex;flex-direction:column;gap:9px}.public-surveys-category{border:1px solid rgba(255,255,255,.62);border-radius:18px;background:rgba(249,247,237,.25);box-shadow:inset 0 0 14px rgba(255,255,255,.2);overflow:hidden;transition:border-color .22s,box-shadow .22s,background .22s}.public-surveys-category:hover,.public-surveys-category.active{border-color:rgba(214,181,103,.85);box-shadow:0 0 0 1px rgba(198,166,91,.3),0 0 15px rgba(226,199,124,.42),inset 0 0 20px rgba(255,255,255,.4);background:rgba(255,251,235,.35)}
 .public-surveys-category-head{width:100%;min-height:66px;display:flex;align-items:center;gap:12px;padding:9px 13px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}.public-surveys-category-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid rgba(194,159,83,.82);border-radius:50%;color:#b08e48;filter:drop-shadow(0 0 4px rgba(244,220,146,.8));transition:filter .2s,transform .2s}.public-surveys-category-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.public-surveys-category:hover .public-surveys-category-icon{filter:drop-shadow(0 0 5px #fff2b0) drop-shadow(0 0 10px #c9a34e);transform:scale(1.06)}.public-surveys-category-copy{min-width:0;display:flex;flex-direction:column;flex:1}.public-surveys-category-copy strong{font:16px "Cinzel",serif;color:#4b5546}.public-surveys-category-copy small{font-size:13px;color:#827e6c}.public-surveys-category-count{font:12px "Cinzel",serif;color:#9b854d}.public-surveys-chevron{font-size:21px;color:#a88e52;transition:transform .2s}.public-surveys-category.expanded .public-surveys-chevron{transform:rotate(180deg)}
 .public-surveys-category-items{padding:0 12px 11px 66px;display:flex;flex-direction:column;gap:5px}.public-surveys-list-item{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:8px 9px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.22);color:#4b5046;text-align:left;font:15px "Cormorant Garamond",serif;cursor:pointer;transition:all .2s}.public-surveys-list-item:hover,.public-surveys-list-item.selected{border-color:rgba(202,167,89,.65);background:rgba(255,255,255,.48);box-shadow:0 0 12px rgba(222,194,119,.4);color:#8b6c31}.public-surveys-list-dot{width:6px;height:6px;border-radius:50%;background:#c2a15d;box-shadow:0 0 6px #f7e6a8}.public-surveys-list-item small{font-size:11px;color:#8c8875}.public-surveys-empty-list{margin:5px 0;color:#827e70;font-size:14px;font-style:italic}.public-surveys-sidebar-foot{margin-top:auto;padding-top:22px;text-align:center;color:#a18a54;font:10px "Cinzel",serif;letter-spacing:.12em}
-.public-surveys-stage{min-width:0;display:flex;align-items:center;justify-content:center;padding:clamp(0px,1vw,16px)}.public-surveys-frame-wrap{position:relative;width:min(100%,min(76vh,850px));aspect-ratio:1/1;display:grid;place-items:center;isolation:isolate}.public-surveys-frame-back{position:absolute;inset:5%;z-index:-2;background:var(--survey-frame-back) center/contain no-repeat;opacity:.72;filter:drop-shadow(0 0 12px rgba(213,190,125,.42))}.public-surveys-frame{position:absolute;inset:0;z-index:-1;background:var(--survey-frame) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(207,179,105,.55))}.public-surveys-form-panel{width:76%;height:76%;padding:clamp(22px,3vw,46px);display:flex;flex-direction:column;justify-content:center;overflow:auto;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.76),rgba(248,246,233,.63) 62%,rgba(221,224,202,.55));box-shadow:0 0 28px rgba(255,255,255,.35),inset 0 0 35px rgba(255,255,255,.48);backdrop-filter:blur(5px)}
+.public-surveys-stage{position:relative;min-width:0;display:flex;align-items:center;justify-content:center;padding:clamp(0px,1vw,16px)}.public-surveys-frame-wrap{position:relative;width:min(100%,min(76vh,850px));aspect-ratio:1/1;display:grid;place-items:center;isolation:isolate}.public-surveys-frame-back{position:absolute;inset:5%;z-index:-2;background:var(--survey-frame-back) center/contain no-repeat;opacity:.72;filter:drop-shadow(0 0 12px rgba(213,190,125,.42))}.public-surveys-frame{position:absolute;inset:0;z-index:-1;background:var(--survey-frame) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(207,179,105,.55))}.public-surveys-form-panel{width:76%;height:76%;padding:clamp(22px,3vw,46px);display:flex;flex-direction:column;justify-content:center;overflow:auto;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.76),rgba(248,246,233,.63) 62%,rgba(221,224,202,.55));box-shadow:0 0 28px rgba(255,255,255,.35),inset 0 0 35px rgba(255,255,255,.48);backdrop-filter:blur(5px)}
 .public-surveys-form-kicker{text-align:center;color:#9b8350;font:10px "Cinzel",serif;letter-spacing:.16em;margin-bottom:8px}.public-surveys-form-panel h2{text-align:center;margin:0 0 5px;color:#465344;font:clamp(24px,2.5vw,36px)/1.08 "Cormorant Garamond",serif;font-weight:600}.public-surveys-description{text-align:center;max-width:500px;margin:0 auto 13px;color:#666b5c;font-size:15px;line-height:1.25}.public-surveys-progress{margin:0 auto 14px;width:min(100%,450px);display:flex;flex-direction:column;gap:5px;color:#8e8059;font:9px "Cinzel",serif;letter-spacing:.12em}.public-surveys-progress>div{height:4px;border-radius:8px;background:rgba(143,145,117,.25);overflow:hidden}.public-surveys-progress i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d4ad67,#8d9a70);box-shadow:0 0 7px rgba(205,174,104,.7);transition:width .25s}
 .public-surveys-question-list{width:min(100%,510px);margin:0 auto;display:flex;flex-direction:column;gap:13px;overflow:auto}.public-surveys-question{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px}.public-surveys-question-number{width:23px;height:23px;display:grid;place-items:center;border:1px solid rgba(184,151,82,.75);border-radius:50%;color:#9e8145;font:11px "Cinzel",serif}.public-surveys-question-content h3{margin:0 0 3px;color:#454d41;font-size:17px;font-weight:600;line-height:1.12}.public-surveys-question-content h3 sup{color:#b77b67}.public-surveys-question-content>p{margin:0 0 6px;color:#777968;font-size:13px}.public-survey-options{display:grid;gap:5px}.public-survey-option{position:relative;display:flex;align-items:center;gap:9px;min-height:30px;padding:5px 10px;border:1px solid rgba(190,169,116,.43);border-radius:17px;background:rgba(255,255,255,.36);color:#535849;font-size:14px;cursor:pointer;transition:all .2s}.public-survey-option input{position:absolute;opacity:0;pointer-events:none}.public-survey-option-mark{width:13px;height:13px;flex:0 0 13px;border:1px solid #b39450;border-radius:50%;box-shadow:0 0 4px rgba(220,190,112,.4)}.public-survey-option input[type=checkbox]+.public-survey-option-mark{border-radius:4px}.public-survey-option.selected,.public-survey-option:has(input:checked){border-color:#b99a5c;background:rgba(255,255,255,.65);box-shadow:0 0 9px rgba(222,194,124,.38)}.public-survey-option:has(input:checked) .public-survey-option-mark{background:#b89a5c;box-shadow:inset 0 0 0 3px #fff8e9}.public-survey-option-copy{min-width:0;display:flex;flex-direction:column}.public-survey-option-copy strong{font-weight:500}.public-survey-option-copy small{color:#777968}.public-survey-option-media{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.public-survey-option-media img{max-width:115px;max-height:76px;object-fit:contain;border-radius:8px}.public-survey-option-media video{max-width:160px;max-height:90px}.public-survey-option-media audio{width:min(220px,100%)}.public-survey-option-media a{color:#8a7445}.public-survey-yesno{display:flex;gap:8px}.public-survey-yesno button,.public-survey-actions button,.public-surveys-success button{border:1px solid rgba(181,147,77,.7);border-radius:18px;padding:7px 19px;background:rgba(255,255,255,.42);color:#6e684f;font:14px "Cormorant Garamond",serif;cursor:pointer;transition:all .2s}.public-survey-yesno button.selected,.public-survey-yesno button:hover{background:rgba(203,178,116,.35);box-shadow:0 0 10px rgba(222,193,118,.55)}.public-survey-stars{display:flex;gap:7px}.public-survey-stars button{border:0;background:none;color:rgba(166,145,94,.35);font-size:25px;cursor:pointer;padding:0}.public-survey-stars button.selected{color:#c6a254;text-shadow:0 0 8px rgba(227,195,119,.7)}.public-survey-scale{display:flex;align-items:center;gap:12px;color:#8b794b;font-size:13px}.public-survey-scale input{flex:1;accent-color:#9b9b70}.public-survey-text-input{width:100%;border:1px solid rgba(183,158,105,.48);border-radius:10px;background:rgba(255,255,255,.4);padding:8px 11px;color:#454c41;font:15px "Cormorant Garamond",serif;outline:none;resize:vertical}.public-survey-text-input:focus{border-color:#b89b60;box-shadow:0 0 9px rgba(211,182,112,.38)}.public-surveys-actions{display:flex;justify-content:flex-end;gap:9px;width:min(100%,510px);margin:14px auto 0}.public-surveys-actions button:last-child{background:linear-gradient(135deg,rgba(213,183,120,.8),rgba(143,157,120,.8));color:#fffdf4;border-color:rgba(255,255,255,.8);box-shadow:0 0 12px rgba(204,177,111,.45)}.public-surveys-actions button:hover{transform:translateY(-1px);box-shadow:0 0 14px rgba(216,189,119,.55)}.public-surveys-actions button:disabled{opacity:.55;cursor:wait}.public-surveys-error{text-align:center;color:#a34e49;font-size:13px;margin:8px 0 0}.public-surveys-state,.public-surveys-success{margin:auto;text-align:center;color:#66705b}.public-surveys-state>span,.public-surveys-success>span{font-size:42px;color:#c0a05d;text-shadow:0 0 12px #fff0b7}.public-surveys-state h2,.public-surveys-success h2{margin:8px 0;font:30px "Cormorant Garamond",serif}.public-surveys-state p,.public-surveys-success p{font-size:16px}.public-surveys-success button{margin-top:12px}
 @media(max-width:900px){.public-surveys-page{overflow:auto}.public-surveys-layout{grid-template-columns:minmax(250px,34%) minmax(0,66%);min-height:calc(100vh - 70px)}.public-surveys-frame-wrap{width:100%;aspect-ratio:1/1}.public-surveys-form-panel{width:79%;height:79%;padding:18px}.public-surveys-form-panel h2{font-size:26px}.public-surveys-question-content h3{font-size:15px}}
@@ -2222,4 +2222,168 @@ box-shadow: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+
+/* Combined production fix: crisp translucent panels and reliable results scroller. */
+.public-surveys-sidebar {
+  background: rgba(244, 242, 230, .24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.public-surveys-form-panel {
+  background: rgba(239, 244, 229, .24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 0 18px rgba(255,255,255,.18), inset 0 0 20px rgba(255,255,255,.12) !important;
+}
+.public-surveys-stage {
+  position: relative;
+  min-height: 0;
+}
+.public-surveys-stage > .public-surveys-frame-back {
+  position: absolute;
+  inset: 5%;
+  z-index: 0;
+  display: block;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  background: none !important;
+  opacity: .72;
+  filter: drop-shadow(0 0 7px rgba(213,190,125,.28));
+  pointer-events: none;
+}
+.public-surveys-frame-wrap {
+  position: relative;
+  z-index: 1;
+}
+.public-surveys-frame-back,
+.public-surveys-frame {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Every result is rendered in one continuous, independently scrollable list. */
+.public-surveys-success {
+  min-height: 0;
+}
+.public-surveys-success > .public-surveys-results {
+  min-height: 0;
+}
+.public-surveys-results-viewport {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  max-height: min(44vh, 390px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 158, 91, .72) rgba(190, 158, 91, .10);
+  padding: 0 9px 8px 0;
+  margin: 0;
+}
+.public-surveys-results-viewport::-webkit-scrollbar {
+  width: 7px;
+}
+.public-surveys-results-viewport::-webkit-scrollbar-track {
+  background: rgba(190, 158, 91, .10);
+  border-radius: 99px;
+}
+.public-surveys-results-viewport::-webkit-scrollbar-thumb {
+  background: rgba(190, 158, 91, .65);
+  border-radius: 99px;
+}
+.public-surveys-results-viewport > .public-surveys-result-question:first-child {
+  margin-top: 0;
+}
+@media (max-width: 680px) {
+  .public-surveys-results-viewport {
+    max-height: 52vh;
+    padding-right: 7px;
+  }
+}
+
+
+/* Requested final refinement: only shrink the text area, never the decorative circular frame. */
+.public-surveys-form-panel {
+  width: 70% !important;
+  height: 70% !important;
+  box-sizing: border-box !important;
+  padding: clamp(14px, 1.8vw, 26px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Results sit directly on the artwork; remove the rectangular card behind them. */
+.public-surveys-success > .public-surveys-results,
+.public-surveys-already-responded > .public-surveys-results,
+.public-surveys-results {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Remove individual result boxes too; keep a subtle separator between questions. */
+.public-surveys-result-question {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(184,151,82,.24) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 4px !important;
+}
+
+/* Keep long thank-you/result content scrollable inside the smaller text area. */
+.public-surveys-success,
+.public-surveys-already-responded {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190,158,91,.65) transparent;
+  padding: 4px 8px 10px !important;
+}
+.public-surveys-success::-webkit-scrollbar,
+.public-surveys-already-responded::-webkit-scrollbar {
+  width: 6px;
+}
+.public-surveys-success::-webkit-scrollbar-thumb,
+.public-surveys-already-responded::-webkit-scrollbar-thumb {
+  background: rgba(190,158,91,.58);
+  border-radius: 99px;
+}
+.public-surveys-results-viewport {
+  max-height: min(28vh, 250px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 680px) {
+  .public-surveys-form-panel {
+    width: 70% !important;
+    height: 70% !important;
+    padding: 12px !important;
+  }
+  .public-surveys-results-viewport {
+    max-height: 30vh !important;
+  }
 }
