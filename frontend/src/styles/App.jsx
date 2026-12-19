@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
 import AdminPage from "./pages/AdminPage";
@@ -81,7 +81,7 @@ function App() {
       ================================================= */}
 
       <Route
-        path="/admin"
+        path="/sprahnikone141614"
         element={<AdminPage />}
       />
       <Route
@@ -89,14 +89,14 @@ function App() {
         element={<AccountPage />}
       />
       <Route
-        path="/admin/videos"
+        path="/sprahnikone141614/videos"
         element={<VideoLibraryAdminPage />}
       />
-      <Route path="/admin/beta" element={<BetaCenterPage />} />
+      <Route path="/sprahnikone141614/beta" element={<BetaCenterPage />} />
       <Route path="/moderation" element={<ModeratorPage />} />
 
 <Route
-  path="/admin/users"
+  path="/sprahnikone141614/users"
   element={<UsersAdminPage />}
 />
 
@@ -377,6 +377,7 @@ function App() {
         element={<CommunityPage />}
       />
 
+      <Route path="/admin/*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

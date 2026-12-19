@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import AccountDragonfly from "./components/AccountDragonfly";
 import BadgeAwardToast from "./components/BadgeAwardToast";
 import DragonflyLoader from "./components/DragonflyLoader";
@@ -8,6 +8,7 @@ import "./App.css";
 // Route-level code splitting: nĂˇvĹˇtÄ›vnĂ­k stĂˇhne pouze strĂˇnku, kterou otevĹ™e.
 const HomePage = lazy(() => import("./pages/HomePage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const BetaCenterPage = lazy(() => import("./pages/BetaCenterPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const BooksPage = lazy(() => import("./pages/BooksPage"));
 const ProjectPage = lazy(() => import("./pages/ProjectPage"));
@@ -66,10 +67,14 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
 
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/sprahnikone141614" element={<AdminPage />} />
+          <Route path="/sprahnikone141614/videos" element={<VideoLibraryAdminPage />} />
+          <Route path="/sprahnikone141614/users" element={<UsersAdminPage />} />
+          <Route path="/sprahnikone141614/beta" element={<BetaCenterPage />} />
+          <Route path="/admin/*" element={<Navigate to="/" replace />} />
           <Route path="/account" element={<AccountPage />} />
-          <Route path="/admin/videos" element={<VideoLibraryAdminPage />} />
-          <Route path="/admin/users" element={<UsersAdminPage />} />
+          
+          
 
           <Route path="/books" element={<BooksPage />} />
 

@@ -17,7 +17,7 @@ export default function AccountDragonfly() {
   const navigate = useNavigate();
   const location = useLocation();
   const isAdminArea =
-    location.pathname === "/admin" || location.pathname.startsWith("/admin/");
+    location.pathname === "/sprahnikone141614" || location.pathname.startsWith("/sprahnikone141614/") || location.pathname === "/admin" || location.pathname.startsWith("/admin/");
   const isAccountArea =
     location.pathname === "/account" || location.pathname.startsWith("/account/");
 

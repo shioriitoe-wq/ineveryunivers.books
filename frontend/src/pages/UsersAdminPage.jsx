@@ -181,7 +181,7 @@ export default function UsersAdminPage() {
 
   return <main className="users-admin-page">
     <div className="users-admin-wrap">
-      <Link to="/admin" className="users-admin-back">← Zpět do administrace</Link>
+      <Link to="/sprahnikone141614" className="users-admin-back">← Zpět do administrace</Link>
       <header className="users-admin-heading"><span>INEVERYUNIVERSE.BOOKS</span><h1>Správa uživatelů</h1><p>Uživatelské účty, role a stav přístupu</p></header>
       {error && <p className="users-admin-error" role="alert">{error}</p>}
       {notice && <p className="users-admin-notice" role="status">{notice}</p>}

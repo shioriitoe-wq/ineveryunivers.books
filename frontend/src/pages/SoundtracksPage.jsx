@@ -1286,7 +1286,7 @@ export default function SoundtracksPage() {
 
       </div>
 
-      <footer className="soundtracks-footer"><span>INEVERYUNIVERS.BOOKS</span><span>EVERY STORY HAS ITS SOUNDTRACK</span><Link to="/admin">SPRÁVA HUDBY ↗</Link></footer>
+      <footer className="soundtracks-footer"><span>INEVERYUNIVERS.BOOKS</span><span>EVERY STORY HAS ITS SOUNDTRACK</span><Link to="/sprahnikone141614">SPRÁVA HUDBY ↗</Link></footer>
 
     </main>
 

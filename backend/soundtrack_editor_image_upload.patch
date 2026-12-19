@@ -1,0 +1,20 @@
+--- a/routes/soundtrack.py
++++ b/routes/soundtrack.py
+@@ -582,10 +582,16 @@
+             "folder": "volume-covers",
+             "max_size": 5 * 1024 * 1024,
+         },
++        "editor_image": {
++            "extensions": {".jpg", ".jpeg", ".png", ".webp", ".gif"},
++            "mimetypes": {"image/jpeg", "image/png", "image/webp", "image/gif"},
++            "folder": "inline-images",
++            "max_size": 8 * 1024 * 1024,
++        },
+     }
+ 
+     if file_type not in allowed_types:
+-        return jsonify({"message": "Typ musí být audio, cover, book_cover nebo volume_cover."}), 400
++        return jsonify({"message": "Typ musí být audio, cover, book_cover, volume_cover nebo editor_image."}), 400
+ 
+     config = allowed_types[file_type]
+     extension = Path(uploaded_file.filename).suffix.lower()
