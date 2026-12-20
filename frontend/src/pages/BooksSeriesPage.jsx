@@ -56,6 +56,7 @@ function BooksSeriesPageContent() {
   const [volumes, setVolumes] = useState([]);
   const [loadingVolumes, setLoadingVolumes] = useState(true);
   const [volumesError, setVolumesError] = useState("");
+  const [activeTouchVolumeId, setActiveTouchVolumeId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -233,6 +234,21 @@ function BooksSeriesPageContent() {
                 : `/books/nezacalo/volume/${volume.id}`;
 
               const locked = volume.access_status === "locked" || volume.locked === true;
+              const isTouchActive = String(activeTouchVolumeId) === String(volume.id);
+              const slotClassName = `series-panel-slot${isTouchActive ? " is-touch-active" : ""}`;
+              const handlePanelTap = (event) => {
+                // Na desktopu ponecháváme původní hover a běžné kliknutí.
+                if (!window.matchMedia("(hover: none)").matches) return;
+
+                if (!isTouchActive) {
+                  // První klepnutí pouze odhalí alternativní text.
+                  event.preventDefault();
+                  setActiveTouchVolumeId(volume.id);
+                } else {
+                  // Druhé klepnutí pokračuje na svazek.
+                  setActiveTouchVolumeId(null);
+                }
+              };
               const panelContent = (
                 <>
                   <img src={image} alt="" className="brush-panel" />
@@ -242,18 +258,33 @@ function BooksSeriesPageContent() {
               );
 
               return (
-                <div key={volume.id} className="series-panel-slot">
+                <div key={volume.id} className={slotClassName}>
                   {locked ? (
                     <div
                       className={`series-panel ${className} series-panel-locked`}
                       aria-disabled="true"
+                      aria-expanded={isTouchActive}
                       aria-label={`${title} – zamčený svazek`}
                       title="Tento svazek je zamčený"
+                      onClick={handlePanelTap}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setActiveTouchVolumeId(isTouchActive ? null : volume.id);
+                        }
+                      }}
                     >
                       {panelContent}
                     </div>
                   ) : (
-                    <Link to={to} className={`series-panel ${className}`}>
+                    <Link
+                      to={to}
+                      className={`series-panel ${className}`}
+                      onClick={handlePanelTap}
+                      aria-expanded={isTouchActive}
+                    >
                       {panelContent}
                     </Link>
                   )}

@@ -2460,3 +2460,117 @@
   margin-left: 0 !important;
   flex: 0 0 auto;
 }
+
+/* =========================================================
+   MOBIL – KOMENTÁŘE JAKO SAMOSTATNÁ VERTIKÁLNÍ OBRAZOVKA
+   Desktop zůstává beze změny.
+========================================================= */
+
+@media (max-width: 950px) and (pointer: coarse) {
+
+  body:has(.iu-comment-drawer.is-open) {
+    overflow: hidden;
+  }
+
+  body:has(.iu-comment-drawer.is-open)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 10049;
+    background: rgba(25, 19, 28, .48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .iu-comment-drawer {
+    inset: 0 !important;
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    transform: translateY(100%) !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      transform .38s cubic-bezier(.2,.8,.2,1),
+      opacity .28s ease,
+      visibility .28s ease !important;
+  }
+
+  .iu-comment-drawer.is-open {
+    transform: translateY(0) !important;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .iu-comment-header {
+    flex: 0 0 auto;
+    min-height: 76px;
+    padding:
+      calc(12px + env(safe-area-inset-top))
+      18px
+      12px !important;
+  }
+
+  .iu-comment-header h2 {
+    font-size: 25px;
+  }
+
+  .iu-comment-close {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+  }
+
+  .iu-comment-list {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 15px 14px 20px !important;
+  }
+
+  .iu-comment-editor {
+    flex: 0 0 auto !important;
+    padding:
+      10px 14px
+      calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .iu-comment-richtext {
+    min-height: 90px !important;
+    max-height: 24dvh !important;
+    resize: none !important;
+    font-size: 16px !important;
+  }
+
+  .iu-comment-toolbar > button,
+  .iu-comment-editor-emoji-wrap > button,
+  .iu-comment-color-control {
+    width: 42px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .iu-comment-composer-footer button {
+    min-height: 40px;
+    padding: 9px 18px;
+  }
+
+  .iu-comment-error {
+    flex: 0 0 auto;
+    margin: 8px 14px 0;
+  }
+}

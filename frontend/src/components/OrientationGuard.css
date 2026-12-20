@@ -1,0 +1,176 @@
+.iu-orientation-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(22px, env(safe-area-inset-top))
+    max(22px, env(safe-area-inset-right))
+    max(22px, env(safe-area-inset-bottom))
+    max(22px, env(safe-area-inset-left));
+  overflow: auto;
+  color: #eee4cf;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(91, 72, 105, 0.3), transparent 58%),
+    radial-gradient(ellipse at 15% 90%, rgba(157, 119, 68, 0.12), transparent 42%),
+    #080f1d;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  text-align: center;
+  isolation: isolate;
+}
+
+.iu-orientation-guard::before,
+.iu-orientation-guard::after {
+  position: absolute;
+  inset: 14px;
+  z-index: -1;
+  border: 1px solid rgba(207, 176, 113, 0.22);
+  border-radius: 18px;
+  content: "";
+  pointer-events: none;
+}
+
+.iu-orientation-guard::after {
+  inset: 20px;
+  border-color: rgba(207, 176, 113, 0.09);
+  border-radius: 13px;
+}
+
+.iu-orientation-card {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 18px 12px 12px;
+  animation: iu-orientation-appear 450ms ease-out both;
+}
+
+.iu-orientation-ornament {
+  position: absolute;
+  inset: 0;
+  color: #d9bd7b;
+  pointer-events: none;
+}
+
+.iu-orientation-star {
+  position: absolute;
+  text-shadow: 0 0 13px rgba(226, 194, 126, 0.8);
+}
+
+.iu-orientation-star-one {
+  top: 5%;
+  left: 8%;
+  font-size: 19px;
+}
+
+.iu-orientation-star-two {
+  top: 23%;
+  right: 7%;
+  font-size: 25px;
+}
+
+.iu-orientation-star-three {
+  right: 17%;
+  bottom: 8%;
+  font-size: 35px;
+}
+
+.iu-orientation-symbol {
+  width: min(180px, 52vw);
+  margin: 0 auto 2px;
+  color: #dfc181;
+  filter: drop-shadow(0 0 13px rgba(208, 171, 102, 0.24));
+}
+
+.iu-orientation-symbol svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iu-orientation-phone {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iu-orientation-rotate 2.8s ease-in-out infinite;
+}
+
+.iu-orientation-eyebrow {
+  margin: 0 0 8px;
+  color: #c9aa70;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 4px;
+}
+
+.iu-orientation-card h1 {
+  margin: 0;
+  color: #f0dfbd;
+  font-size: clamp(35px, 10vw, 48px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-shadow: 0 0 24px rgba(215, 182, 116, 0.2);
+}
+
+.iu-orientation-description {
+  max-width: 340px;
+  margin: 15px auto 22px;
+  color: #c1bdc2;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.iu-orientation-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #dfc181;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.iu-orientation-hint-line {
+  width: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b9975d);
+}
+
+.iu-orientation-hint-line:last-child {
+  transform: rotate(180deg);
+}
+
+.iu-orientation-footnote {
+  margin: 19px 0 0;
+  color: #7f8290;
+  font-size: 15px;
+  font-style: italic;
+}
+
+@keyframes iu-orientation-appear {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes iu-orientation-rotate {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 70% { transform: rotate(90deg); }
+  100% { transform: rotate(90deg); }
+}
+
+@media (max-height: 570px) and (orientation: portrait) {
+  .iu-orientation-card { padding-top: 0; }
+  .iu-orientation-symbol { width: 125px; }
+  .iu-orientation-card h1 { font-size: 34px; }
+  .iu-orientation-description { margin: 9px auto 13px; font-size: 16px; }
+  .iu-orientation-footnote { margin-top: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iu-orientation-card,
+  .iu-orientation-phone { animation: none; }
+}

@@ -87,14 +87,16 @@
 }
 
 
-.book-circle:hover .book-image-color{
+.book-circle:hover .book-image-color,
+.book-circle.is-touch-hover .book-image-color{
 
     transform:scale(1.03);
 
 }
 
 
-.book-circle:hover .book-image-faded{
+.book-circle:hover .book-image-faded,
+.book-circle.is-touch-hover .book-image-faded{
 
     opacity:0;
 
@@ -307,7 +309,8 @@
 /* PŘECHOD TEXTU PO NAJETÍ */
 /* ------------------------------------------------ */
 
-.book-circle:hover .book-title-normal{
+.book-circle:hover .book-title-normal,
+.book-circle.is-touch-hover .book-title-normal{
 
     opacity:0;
 
@@ -318,7 +321,8 @@
 }
 
 
-.book-circle:hover .book-title-hover{
+.book-circle:hover .book-title-hover,
+.book-circle.is-touch-hover .book-title-hover{
 
     opacity:1;
 
@@ -356,7 +360,8 @@
 /* HOVER */
 /* ------------------------------------------------ */
 
-.book-circle:hover .book-watercolor{
+.book-circle:hover .book-watercolor,
+.book-circle.is-touch-hover .book-watercolor{
 
     opacity:.38;
 
@@ -373,7 +378,8 @@
 }
 
 
-.book-circle:hover .splatter-a{
+.book-circle:hover .splatter-a,
+.book-circle.is-touch-hover .splatter-a{
 
     opacity:.65;
 
@@ -385,7 +391,8 @@
 }
 
 
-.book-circle:hover .book-frame{
+.book-circle:hover .book-frame,
+.book-circle.is-touch-hover .book-frame{
 
     transform:scale(1.015);
 
@@ -396,7 +403,7 @@
 /* HOVER OUT */
 /* ------------------------------------------------ */
 
-.book-circle:not(:hover) .book-watercolor{
+.book-circle:not(:hover):not(.is-touch-hover) .book-watercolor{
 
     animation:none;
 

@@ -1,0 +1,663 @@
+/*
+ * InEveryUniverse – mobilní a tabletové rozložení
+ * Tento soubor se načítá až po stránkových stylech.
+ * Desktopové rozložení zůstává beze změny.
+ */
+
+@media (max-width: 1024px) and (pointer: coarse) {
+  :root {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
+
+  #root {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+    font: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button,
+  a,
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    min-height: 40px;
+  }
+
+  /* Domovská stránka: skutečné přeuspořádání panelů, ne zmenšení celé mřížky. */
+  html:has(.home),
+  body:has(.home),
+  body:has(.home) #root {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home {
+    width: 100%;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home .logo {
+    top: max(12px, env(safe-area-inset-top));
+    max-width: calc(100% - 32px);
+    font-size: clamp(.85rem, 2.2vw, 1.15rem);
+    letter-spacing: clamp(2px, .7vw, 5px);
+    text-align: center;
+    white-space: normal;
+  }
+
+  .home .panel-grid {
+    left: 50%;
+    top: 52%;
+    width: min(94vw, 700px);
+    max-height: calc(100% - 76px);
+    transform: translate(-50%, -50%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(4px, 1.5vw, 18px);
+    row-gap: clamp(2px, 1vh, 12px);
+    justify-items: center;
+    align-items: center;
+  }
+
+  .home .home-panel {
+    width: min(100%, clamp(132px, 27vw, 220px));
+    min-width: 0;
+  }
+
+  .home .home-panel h2 {
+    bottom: clamp(17px, 4vw, 34px);
+    font-size: clamp(.68rem, 1.8vw, 1rem);
+    letter-spacing: clamp(1px, .45vw, 3px);
+  }
+
+  .home .home-panel::before {
+    width: 78%;
+    height: auto;
+    aspect-ratio: 1;
+    filter: blur(20px);
+  }
+
+  .home .dragonfly {
+    width: min(88vw, 780px);
+    max-height: 75%;
+    object-fit: contain;
+  }
+
+  .home .clouds {
+    max-height: 28%;
+    object-fit: cover;
+    object-position: bottom;
+  }
+
+  /* Společné bezpečné rozměry hlavních obsahových stránek. */
+  .books-page,
+  .books-series-page,
+  .community-page-v2,
+  .community-fans-page,
+  .public-surveys-page,
+  .newsletter-page,
+  .videos-cinema-page,
+  .iu-admin,
+  .iu-account {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .books-series-page,
+  .community-page-v2,
+  .community-fans-page,
+  .public-surveys-page,
+  .newsletter-page,
+  .videos-cinema-page {
+    overflow-x: hidden;
+  }
+
+  /* Knihy a svazky. */
+  .books-page {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-inline: clamp(12px, 2.5vw, 26px);
+  }
+
+  .books-series-page {
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: auto;
+    padding: 14px clamp(12px, 2.5vw, 26px) 24px;
+  }
+
+  .books-series-page .series-header,
+  .books-series-page .series-panels,
+  .books-series-page .series-footer {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .books-series-page .series-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 22px);
+  }
+
+  .books-series-page .series-panel-slot {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Komunita – postranní novinky se mění na horní přehledný blok. */
+  html:has(.community-page-v2),
+  body:has(.community-page-v2),
+  body:has(.community-page-v2) #root,
+  html:has(.newsletter-page),
+  body:has(.newsletter-page),
+  body:has(.newsletter-page) #root {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .community-page-v2 {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 12px clamp(12px, 2.5vw, 24px) max(20px, env(safe-area-inset-bottom));
+    background-size: cover;
+  }
+
+  .community-v2-topbar {
+    min-height: 42px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .community-v2-layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-bottom: 12px;
+  }
+
+  .community-v2-news {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: 260px;
+    align-self: stretch;
+  }
+
+  .community-v2-news-window {
+    min-height: 0;
+  }
+
+  .community-v2-main {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .community-v2-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+
+  .community-v2-quote-card {
+    max-width: 100%;
+  }
+
+  /* Fanoušci – seznam a profil se skládají pod sebe. */
+  html:has(.community-fans-page),
+  body:has(.community-fans-page),
+  body:has(.community-fans-page) #root {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  .community-fans-page {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 14px clamp(12px, 2.5vw, 24px) 24px;
+  }
+
+  .community-fans-layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .community-fans-sidebar,
+  .community-fans-main,
+  .community-fans-expanded,
+  .community-fans-profile-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .community-fans-grid {
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 10px;
+  }
+
+  /* Dotazníky – kategorie nahoře, vlastní dotazník pod nimi. */
+  html:has(.public-surveys-page),
+  body:has(.public-surveys-page),
+  body:has(.public-surveys-page) #root {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  .public-surveys-page {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 12px clamp(12px, 2.5vw, 24px) 24px;
+  }
+
+  .public-surveys-top {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .public-surveys-layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .public-surveys-sidebar {
+    height: auto;
+    max-height: 220px;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px;
+  }
+
+  .public-surveys-categories {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px;
+    padding-bottom: 5px;
+  }
+
+  .public-surveys-category {
+    flex: 0 0 auto;
+    max-width: min(78vw, 260px);
+  }
+
+  .public-surveys-stage {
+    min-height: 0;
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .public-surveys-frame,
+  .public-surveys-frame-wrap,
+  .public-surveys-form-panel,
+  .public-surveys-results {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Zápisky z vesmíru – seznam článků jako vodorovný výběr, článek pod ním. */
+  .newsletter-page {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: max(10px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .newsletter-shell {
+    height: auto;
+    min-height: calc(100svh - 28px);
+    min-height: calc(100dvh - 28px);
+    gap: 10px;
+  }
+
+  .newsletter-header-top {
+    min-height: 28px;
+    height: auto;
+    flex-wrap: wrap;
+  }
+
+  .newsletter-title {
+    font-size: clamp(34px, 7vw, 54px);
+  }
+
+  .newsletter-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .newsletter-categories {
+    width: 100%;
+    flex: 1 1 100%;
+    order: 1;
+    overflow-x: auto;
+  }
+
+  .newsletter-search {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .newsletter-layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .newsletter-recent-panel {
+    max-height: 230px;
+    min-height: 0;
+  }
+
+  .newsletter-article-panel {
+    min-height: 260px;
+    overflow: visible;
+  }
+
+  .newsletter-article-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Filmotéka – výběr filmů nad přehrávačem. */
+  .videos-cinema-page {
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+    padding: 12px clamp(12px, 2.5vw, 24px) 24px;
+  }
+
+  .videos-cinema-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .videos-cinema-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "library"
+      "screen"
+      "comment";
+    gap: 14px;
+  }
+
+  .videos-film-library {
+    max-height: 230px;
+    overflow: auto;
+  }
+
+  .videos-library-list {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 10px;
+  }
+
+  .videos-library-item {
+    flex: 0 0 min(44vw, 190px);
+  }
+
+  .videos-screen-column,
+  .videos-screen-frame {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .videos-screen-frame video,
+  .videos-screen-frame iframe,
+  .videos-screen-column video,
+  .videos-screen-column iframe {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Soundtrack – přehrávač a seznam skladeb v jednom sloupci. */
+  .soundtracks-layout {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .soundtracks-main-column,
+  .soundtracks-playlist-column,
+  .soundtracks-player-card,
+  .soundtracks-player-viewport {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .soundtracks-book-grid {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 10px;
+  }
+
+  .soundtracks-listing-rows {
+    min-width: 0;
+  }
+
+  /* Účet a administrace – žádné pevné šířky ani zmenšování celého panelu. */
+  .iu-account,
+  .iu-admin {
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+    padding-inline: clamp(12px, 2.5vw, 24px);
+  }
+
+  .iu-account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .iu-account-sidebar,
+  .iu-account-main,
+  .iu-admin-workspace {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .iu-account-sidebar {
+    position: relative;
+    top: auto;
+    max-height: none;
+  }
+
+  .iu-account-sidebar-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .iu-admin-card-grid,
+  .iu-editor-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .iu-admin-card,
+  .iu-editor-section-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  /* Dlouhé tabulky zůstávají čitelné a lze je posouvat vodorovně. */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Globální přehrávač nesmí zakrývat hlavní ovládání. */
+  .global-music-player {
+    max-width: calc(100vw - 20px);
+  }
+}
+
+/* Užší telefony: jediný sloupec, větší ovládací prvky a pohodlné okraje. */
+@media (max-width: 600px) and (pointer: coarse) {
+  .home .panel-grid {
+    width: min(96vw, 560px);
+    column-gap: 2px;
+    row-gap: 0;
+  }
+
+  .home .home-panel {
+    width: min(100%, 44vw);
+  }
+
+  .home .home-panel h2 {
+    bottom: 14%;
+    font-size: clamp(.62rem, 2.2vw, .82rem);
+    letter-spacing: 1px;
+  }
+
+  .community-v2-panels,
+  .iu-admin-card-grid,
+  .iu-editor-section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .community-fans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .newsletter-title-wrap {
+    padding-bottom: 6px;
+  }
+
+  .newsletter-recent-panel {
+    max-height: 190px;
+  }
+
+  .videos-library-item {
+    flex-basis: 52vw;
+  }
+
+  .iu-admin-card,
+  .iu-editor-section-card {
+    padding: 12px;
+  }
+}
+
+/* Krátká landscape obrazovka telefonu: využít šířku, ale obsah neuseknout. */
+@media (max-width: 950px) and (max-height: 520px) and (pointer: coarse) {
+  .home .logo {
+    top: 8px;
+    font-size: .78rem;
+    letter-spacing: 2px;
+  }
+
+  .home .panel-grid {
+    top: 54%;
+    width: min(88vw, 650px);
+    max-height: calc(100% - 42px);
+  }
+
+  .home .home-panel {
+    width: min(100%, 21vw);
+  }
+
+  .home .home-panel h2 {
+    bottom: 15%;
+    font-size: clamp(.62rem, 1.5vw, .9rem);
+  }
+
+  .community-page-v2,
+  .community-fans-page,
+  .public-surveys-page,
+  .newsletter-page,
+  .videos-cinema-page {
+    padding-top: 8px;
+  }
+}
+
+/* Respektovat omezení pohybu nastavené v zařízení. */
+@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  .home *,
+  .community-page-v2 *,
+  .newsletter-page *,
+  .videos-cinema-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

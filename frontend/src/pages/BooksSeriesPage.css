@@ -2529,3 +2529,214 @@ mask-image: linear-gradient(
     0 0 8px rgba(255, 225, 125, .98),
     0 0 15px rgba(238, 190, 65, .88) !important;
 }
+
+
+/* =========================================================
+   MOBIL NA ŠÍŘKU – pět svazků v jednom svislém sloupci
+   Oprava horizontálního rozdělení a ořezu pravé strany.
+   Desktopové rozložení zůstává beze změny.
+========================================================= */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    .books-series-page {
+        width: 100%;
+        min-width: 0;
+        height: 100svh;
+        min-height: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .books-series-page .series-header {
+        height: 48px;
+        min-height: 48px;
+        padding: 7px 22px 0;
+        box-sizing: border-box;
+    }
+
+    .books-series-page .series-top-row {
+        min-height: 30px;
+    }
+
+    .books-series-page .series-top-row .back-button,
+    .books-series-page .series-top-row a {
+        font-size: 17px;
+    }
+
+    .books-series-page .series-site-name {
+        font-size: clamp(12px, 2.1vw, 17px);
+        letter-spacing: .08em;
+    }
+
+    .books-series-page .series-logo-wrap {
+        top: 5px;
+        width: 54px;
+        height: 54px;
+    }
+
+    .books-series-page .series-logo {
+        width: 50px;
+        height: 50px;
+    }
+
+    .books-series-page .series-panels {
+        display: grid;
+        width: min(82vw, 660px);
+        height: calc(100svh - 91px);
+        min-height: 0;
+        margin: 5px auto 0;
+        padding: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        gap: 1px;
+        align-content: stretch;
+        justify-content: stretch;
+        box-sizing: border-box;
+    }
+
+    .books-series-page .series-panels > .series-panel-slot {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .books-series-page .series-panel-slot > .series-panel,
+    .books-series-page .series-panel {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .books-series-page .series-panel .panel-text {
+        padding: 0 5px;
+        box-sizing: border-box;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .books-series-page .series-panel span {
+        max-width: 100%;
+        font-size: clamp(15px, 2.4vw, 21px) !important;
+        line-height: 1;
+        letter-spacing: .01em;
+        white-space: nowrap;
+    }
+
+    .books-series-page .series-house {
+        width: 35%;
+        max-width: 250px;
+        top: 50%;
+        left: 1%;
+        opacity: .35;
+    }
+
+    .books-series-page .series-footer {
+        left: 22px;
+        right: 22px;
+        bottom: 5px;
+        width: auto;
+        max-width: none;
+        font-size: 11px;
+        line-height: 1.1;
+        white-space: normal;
+        overflow: hidden;
+    }
+
+    .books-series-page .series-footer-content {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .books-series-page .iu-comment-trigger.series-comments-trigger {
+        right: 7px !important;
+        bottom: 68px !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+    }
+
+    .books-series-page .series-panel-slot > .series-volume-lock {
+        left: 4px;
+        right: auto;
+        width: min(46vw, 230px);
+        gap: 5px;
+        justify-content: flex-start;
+        transform: translateY(-50%);
+    }
+
+    .books-series-page .series-volume-lock-copy strong {
+        font-size: 11px;
+    }
+
+    .books-series-page .series-volume-lock-copy span {
+        font-size: 10px;
+    }
+}
+
+
+/* MOBIL – dotykové chování svazků a jemné posunutí sestavy doleva.
+   Desktopový hover i původní rozměry zůstávají beze změny. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .books-series-page .series-panels {
+    left: -4vw;
+  }
+
+  .books-series-page .series-panel-slot.is-touch-active .panel-text-normal {
+    opacity: 0 !important;
+    transform: translateY(-5px);
+  }
+
+  .books-series-page .series-panel-slot.is-touch-active .panel-text-hover {
+    opacity: 1 !important;
+    transform: translateY(-5px);
+  }
+
+  .books-series-page .series-panel-slot.is-touch-active > .series-volume-lock {
+    opacity: 1 !important;
+    visibility: visible;
+  }
+}
+
+
+/* MOBIL – kompaktnější upozornění u zamčeného svazku.
+   Zmenšuje pouze bublinu s vysvětlením, nikoli malovaný štětec ani text svazku. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .books-series-page .series-panel-slot > .series-volume-lock {
+    width: min(34vw, 175px) !important;
+    gap: 5px !important;
+  }
+
+  .books-series-page .series-volume-lock-copy {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 5px 7px !important;
+    gap: 2px !important;
+    box-sizing: border-box !important;
+  }
+
+  .books-series-page .series-volume-lock-copy p:first-child {
+    font-size: clamp(10px, 1.45vw, 12px) !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+
+  .books-series-page .series-volume-lock-copy p:last-child {
+    font-size: clamp(9px, 1.25vw, 11px) !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+
+  .books-series-page .series-volume-lock-icon {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+}

@@ -607,3 +607,36 @@
     background-image: none !important;
     box-shadow: none !important;
 }
+
+
+/* MOBIL – pouze telefon na šířku; původní desktopové styly zůstávají. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .books-page .book-grid {
+    width: 100%;
+    left: 50%;
+    top: 55%;
+    gap: clamp(12px, 3vw, 26px);
+    justify-content: center;
+    transform: translate(-50%, -50%);
+  }
+  .books-page .book-grid .book-link,
+  .books-page .book-grid .book-link-locked,
+  .books-page .book-grid .book-circle {
+    width: clamp(132px, 24vw, 184px);
+height: clamp(132px, 24vw, 184px);
+flex: 0 0 clamp(110px, 20vw, 155px);
+  }
+  .books-page .book-grid .book-title { font-size: clamp(1.05rem, 3vw, 1.55rem); }
+  .books-page .book-grid .book-title.large { font-size: clamp(1.02rem, 2.8vw, 1.48rem); }
+  .books-page .book-grid .book-title.small { font-size: clamp(.9rem, 2.5vw, 1.2rem); }
+  .books-page .library-logo { top: -4px; width: clamp(82px, 12vw, 112px); }
+  .books-page .books-home-comments-trigger { right: 12px !important; bottom: 10px !important; }
+}
+/* MOBIL – jemné zmenšení dekorativních rámečků knih */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+    .books-page .book-frame {
+        inset: 8px;
+        width: calc(100% - 16px);
+        height: calc(100% - 16px);
+    }
+}

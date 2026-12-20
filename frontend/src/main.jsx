@@ -7,6 +7,8 @@ import App from './App.jsx'
 import './pages/AdminAtmosphere.css'
 import { MusicPlayerProvider } from './context/MusicPlayerContext.jsx'
 import GlobalMusicPlayer from './components/GlobalMusicPlayer.jsx'
+import OrientationGuard from './components/OrientationGuard.jsx'
+import './mobile-layout.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -14,6 +16,7 @@ createRoot(document.getElementById('root')).render(
       <MusicPlayerProvider>
         <App />
         <GlobalMusicPlayer />
+        <OrientationGuard />
       </MusicPlayerProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -1,5 +1,6 @@
 import "./BookCircle.css";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 function BookCircle({
   title,
@@ -13,8 +14,18 @@ function BookCircle({
   lockedMessage = null,
 }) {
   const locked = accessStatus === "locked";
+  const [touchHover, setTouchHover] = useState(false);
+
+  // Na dotykovém zařízení první klepnutí zobrazí alternativní text.
+  // Druhé klepnutí už pokračuje na stránku knihy.
+  const handleBookClick = (event) => {
+    if (window.matchMedia?.("(hover: none)").matches && !touchHover) {
+      event.preventDefault();
+      setTouchHover(true);
+    }
+  };
   const content = (
-    <article className={`book-circle${locked ? " book-circle-locked" : ""}`}>
+    <article className={`book-circle${locked ? " book-circle-locked" : ""}${touchHover ? " is-touch-hover" : ""}`}>
       <img src={splatter} className="book-splatter splatter-a" alt="" />
       <img src={watercolor} className="book-watercolor" alt="" />
       <img src={image} className="book-image book-image-color" alt={title} />
@@ -62,7 +73,7 @@ function BookCircle({
     );
   }
 
-  return <Link to={link} className="book-link">{content}</Link>;
+  return <Link to={link} className="book-link" onClick={handleBookClick} onBlur={() => setTouchHover(false)}>{content}</Link>;
 }
 
 export default BookCircle;
