@@ -2740,3 +2740,12 @@ mask-image: linear-gradient(
     height: 30px !important;
   }
 }
+
+
+/* MOBIL – jemné zvednutí pouze malovaného tahu pod názvy svazků.
+   Texty, velikost panelů i desktopové zobrazení zůstávají beze změny. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .books-series-page .series-panel .brush-panel {
+    transform: translate(-50%, calc(-50% - 5px)) !important;
+  }
+}
