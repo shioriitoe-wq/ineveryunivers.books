@@ -81,6 +81,7 @@ export default function VesperaPage() {
     const BOOK_ID = 3;
     const [panelAccess, setPanelAccess] = useState({});
     const [panelAccessLoaded, setPanelAccessLoaded] = useState(false);
+    const [activeTouchPanel, setActiveTouchPanel] = useState(null);
 
     useEffect(() => {
         let active = true;
@@ -95,6 +96,27 @@ export default function VesperaPage() {
     const isPanelHidden = (key) => panelAccess[key]?.access_status === "hidden";
     const panelDisabled = (key) => !panelAccessLoaded || isPanelLocked(key);
     const renderPanelLock = (key) => renderAccessLock(isPanelLocked(key));
+
+    // Na dotykovém zařízení první klepnutí pouze ukáže efekt panelu.
+    // Druhé klepnutí otevře dostupný odkaz; zamčené panely zůstanou zamčené.
+    const handlePanelClick = (event, key, navigates = true) => {
+        const isTouch = window.matchMedia?.("(pointer: coarse)").matches;
+        if (!isTouch) {
+            if (navigates && panelDisabled(key)) event.preventDefault();
+            return;
+        }
+
+        if (navigates && panelDisabled(key)) {
+            event.preventDefault();
+            setActiveTouchPanel(key);
+            return;
+        }
+
+        if (activeTouchPanel !== key) {
+            if (navigates) event.preventDefault();
+            setActiveTouchPanel(key);
+        }
+    };
 
 
 
@@ -207,7 +229,7 @@ export default function VesperaPage() {
 
                 <section className="vespera-panels">
                     {!isPanelHidden("characters") && (
-                        <Link to="/books/vespera/characters" className={`vespera-panel-wrapper ${isPanelLocked("characters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("characters")} onClick={(event) => { if (panelDisabled("characters")) event.preventDefault(); }}>
+                        <Link to="/books/vespera/characters" className={`vespera-panel-wrapper ${isPanelLocked("characters") ? "is-locked" : ""} ${activeTouchPanel === "characters" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("characters")} onClick={(event) => handlePanelClick(event, "characters")}>
                             <div className="vespera-panel">
                                 <img src={charactersImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -217,7 +239,7 @@ export default function VesperaPage() {
                         </Link>
                     )}
                     {!isPanelHidden("chapters") && (
-                        <Link to="/books/vespera/chapters" className={`vespera-panel-wrapper ${isPanelLocked("chapters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("chapters")} onClick={(event) => { if (panelDisabled("chapters")) event.preventDefault(); }}>
+                        <Link to="/books/vespera/chapters" className={`vespera-panel-wrapper ${isPanelLocked("chapters") ? "is-locked" : ""} ${activeTouchPanel === "chapters" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("chapters")} onClick={(event) => handlePanelClick(event, "chapters")}>
                             <div className="vespera-panel">
                                 <img src={chaptersImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -227,7 +249,7 @@ export default function VesperaPage() {
                         </Link>
                     )}
                     {!isPanelHidden("soundtrack") && (
-                        <Link to="/soundtracks/books?book=book%3A3" className={`vespera-panel-wrapper ${isPanelLocked("soundtrack") ? "is-locked" : ""}`} aria-disabled={panelDisabled("soundtrack")} onClick={(event) => { if (panelDisabled("soundtrack")) event.preventDefault(); }}>
+                        <Link to="/soundtracks/books?book=book%3A3" className={`vespera-panel-wrapper ${isPanelLocked("soundtrack") ? "is-locked" : ""} ${activeTouchPanel === "soundtrack" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("soundtrack")} onClick={(event) => handlePanelClick(event, "soundtrack")}>
                             <div className="vespera-panel">
                                 <img src={soundtrackImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -237,7 +259,7 @@ export default function VesperaPage() {
                         </Link>
                     )}
                     {!isPanelHidden("videos") && (
-                        <div  className={`vespera-panel-wrapper ${isPanelLocked("videos") ? "is-locked" : ""}`}>
+                        <div onClick={(event) => handlePanelClick(event, "videos", false)} className={`vespera-panel-wrapper ${isPanelLocked("videos") ? "is-locked" : ""} ${activeTouchPanel === "videos" ? "is-touch-active" : ""}`}>
                             <div className="vespera-panel">
                                 <img src={videoImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -247,7 +269,7 @@ export default function VesperaPage() {
                         </div>
                     )}
                     {!isPanelHidden("map") && (
-                        <Link to="/books/vespera/map" className={`vespera-panel-wrapper ${isPanelLocked("map") ? "is-locked" : ""}`} aria-disabled={panelDisabled("map")} onClick={(event) => { if (panelDisabled("map")) event.preventDefault(); }}>
+                        <Link to="/books/vespera/map" className={`vespera-panel-wrapper ${isPanelLocked("map") ? "is-locked" : ""} ${activeTouchPanel === "map" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("map")} onClick={(event) => handlePanelClick(event, "map")}>
                             <div className="vespera-panel">
                                 <img src={mapImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -257,7 +279,7 @@ export default function VesperaPage() {
                         </Link>
                     )}
                     {!isPanelHidden("dictionary") && (
-                        <Link to="/books/vespera/word" className={`vespera-panel-wrapper ${isPanelLocked("dictionary") ? "is-locked" : ""}`} aria-disabled={panelDisabled("dictionary")} onClick={(event) => { if (panelDisabled("dictionary")) event.preventDefault(); }}>
+                        <Link to="/books/vespera/word" className={`vespera-panel-wrapper ${isPanelLocked("dictionary") ? "is-locked" : ""} ${activeTouchPanel === "dictionary" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("dictionary")} onClick={(event) => handlePanelClick(event, "dictionary")}>
                             <div className="vespera-panel">
                                 <img src={wordsImage} alt="" className="vespera-panel-image" />
                             </div>
@@ -267,7 +289,7 @@ export default function VesperaPage() {
                         </Link>
                     )}
                     {!isPanelHidden("documents") && (
-                        <Link to="/books/vespera/documents" className={`vespera-panel-wrapper ${isPanelLocked("documents") ? "is-locked" : ""}`} aria-disabled={panelDisabled("documents")} onClick={(event) => { if (panelDisabled("documents")) event.preventDefault(); }}>
+                        <Link to="/books/vespera/documents" className={`vespera-panel-wrapper ${isPanelLocked("documents") ? "is-locked" : ""} ${activeTouchPanel === "documents" ? "is-touch-active" : ""}`} aria-disabled={panelDisabled("documents")} onClick={(event) => handlePanelClick(event, "documents")}>
                             <div className="vespera-panel">
                                 <img src={documentsImage} alt="" className="vespera-panel-image" />
                             </div>

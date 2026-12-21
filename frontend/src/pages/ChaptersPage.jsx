@@ -48,6 +48,7 @@ function ChapterSeason({ title, chapters, className, video, accessStatus = "acti
   const listRef = useRef(null);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const [touchExpanded, setTouchExpanded] = useState(false);
 
   function updateScrollState() {
     const element = listRef.current;
@@ -83,8 +84,18 @@ function ChapterSeason({ title, chapters, className, video, accessStatus = "acti
 
   const seasonLocked = accessStatus === "locked";
 
+  function handleSeasonTap(event) {
+    if (!window.matchMedia("(hover: none)").matches || touchExpanded) return;
+    if (event.target.closest("a")) return;
+    event.preventDefault();
+    setTouchExpanded(true);
+  }
+
   return (
-    <section className={`chapter-season ${className}${seasonLocked ? " chapter-season-locked" : ""}`}>
+    <section
+      className={`chapter-season ${className}${seasonLocked ? " chapter-season-locked" : ""}${touchExpanded ? " is-touch-expanded" : ""}`}
+      onClick={handleSeasonTap}
+    >
       <video
         className="chapter-season-image"
         autoPlay

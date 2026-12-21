@@ -1613,7 +1613,7 @@
         align-items: center;
         justify-items: center;
         gap: clamp(3px, 1.3vw, 12px);
-        padding: 0 4% 17px;
+        padding: 0 4% 50px;
         box-sizing: border-box;
     }
 

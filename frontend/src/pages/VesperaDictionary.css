@@ -775,3 +775,21 @@
       scale(1.15);
   }
 }
+@media (max-width: 950px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .dictionary-term,
+  .dictionary-classification,
+  .dictionary-definition {
+    line-height: 0.95;
+  }
+}
+@media (max-width: 950px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .dictionary-note,
+  .dictionary-note-button {
+    line-height: 0.95;
+  }
+
+  .dictionary-note-button {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

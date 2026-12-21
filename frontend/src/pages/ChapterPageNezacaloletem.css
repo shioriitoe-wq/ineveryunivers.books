@@ -1224,3 +1224,68 @@
     --chapter-count-light: #eedbff;
     --chapter-count-glow: rgba(130, 66, 177, .88);
 }
+
+
+/* MOBIL NA ŠÍŘKU – posun dekorativní hlavičky a větší čtecí plocha.
+   Platí pouze pro telefon v landscape; desktop se nemění. */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .chapter-library-logo {
+    top: 4px;
+    width: 88px;
+  }
+
+  .chapter-content h1 {
+    margin-top: 72px;
+    margin-bottom: 10px;
+    font-size: clamp(19px, 3.2vw, 25px);
+    line-height: 1;
+  }
+
+  .chapter-content .chapter-text {
+    top: 108px;
+    bottom: 110px;
+    width: min(94%, 1180px);
+    padding-right: 12px;
+    font-size: clamp(14px, 1.8vw, 17px);
+    line-height: 1.55;
+  }
+
+  .chapter-text.chapter-locked-wrap {
+    top: 104px;
+    bottom: 94px;
+    width: 100%;
+    padding: 0 12px;
+  }
+
+  .chapter-locked-card {
+    width: min(390px, 78%);
+    padding: 15px 18px 14px;
+    border-radius: 12px;
+  }
+
+  .chapter-locked-icon {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 9px;
+  }
+
+  .chapter-locked-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chapter-locked-card h2 {
+    margin-bottom: 5px;
+    font-size: clamp(15px, 2vw, 19px);
+    line-height: 1.1;
+  }
+
+  .chapter-locked-card p {
+    font-size: clamp(12px, 1.55vw, 15px);
+    line-height: 1.25;
+  }
+  .chapter-back {
+    top: 4px;
+    left: 12%;
+}
+}
