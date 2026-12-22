@@ -1018,3 +1018,637 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
 
 .community-v2-news-image{position:relative;background-size:cover;background-position:center;}
 .community-v2-news-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+
+/* =========================================================
+   DOPLNĚNÁ MOBILNÍ VERZE NA ŠÍŘKU – desktop zachován beze změn
+========================================================= */
+   KOMUNITA – MOBIL NA ŠÍŘKU
+   Větší kruhové panely + přirozený scroll celé stránky.
+   Novinky v levém panelu si ponechávají vlastní scroller.
+========================================================= */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-page-v2 {
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 0 clamp(12px, 2.5vw, 26px) 24px !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+
+  html:has(.community-page-v2),
+  body:has(.community-page-v2),
+  body:has(.community-page-v2) #root {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .community-v2-topbar {
+    height: 34px !important;
+    min-height: 34px !important;
+  }
+
+  .community-v2-back {
+    font-size: 9px !important;
+    gap: 7px !important;
+  }
+
+  .community-v2-back span {
+    font-size: 26px !important;
+  }
+
+  .community-v2-heading-row {
+    height: 72px !important;
+    min-height: 72px !important;
+    grid-template-columns: minmax(0, 25%) minmax(0, 1fr) minmax(145px, 25%) !important;
+    column-gap: clamp(8px, 1.4vw, 18px) !important;
+    align-items: center !important;
+  }
+
+  .community-v2-heading-row .community-v2-page-title {
+    height: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+
+  .community-v2-heading-row .community-v2-title {
+    font-size: clamp(30px, 5vw, 58px) !important;
+    letter-spacing: .1em !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .community-v2-join-banner-top {
+    grid-column: 3 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 46px !important;
+    padding: 6px 9px !important;
+    gap: 7px !important;
+  }
+
+  .community-v2-join-mark { font-size: 21px !important; }
+  .community-v2-join-copy strong { font-size: 10px !important; }
+  .community-v2-join-copy small { font-size: 8px !important; line-height: 1.15 !important; }
+  .community-v2-join-arrow { font-size: 18px !important; }
+
+  .community-v2-layout {
+    height: auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(175px, 26%) minmax(0, 1fr) !important;
+    gap: clamp(12px, 1.8vw, 22px) !important;
+    align-items: start !important;
+  }
+
+  .community-v2-sidebar {
+    height: auto !important;
+    min-height: 0 !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-quote-card {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1.35 / 1 !important;
+    padding: 13px 12px 30px !important;
+    gap: 6px !important;
+  }
+
+  .community-v2-quote-card .community-v2-quote-kicker {
+    font-size: 8px !important;
+  }
+
+  .community-v2-quote-card-text {
+    font-size: clamp(14px, 2.5vh, 19px) !important;
+    line-height: 1.15 !important;
+  }
+
+  .community-v2-quote-card-author,
+  .community-v2-quote-card-book {
+    font-size: 8px !important;
+  }
+
+  .community-v2-quote-card .community-v2-quote-heart {
+    width: 27px !important;
+    height: 27px !important;
+    right: 7px !important;
+    bottom: 6px !important;
+    font-size: 18px !important;
+  }
+
+  .community-v2-news {
+    width: 100% !important;
+    height: 190px !important;
+    min-height: 0 !important;
+    max-height: 190px !important;
+    flex: 0 0 190px !important;
+    padding: 9px 9px 8px !important;
+    border-radius: 18px !important;
+  }
+
+  .community-v2-news-heading {
+    font-size: 11px !important;
+    margin: 0 0 5px 3px !important;
+  }
+
+  .community-v2-news-window {
+    min-height: 0 !important;
+    overflow: hidden !important;
+    mask-image: linear-gradient(transparent, #000 3%, #000 97%, transparent) !important;
+    -webkit-mask-image: linear-gradient(transparent, #000 3%, #000 97%, transparent) !important;
+  }
+
+  .community-v2-news-track {
+    animation: communityNewsScroll 34s linear infinite !important;
+  }
+
+  .community-v2-news-item {
+    min-height: 84px !important;
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    gap: 6px !important;
+    padding: 5px 5px 7px 0 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .community-v2-news-image { min-height: 58px !important; }
+  .community-v2-news-copy h3 { font-size: 11px !important; margin: 4px 0 2px !important; }
+  .community-v2-news-copy p { font-size: 8px !important; line-height: 1.12 !important; }
+  .community-v2-news-action { font-size: 7px !important; margin-top: 3px !important; }
+  .community-v2-all-news { margin-top: 6px !important; padding: 7px 8px !important; font-size: 8px !important; }
+
+  .community-v2-main {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-hero {
+    display: none !important;
+  }
+
+  .community-v2-panels {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    grid-auto-rows: auto !important;
+    align-content: start !important;
+    align-items: start !important;
+    justify-items: center !important;
+    gap: clamp(12px, 2vw, 22px) !important;
+    padding: 4px 0 22px !important;
+  }
+
+  .community-v2-panel {
+    width: min(100%, 22vw, 260px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: clamp(12px, 1.5vw, 19px) !important;
+    justify-self: center !important;
+    align-self: start !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-panel-icon {
+    width: clamp(28px, 3.4vw, 42px) !important;
+    height: clamp(28px, 3.4vw, 42px) !important;
+    margin-bottom: 5px !important;
+  }
+
+  .community-v2-panel h2 {
+    font-size: clamp(23px, 2.6vw, 34px) !important;
+    line-height: 1.02 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .community-v2-panel p {
+    max-width: 95% !important;
+    font-size: clamp(10px, 1.45vw, 13px) !important;
+    line-height: 1.2 !important;
+  }
+
+  .community-v2-panel-arrow {
+    margin-top: 6px !important;
+    font-size: 22px !important;
+  }
+
+  .community-v2-panel-status {
+    margin-top: 7px !important;
+    font-size: 7px !important;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-heading-row {
+    grid-template-columns: minmax(0, 22%) minmax(0, 1fr) minmax(120px, 27%) !important;
+  }
+
+  .community-v2-layout {
+    grid-template-columns: minmax(145px, 29%) minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .community-v2-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .community-v2-panel {
+    width: min(100%, 31vw, 210px) !important;
+  }
+
+  .community-v2-panel h2 {
+    font-size: clamp(20px, 3.1vw, 28px) !important;
+  }
+
+  .community-v2-panel p {
+    font-size: clamp(9px, 1.8vw, 11px) !important;
+  }
+}
+
+
+/* =========================================================
+   KOMUNITA – DOLADĚNÍ HLAVIČKY A PŘEKRYTÍ LEVÉHO PANELU
+========================================================= */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  /* Citát se vytáhne nahoru k úrovni titulku KOMUNITA. */
+  .community-v2-sidebar {
+    position: relative !important;
+    gap: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .community-v2-quote-card {
+    position: relative !important;
+    z-index: 5 !important;
+    margin-top: -72px !important;
+    width: 100% !important;
+    aspect-ratio: 1.42 / 1 !important;
+    padding: 12px 12px 28px !important;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.55),
+      0 7px 22px rgba(103,91,72,.12),
+      inset 0 0 22px rgba(255,255,255,.5) !important;
+  }
+
+  /* Novinky vizuálně zajíždějí pod spodní okraj citátu. */
+  .community-v2-news {
+    position: relative !important;
+    z-index: 2 !important;
+    margin-top: -22px !important;
+    padding-top: 30px !important;
+    min-height: 190px !important;
+    height: 190px !important;
+    max-height: 190px !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-news-heading {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  /* Přihlášení posuneme o kousek doprava, aby mělo odstup od titulku. */
+  .community-v2-join-banner-top {
+    transform: translateX(clamp(5px, 1.1vw, 14px)) !important;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-quote-card {
+    margin-top: -72px !important;
+  }
+
+  .community-v2-news {
+    margin-top: -18px !important;
+    padding-top: 27px !important;
+  }
+
+  .community-v2-join-banner-top {
+    transform: translateX(5px) !important;
+  }
+}
+
+
+/* =========================================================
+   KOMUNITA – VYŠŠÍ CITÁT A DELŠÍ OKNO NOVINEK
+========================================================= */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-quote-card {
+    height: auto !important;
+    min-height: clamp(235px, 42svh, 300px) !important;
+    aspect-ratio: auto !important;
+    padding: 14px 14px 34px !important;
+    justify-content: flex-start !important;
+  }
+
+  .community-v2-quote-card-link {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+  }
+
+  .community-v2-quote-card-text {
+    display: block !important;
+    font-size: clamp(14px, 2.25vh, 18px) !important;
+    line-height: 1.18 !important;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+  }
+
+  .community-v2-quote-card-author,
+  .community-v2-quote-card-book {
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  .community-v2-news {
+    height: clamp(300px, 62svh, 440px) !important;
+    min-height: clamp(300px, 62svh, 440px) !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    padding-top: 30px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .community-v2-news-window {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-news-track {
+    height: max-content !important;
+    animation: communityNewsScroll 34s linear infinite !important;
+  }
+}
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-quote-card {
+    box-sizing: border-box !important;
+    height: 250px !important;
+    min-height: 250px !important;
+    max-height: 250px !important;
+    flex: 0 0 250px !important;
+    aspect-ratio: auto !important;
+    padding: 10px 12px 22px !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-quote-card-link {
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-news {
+    height: 330px !important;
+    min-height: 330px !important;
+  }
+}
+
+
+/* MOBIL NA ŠÍŘKU – větší kruhy, aby se text vešel celý.
+   Omezeno pouze na dotyková zařízení do 950 px; desktop zůstává beze změny. */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-v2-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    grid-auto-rows: auto !important;
+    justify-items: center !important;
+    align-items: start !important;
+    gap: 16px !important;
+    padding-bottom: 24px !important;
+  }
+
+  .community-v2-panel {
+    width: min(100%, 31vw, 260px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 18px !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-panel h2 {
+    font-size: clamp(24px, 3vw, 34px) !important;
+    line-height: 1.05 !important;
+    margin-bottom: 7px !important;
+  }
+
+  .community-v2-panel p {
+    max-width: 94% !important;
+    font-size: clamp(11px, 1.5vw, 14px) !important;
+    line-height: 1.22 !important;
+  }
+
+  .community-v2-panel-arrow {
+    margin-top: 7px !important;
+  }
+}
+
+
+/* =========================================================
+   KOMUNITA – FINÁLNÍ ROZLOŽENÍ MOBILU NA ŠÍŘKU
+   Tři kruhy vedle sebe, stránka scrolluje; citát je níže
+   u úrovně nadpisu a novinky lehce zasahují do jeho spodní části.
+   Desktopová pravidla se tímto blokem nemění.
+========================================================= */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .community-page-v2 {
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-bottom: 24px !important;
+  }
+
+  html:has(.community-page-v2),
+  body:has(.community-page-v2),
+  body:has(.community-page-v2) #root {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .community-v2-heading-row {
+    height: 72px !important;
+    min-height: 72px !important;
+    grid-template-columns: minmax(0, 25%) minmax(0, 1fr) minmax(135px, 25%) !important;
+    column-gap: clamp(8px, 1.4vw, 18px) !important;
+  }
+
+  .community-v2-layout {
+    height: auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(175px, 26%) minmax(0, 1fr) !important;
+    gap: clamp(12px, 1.8vw, 22px) !important;
+    align-items: start !important;
+  }
+
+  .community-v2-sidebar {
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Citát už se neposouvá nahoru pod horní lištu – začíná
+     až pod hlavičkou, přibližně v úrovni titulku KOMUNITA. */
+  .community-v2-quote-card {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 5 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 250px !important;
+    min-height: 250px !important;
+    max-height: 250px !important;
+    flex: 0 0 250px !important;
+    aspect-ratio: auto !important;
+    margin-top: -90px !important;
+    padding: 14px 13px 28px !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-quote-card-link {
+    min-height: 0 !important;
+    overflow: hidden !important;
+    gap: 7px !important;
+  }
+
+  .community-v2-quote-card-text {
+    display: block !important;
+    font-size: clamp(14px, 2.2vh, 18px) !important;
+    line-height: 1.18 !important;
+    overflow-wrap: anywhere !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+  }
+
+  .community-v2-quote-card-author,
+  .community-v2-quote-card-book {
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Novinky lehce vjíždějí přes spodní okraj citátu. */
+  .community-v2-news {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    height: 330px !important;
+    min-height: 330px !important;
+    max-height: none !important;
+    flex: 0 0 330px !important;
+    margin-top: -22px !important;
+    padding: 30px 9px 10px !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-news-window {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-main {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-hero {
+    display: none !important;
+  }
+
+  .community-v2-panels {
+    display: grid !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: auto !important;
+    grid-auto-rows: auto !important;
+    justify-items: center !important;
+    align-items: start !important;
+    align-content: start !important;
+    gap: clamp(10px, 1.5vw, 16px) !important;
+    padding: 4px 0 24px !important;
+  }
+
+  .community-v2-panel {
+    width: min(100%, 20vw, 220px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: clamp(9px, 1.2vw, 15px) !important;
+    justify-self: center !important;
+    align-self: start !important;
+    overflow: visible !important;
+  }
+
+  .community-v2-panel-icon {
+    width: clamp(25px, 3vw, 38px) !important;
+    height: clamp(25px, 3vw, 38px) !important;
+    margin-bottom: 4px !important;
+  }
+
+  .community-v2-panel h2 {
+    font-size: clamp(19px, 2.35vw, 29px) !important;
+    line-height: 1.02 !important;
+    margin: 0 0 5px !important;
+  }
+
+  .community-v2-panel p {
+    max-width: 96% !important;
+    font-size: clamp(9px, 1.25vw, 12px) !important;
+    line-height: 1.16 !important;
+  }
+
+  .community-v2-panel-arrow {
+    margin-top: 4px !important;
+    font-size: 20px !important;
+  }
+
+  .community-v2-panel-status {
+    margin-top: 5px !important;
+    font-size: 7px !important;
+  }
+}

@@ -1410,3 +1410,192 @@ filter: drop-shadow(0 0 5px rgba(166, 126, 65, .35));
         top: calc(100% + 34px);
     }
 }
+
+
+/* =========================================================
+   MOBIL NA ŠÍŘKU – KOMPAKTNÍ ROZLOŽENÍ AEIL
+   Desktopové rozložení zůstává beze změny.
+========================================================= */
+
+@media (max-width: 950px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+    .aeil-page {
+        min-height: 100svh;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .aeil-lace {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .aeil-back {
+        top: 12px;
+        left: 3%;
+    }
+
+    .aeil-back button {
+        font-size: 17px;
+    }
+
+    .aeil-hero {
+        display: grid;
+        grid-template-columns: 39% 61%;
+        align-items: center;
+        gap: 0;
+        width: 100%;
+        height: 61svh;
+        min-height: 0;
+        padding: 38px 3% 4px;
+        box-sizing: border-box;
+    }
+
+    .aeil-cover-area {
+        min-width: 0;
+        height: 100%;
+    }
+
+    .aeil-cover-wrapper {
+        width: min(230px, 26vw, 48svh);
+        max-width: 100%;
+    }
+
+    .aeil-intro {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        padding: 0 2% 0 0;
+        align-items: center;
+    }
+
+    .aeil-title {
+        top: 7px;
+    }
+
+    .aeil-title-image {
+        width: min(390px, 88%);
+        max-height: 105px;
+    }
+
+    .aeil-subtitle {
+        top: 10px;
+        font-size: clamp(16px, 2.4vw, 21px);
+    }
+
+    .aeil-line-wrapper {
+        height: 30px;
+        margin: 0 0 5px;
+    }
+
+    .aeil-line {
+        max-width: 68%;
+        max-height: 30px;
+    }
+
+    .aeil-description {
+        font-size: clamp(14px, 1.65vw, 17px);
+        line-height: 1.22;
+        text-align: center;
+    }
+
+    .aeil-description p {
+        margin-bottom: 1px;
+        text-align: center;
+    }
+
+    .aeil-read-button {
+        top: 0;
+        width: min(190px, 70%);
+        margin-top: 5px;
+    }
+
+    .aeil-start-read {
+        width: 100%;
+    }
+
+    .aeil-start-read-text {
+        font-size: clamp(14px, 1.8vw, 17px);
+        letter-spacing: 1.5px;
+    }
+
+    .aeil-panels {
+        height: 31svh;
+        min-height: 0;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: start;
+        gap: clamp(3px, 0.8vw, 9px);
+        padding: 2px 3% 28px;
+        box-sizing: border-box;
+    }
+
+    .aeil-panel-wrapper {
+        width: min(82px, 100%);
+        max-width: 100%;
+    }
+
+    .aeil-panel-label {
+        top: calc(100% + 5px);
+        width: 150%;
+        font-size: clamp(9px, 1.15vw, 11px);
+        letter-spacing: 1px;
+    }
+
+    .aeil-panel-wrapper .book-panel-access-lock {
+        width: 38px;
+        height: 38px;
+    }
+
+    .aeil-panel-wrapper .book-panel-access-lock svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .aeil-panel-wrapper .book-panel-access-note {
+        width: 180px;
+        max-width: 190%;
+        top: calc(100% + 27px);
+        padding: 5px 7px;
+    }
+
+    .aeil-panel-wrapper .book-panel-access-note strong {
+        font-size: 11px;
+    }
+
+    .aeil-panel-wrapper .book-panel-access-note span {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 700px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+    .aeil-hero {
+        display: grid;
+        grid-template-columns: 39% 61%;
+        flex-direction: initial;
+        gap: 0;
+        padding: 38px 3% 4px;
+    }
+
+    .aeil-cover-wrapper {
+        width: min(230px, 26vw, 48svh);
+    }
+
+    .aeil-intro {
+        width: 100%;
+        max-width: none;
+        padding: 0 2% 0 0;
+    }
+
+    .aeil-panels {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        padding: 2px 3% 28px;
+        column-gap: clamp(3px, 0.8vw, 9px);
+    }
+
+    .aeil-panel-wrapper {
+        width: min(82px, 100%);
+    }
+}

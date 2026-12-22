@@ -3283,3 +3283,123 @@ body:has(.soundtracks-page) {
   box-shadow: none !important;
   text-shadow: 0 0 5px rgba(255,255,255,.55) !important;
 }
+
+
+/* =========================================================
+   MOBIL NA ŠÍŘKU – PLAYLIST BEZ AUTOMATICKÉHO POHYBU
+   Na dotykovém zařízení se seznam posouvá pouze gestem uživatele.
+========================================================= */
+@media (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .soundtracks-page .soundtracks-layout {
+    display: grid !important;
+    grid-template-columns: minmax(190px, 28%) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: clamp(10px, 1.5vw, 20px) !important;
+  }
+
+  .soundtracks-page .soundtracks-playlist-column {
+    order: 0 !important;
+    position: relative !important;
+    top: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .soundtracks-page .soundtracks-main-column {
+    order: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list {
+    display: block !important;
+    position: relative !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    height: min(54svh, 300px) !important;
+    min-height: 100px !important;
+    max-height: min(54svh, 300px) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    scroll-behavior: auto !important;
+    scrollbar-width: thin !important;
+    -ms-overflow-style: auto !important;
+    animation: none !important;
+    transform: none !important;
+    padding: 0 5px 5px 0 !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list::-webkit-scrollbar {
+    display: block !important;
+    width: 4px !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list-track {
+    display: flex !important;
+    position: static !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    transform: none !important;
+    animation: none !important;
+    animation-name: none !important;
+    animation-play-state: paused !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list-group {
+    display: flex !important;
+    position: static !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list-group:nth-child(n + 2) {
+    display: none !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list .music-track-row {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    pointer-events: auto !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list:hover .soundtracks-floating-list-track,
+  .soundtracks-page .soundtracks-floating-list:focus-within .soundtracks-floating-list-track {
+    animation: none !important;
+    animation-play-state: paused !important;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .soundtracks-page .soundtracks-layout {
+    grid-template-columns: minmax(145px, 29%) minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .soundtracks-page .soundtracks-floating-list {
+    height: min(52svh, 270px) !important;
+    max-height: min(52svh, 270px) !important;
+  }
+}
