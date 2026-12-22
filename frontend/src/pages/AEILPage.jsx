@@ -67,6 +67,16 @@ export default function AeilPage() {
 
     const [gifActive, setGifActive] = useState(false);
     const [gifKey, setGifKey] = useState(0);
+    const [activeTouchPanel, setActiveTouchPanel] = useState(null);
+
+    const handlePanelTouchEnd = (key, event) => {
+        // První dotyk pouze aktivuje efekt (i u zamčeného panelu).
+        // U zamčeného panelu se navigace blokuje vždy.
+        if (panelDisabled(key) || activeTouchPanel !== key) {
+            event.preventDefault();
+            setActiveTouchPanel(key);
+        }
+    };
 
 
     const startGif = () => {
@@ -147,9 +157,14 @@ export default function AeilPage() {
                 <div className="aeil-cover-area">
 
                     <div
-                        className="aeil-cover-wrapper"
-                        onMouseEnter={startGif}
-                        onMouseLeave={stopGif}
+                        className={`aeil-cover-wrapper ${gifActive ? "is-active" : ""}`}
+                        onMouseEnter={() => {
+                            if (!window.matchMedia("(pointer: coarse)").matches) startGif();
+                        }}
+                        onMouseLeave={() => {
+                            if (!window.matchMedia("(pointer: coarse)").matches) stopGif();
+                        }}
+                        onTouchEnd={() => startGif()}
                     >
 
                         <div className="aeil-cover-circle">
@@ -306,7 +321,7 @@ export default function AeilPage() {
 
             <section className="aeil-panels">
                 {!isPanelHidden("characters") && (
-                    <Link to="/books/aeil/characters" className={`aeil-panel-wrapper ${isPanelLocked("characters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("characters")} onClick={(event) => { if (panelDisabled("characters")) event.preventDefault(); }}>
+                    <Link to="/books/aeil/characters" className={`aeil-panel-wrapper ${isPanelLocked("characters") ? "is-locked" : ""} ${activeTouchPanel === "characters" ? "is-active" : ""}`} aria-disabled={panelDisabled("characters")} onTouchEnd={(event) => handlePanelTouchEnd("characters", event)} onClick={(event) => { if (panelDisabled("characters")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={charactersImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -316,7 +331,7 @@ export default function AeilPage() {
                     </Link>
                 )}
                 {!isPanelHidden("chapters") && (
-                    <Link to="/books/aeil/chapters" className={`aeil-panel-wrapper ${isPanelLocked("chapters") ? "is-locked" : ""}`} aria-disabled={panelDisabled("chapters")} onClick={(event) => { if (panelDisabled("chapters")) event.preventDefault(); }}>
+                    <Link to="/books/aeil/chapters" className={`aeil-panel-wrapper ${isPanelLocked("chapters") ? "is-locked" : ""} ${activeTouchPanel === "chapters" ? "is-active" : ""}`} aria-disabled={panelDisabled("chapters")} onTouchEnd={(event) => handlePanelTouchEnd("chapters", event)} onClick={(event) => { if (panelDisabled("chapters")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={chaptersImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -326,7 +341,7 @@ export default function AeilPage() {
                     </Link>
                 )}
                 {!isPanelHidden("soundtrack") && (
-                    <Link to="/soundtracks/books?book=book%3A2" className={`aeil-panel-wrapper ${isPanelLocked("soundtrack") ? "is-locked" : ""}`} aria-disabled={panelDisabled("soundtrack")} onClick={(event) => { if (panelDisabled("soundtrack")) event.preventDefault(); }}>
+                    <Link to="/soundtracks/books?book=book%3A2" className={`aeil-panel-wrapper ${isPanelLocked("soundtrack") ? "is-locked" : ""} ${activeTouchPanel === "soundtrack" ? "is-active" : ""}`} aria-disabled={panelDisabled("soundtrack")} onTouchEnd={(event) => handlePanelTouchEnd("soundtrack", event)} onClick={(event) => { if (panelDisabled("soundtrack")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={soundtrackImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -336,7 +351,7 @@ export default function AeilPage() {
                     </Link>
                 )}
                 {!isPanelHidden("videos") && (
-                    <div  className={`aeil-panel-wrapper ${isPanelLocked("videos") ? "is-locked" : ""}`}>
+                    <div  className={`aeil-panel-wrapper ${isPanelLocked("videos") ? "is-locked" : ""} ${activeTouchPanel === "videos" ? "is-active" : ""}`} onTouchEnd={(event) => { if (!panelDisabled("videos")) setActiveTouchPanel("videos"); else event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={videoImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -346,7 +361,7 @@ export default function AeilPage() {
                     </div>
                 )}
                 {!isPanelHidden("map") && (
-                    <Link to="/books/aeil/map" className={`aeil-panel-wrapper ${isPanelLocked("map") ? "is-locked" : ""}`} aria-disabled={panelDisabled("map")} onClick={(event) => { if (panelDisabled("map")) event.preventDefault(); }}>
+                    <Link to="/books/aeil/map" className={`aeil-panel-wrapper ${isPanelLocked("map") ? "is-locked" : ""} ${activeTouchPanel === "map" ? "is-active" : ""}`} aria-disabled={panelDisabled("map")} onTouchEnd={(event) => handlePanelTouchEnd("map", event)} onClick={(event) => { if (panelDisabled("map")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={mapsImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -356,7 +371,7 @@ export default function AeilPage() {
                     </Link>
                 )}
                 {!isPanelHidden("dictionary") && (
-                    <Link to="/books/aeil/word" className={`aeil-panel-wrapper ${isPanelLocked("dictionary") ? "is-locked" : ""}`} aria-disabled={panelDisabled("dictionary")} onClick={(event) => { if (panelDisabled("dictionary")) event.preventDefault(); }}>
+                    <Link to="/books/aeil/word" className={`aeil-panel-wrapper ${isPanelLocked("dictionary") ? "is-locked" : ""} ${activeTouchPanel === "dictionary" ? "is-active" : ""}`} aria-disabled={panelDisabled("dictionary")} onTouchEnd={(event) => handlePanelTouchEnd("dictionary", event)} onClick={(event) => { if (panelDisabled("dictionary")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={wordsImage} alt="" className="aeil-panel-image" />
                         </div>
@@ -366,7 +381,7 @@ export default function AeilPage() {
                     </Link>
                 )}
                 {!isPanelHidden("races") && (
-                    <Link to="/books/aeil/races" className={`aeil-panel-wrapper ${isPanelLocked("races") ? "is-locked" : ""}`} aria-disabled={panelDisabled("races")} onClick={(event) => { if (panelDisabled("races")) event.preventDefault(); }}>
+                    <Link to="/books/aeil/races" className={`aeil-panel-wrapper ${isPanelLocked("races") ? "is-locked" : ""} ${activeTouchPanel === "races" ? "is-active" : ""}`} aria-disabled={panelDisabled("races")} onTouchEnd={(event) => handlePanelTouchEnd("races", event)} onClick={(event) => { if (panelDisabled("races")) event.preventDefault(); }}>
                         <div className="aeil-panel">
                             <img src={aeilEntityImage} alt="" className="aeil-panel-image" />
                         </div>

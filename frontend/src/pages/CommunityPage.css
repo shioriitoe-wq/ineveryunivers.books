@@ -1021,11 +1021,12 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
 
 /* =========================================================
    DOPLNĚNÁ MOBILNÍ VERZE NA ŠÍŘKU – desktop zachován beze změn
-========================================================= */
+
    KOMUNITA – MOBIL NA ŠÍŘKU
    Větší kruhové panely + přirozený scroll celé stránky.
    Novinky v levém panelu si ponechávají vlastní scroller.
 ========================================================= */
+
 @media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
   .community-page-v2 {
     height: auto !important;

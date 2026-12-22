@@ -595,3 +595,39 @@
     }
 
 }
+
+
+/* =========================================================
+   MOBIL NA ŠÍŘKU – SVITEK MUSÍ VYPLNIT CELÝ PODKLAD
+   Tato podmínka pokrývá i telefony/tablety s šířkou nad 650 px
+   (např. landscape viewport kolem 775 × 340 px).
+========================================================= */
+@media (max-width: 1000px) and (max-height: 600px) and (orientation: landscape) {
+    .aeil-map-scroll {
+        width: 96vw;
+        height: 88vh;
+        max-width: none;
+        max-height: 88vh;
+    }
+
+    .aeil-map-location-image {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill !important;
+        object-position: center center;
+    }
+
+    .aeil-map-image-text {
+        top: 10%;
+        right: 7%;
+        bottom: 8%;
+        left: 55%;
+        padding: 12px 14px;
+    }
+
+    .aeil-map-image-text p {
+        font-size: clamp(12px, 2.1vh, 16px);
+        line-height: 1.35;
+    }
+}
