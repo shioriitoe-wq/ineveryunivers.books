@@ -221,7 +221,9 @@ function CommunityPage() {
                 <p>{panel.description}</p>
                 {panel.inactive ? <span className="community-v2-panel-status">PŘIPRAVUJEME</span> : <span className="community-v2-panel-arrow">→</span>}
               </>;
-              return panel.icon === "fans" ? (
+              return panel.icon === "comments" ? (
+                <Link to="/community/hvezdny-sum" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
+              ) : panel.icon === "fans" ? (
                 <Link to="/community/fans" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
               ) : panel.icon === "updates" ? (
                 <Link to="/community/newsletter" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
