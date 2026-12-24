@@ -28,6 +28,8 @@ from routes.surveys import surveys_bp
 from routes.site_settings import site_settings_bp
 from routes.access_control import access_control_bp
 from routes.badge_discovery import badge_discovery_bp
+from routes.hvezdny_sum import hvezdny_sum_bp
+from routes.hvezdny_sum_chat import hvezdny_sum_chat_bp
 from routes.authorization import has_permission, user_roles
 from services.site_settings_service import (
     get_runtime_site_settings, get_section_runtime_setting, is_feature_enabled,
@@ -223,6 +225,7 @@ def protect_api_mutations_by_permission():
             or request.path.startswith("/api/notifications")
             or request.path.startswith("/api/comments")
             or request.path.startswith("/api/moderation/private-message-reports")
+            or request.path.startswith("/api/community/hvezdny-sum/chat")
             or is_public_survey_response):
 
         # Survey-specific access is checked inside routes/surveys.py.
@@ -296,6 +299,8 @@ app.register_blueprint(surveys_bp)
 app.register_blueprint(site_settings_bp)
 app.register_blueprint(access_control_bp)
 app.register_blueprint(badge_discovery_bp)
+app.register_blueprint(hvezdny_sum_bp)
+app.register_blueprint(hvezdny_sum_chat_bp)
 
 
 @app.route("/")

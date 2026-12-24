@@ -24,6 +24,19 @@ class _CommentSanitizer(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
+        if tag == "img":
+            attributes = dict(attrs)
+            emoji_id = attributes.get("data-iu-emoji") or re.search(
+                r"/emoji/(4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-7]|9[2-9]|10[0-9])\\.webp(?:$|[?#])",
+                attributes.get("src") or "",
+            )
+            if isinstance(emoji_id, re.Match):
+                emoji_id = emoji_id.group(1)
+            if emoji_id and re.fullmatch(r"(?:4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-7]|9[2-9]|10[0-9])", str(emoji_id)):
+                token = f":iu_{emoji_id}:"
+                self.output.append(escape(token))
+                self.plain_text.append(token)
+            return
         if tag not in self.ALLOWED_TAGS:
             return
         if tag == "br":
@@ -131,6 +144,9 @@ def _book_is_accessible(cursor, book_id, user_id):
 
 
 def _resource_is_accessible(cursor, resource_type, resource_id, user_id):
+    if resource_type == "community_thread":
+        cursor.execute("SELECT id FROM hvezdny_sum_threads WHERE id = ? AND status = 'published'", (resource_id,))
+        return bool(cursor.fetchone())
     if resource_type == "chapter":
         return _chapter_is_accessible(cursor, resource_id, user_id)
     if resource_type == "book":
@@ -247,7 +263,7 @@ def _comment_and_resource(cursor, comment_id, user_id):
     comment = cursor.fetchone()
     if not comment or comment["resource_type"] not in {
         "chapter", "book", "track", "books_home", "soundtrack_home", "character", "vespera_character",
-        "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article"
+        "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article", "community_thread"
     }:
         return None
     if not _resource_is_accessible(
@@ -255,6 +271,26 @@ def _comment_and_resource(cursor, comment_id, user_id):
     ):
         return None
     return comment
+
+
+@comments_bp.get("/api/comments/community-thread/<int:thread_id>")
+@require_user
+def list_community_thread_comments(thread_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _resource_is_accessible(cursor, "community_thread", thread_id, request.user_id):
+            return jsonify({"message": "Toto téma není dostupné."}), 404
+        comments = _comment_payloads(cursor, "community_thread", thread_id, request.user_id)
+        return jsonify({"comments": comments, "count": len(comments)})
+    finally:
+        connection.close()
+
+
+@comments_bp.post("/api/comments/community-thread/<int:thread_id>")
+@require_user
+def create_community_thread_comment(thread_id):
+    return _create_resource_comment("community_thread", thread_id)
 
 
 @comments_bp.get("/api/comments/chapter/<int:chapter_id>")

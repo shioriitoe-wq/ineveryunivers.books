@@ -2574,3 +2574,333 @@
     margin: 8px 14px 0;
   }
 }
+
+
+/* HVEZDNY SUM – komentare v barevnosti aktualni oblohy */
+.hvezdny-sum-page .hs-inline-thread-comments {
+  --hs-comment-text:#e8eefb;
+  --hs-comment-muted:#aebdd5;
+  --hs-comment-line:rgba(190,211,245,.25);
+  --hs-comment-panel:rgba(17,31,56,.74);
+  --hs-comment-bubble:rgba(55,75,111,.56);
+  --hs-comment-field:rgba(23,39,66,.94);
+  --hs-comment-accent:#c7d9f7;
+  width:100%;
+  margin:22px 0 0;
+  padding:22px 24px 24px;
+  box-sizing:border-box;
+  border:1px solid var(--hs-comment-line);
+  border-radius:20px;
+  color:var(--hs-comment-text);
+  background:linear-gradient(135deg,rgba(18,34,61,.84),rgba(39,54,83,.78) 55%,rgba(55,70,100,.72));
+  box-shadow:inset 0 1px rgba(235,243,255,.08),0 12px 34px rgba(5,13,31,.18),0 0 26px rgba(154,188,238,.07);
+  backdrop-filter:blur(16px) saturate(120%);
+  -webkit-backdrop-filter:blur(16px) saturate(120%);
+}
+.hvezdny-sum-page .hs-inline-thread-heading {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:0 0 15px;margin:0 0 14px;border-bottom:1px solid var(--hs-comment-line);
+}
+.hvezdny-sum-page .hs-inline-thread-heading .hs-eyebrow {
+  color:var(--hs-comment-muted);font:600 10px/1.2 "Cormorant Garamond",serif;letter-spacing:2px;
+}
+.hvezdny-sum-page .hs-inline-thread-heading h3 {
+  margin:5px 0 0;color:var(--hs-comment-text);
+  font:500 30px/1.1 "Biro Script Plus","Segoe Print",cursive;
+  text-shadow:0 0 16px rgba(188,214,255,.18);
+}
+.hvezdny-sum-page .hs-inline-thread-count {
+  min-width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--hs-comment-line);background:rgba(180,205,245,.08);
+  color:var(--hs-comment-text);font:500 14px "Cormorant Garamond",serif;
+}
+.hvezdny-sum-page .hs-inline-thread-messenger {
+  display:flex;flex-direction:column;gap:14px;min-height:290px;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.hvezdny-sum-page .hs-inline-thread-list {
+  flex:1 1 auto;min-height:120px;max-height:430px;overflow-y:auto;
+  padding:4px 5px 12px;background:transparent!important;
+  scrollbar-width:thin;scrollbar-color:rgba(183,207,244,.48) transparent;
+}
+.hvezdny-sum-page .hs-inline-thread-list::-webkit-scrollbar { width:7px; }
+.hvezdny-sum-page .hs-inline-thread-list::-webkit-scrollbar-thumb { background:rgba(183,207,244,.38);border-radius:8px; }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment { gap:10px; }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-main {
+  background:var(--hs-comment-bubble);border:1px solid var(--hs-comment-line);
+  border-radius:5px 15px 15px 15px;box-shadow:0 4px 16px rgba(4,12,29,.10);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-meta strong,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-body { color:var(--hs-comment-text); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-edited,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-action-link { color:var(--hs-comment-muted); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-avatar { border-color:rgba(190,211,245,.55); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-avatar-fallback { background:rgba(180,205,245,.14);color:var(--hs-comment-text); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-reply { border-left-color:rgba(190,211,245,.42); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-reaction {
+  color:var(--hs-comment-text);border-color:var(--hs-comment-line)!important;background:rgba(180,205,245,.10);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-reaction.is-active { background:rgba(180,205,245,.22);border-color:var(--hs-comment-accent)!important; }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-reaction span { color:var(--hs-comment-muted); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-editor {
+  flex:0 0 auto;padding:13px 15px 14px;border:1px solid var(--hs-comment-line);
+  border-radius:16px;background:rgba(14,28,51,.55);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-toolbar { gap:7px;margin-bottom:8px; }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-toolbar>button,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-editor-emoji-wrap>button,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-color-control {
+  width:36px;height:34px;border-radius:10px;border:1px solid var(--hs-comment-line);
+  background:rgba(180,205,245,.09);color:var(--hs-comment-text);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-richtext {
+  min-height:110px;max-height:220px;padding:13px 15px;
+  border:1px solid rgba(190,211,245,.35);border-radius:13px;
+  background:var(--hs-comment-field);color:var(--hs-comment-text);
+  font:16px/1.5 "Cormorant Garamond",serif;
+  box-shadow:inset 0 2px 10px rgba(3,10,25,.14);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-richtext:focus {
+  border-color:rgba(202,222,255,.78);box-shadow:0 0 0 3px rgba(170,199,244,.10);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-richtext:empty::before { color:rgba(207,220,241,.48); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-composer-footer { margin-top:10px; }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-composer-footer small { color:var(--hs-comment-muted); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-composer-footer button,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-reply-form button,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-editbox button {
+  border:1px solid rgba(195,216,248,.48);border-radius:24px;
+  background:linear-gradient(120deg,rgba(169,196,239,.18),rgba(210,222,246,.13));
+  color:var(--hs-comment-text);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-empty,
+.hvezdny-sum-page .hs-inline-thread-comments .soundtracks-track-messenger-status { color:var(--hs-comment-muted); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-empty p { color:var(--hs-comment-text); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-empty small { color:var(--hs-comment-muted); }
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-emoji-picker,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-editor-emoji {
+  border-color:var(--hs-comment-line);background:rgba(22,39,67,.98);
+}
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-emoji-picker button,
+.hvezdny-sum-page .hs-inline-thread-comments .iu-comment-editor-emoji button { color:var(--hs-comment-text); }
+
+/* Denni rezim – kremove sklo s ruzovo-fialovo-modrym nadechem. */
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments {
+  --hs-comment-text:#55495e;
+  --hs-comment-muted:#88798e;
+  --hs-comment-line:rgba(173,145,177,.32);
+  --hs-comment-panel:rgba(255,249,247,.72);
+  --hs-comment-bubble:rgba(255,255,255,.57);
+  --hs-comment-field:rgba(255,252,250,.94);
+  --hs-comment-accent:#b58ab7;
+  background:linear-gradient(125deg,rgba(255,239,231,.80),rgba(243,230,250,.78) 52%,rgba(224,239,251,.78));
+  box-shadow:inset 0 1px rgba(255,255,255,.78),0 12px 34px rgba(130,105,143,.10),0 0 28px rgba(208,170,215,.12);
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-heading h3 { text-shadow:0 0 14px rgba(197,157,205,.22); }
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-main { box-shadow:0 4px 15px rgba(130,105,143,.07); }
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor { background:rgba(255,250,249,.58); }
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-toolbar>button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor-emoji-wrap>button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-color-control {
+  color:#68596e;background:rgba(255,255,255,.58);border-color:rgba(173,145,177,.42);
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-richtext {
+  color:#55495e;border-color:rgba(173,145,177,.45);caret-color:#a477a8;
+  box-shadow:inset 0 2px 10px rgba(155,126,161,.06);
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-richtext:empty::before { color:rgba(104,88,111,.48); }
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-composer-footer button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reply-form button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editbox button {
+  color:#65556e;border-color:rgba(174,142,177,.52);
+  background:linear-gradient(120deg,rgba(245,211,222,.70),rgba(221,214,246,.70),rgba(211,231,247,.72));
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-emoji-picker,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor-emoji { background:rgba(255,250,250,.98); }
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-emoji-picker button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor-emoji button { color:#65556e; }
+
+@media(max-width:700px) {
+  .hvezdny-sum-page .hs-inline-thread-comments { padding:16px 13px 15px;border-radius:15px; }
+  .hvezdny-sum-page .hs-inline-thread-heading h3 { font-size:25px; }
+  .hvezdny-sum-page .hs-inline-thread-messenger { min-height:240px; }
+  .hvezdny-sum-page .hs-inline-thread-list { max-height:360px; }
+}
+
+
+/* HVEZDNY SUM – nova barevnost POUZE TEXTU (pozadi zustava beze zmeny). */
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments {
+  --hs-comment-text:#69518d;
+  --hs-comment-muted:#927fa6;
+  --hs-comment-accent:#a98bc8;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-meta strong,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-empty p,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-richtext {
+  color:#69518d !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-edited,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-composer-footer small,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-empty small {
+  color:#a183bd !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-toolbar button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editor-emoji-wrap button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-color-control,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-composer-footer button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reply-form button,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-editbox button {
+  color:#a18438 !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-richtext:empty::before {
+  color:rgba(105,81,141,.48) !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction span {
+  color:#8469a5 !important;
+}
+
+/* Noc: stribrne a azurove pismo, bez zasahu do modreho gradientu panelu. */
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments {
+  --hs-comment-text:#d8e8f4;
+  --hs-comment-muted:#9fbdd0;
+  --hs-comment-accent:#9edcf0;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-meta strong,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-empty p,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-editor,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-richtext {
+  color:#d8e8f4 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-edited,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-composer-footer small,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-empty small {
+  color:#9fc8dc !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-toolbar button,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-editor-emoji-wrap button,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-color-control,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-composer-footer button,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reply-form button,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-editbox button {
+  color:#b9e8f4 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-richtext:empty::before {
+  color:rgba(216,232,244,.48) !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction span {
+  color:#b7ddec !important;
+}
+
+
+/* FINAL OVERRIDE: posted comments (not only the composer) use Hvezdny Sum colors.
+   Keep every existing bubble/panel background and gradient unchanged. */
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-main,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-main *:not(img):not(svg) {
+  color:#70528f !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-meta strong,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body *,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body [style*="color"] {
+  color:#70528f !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-edited {
+  color:#9a83b1 !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-action-link:hover {
+  color:#b18b32 !important;
+  text-shadow:0 0 7px rgba(221,190,103,.18) !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction * {
+  color:#a183b7 !important;
+}
+
+/* Night: silver-cyan typography for already published messages and controls. */
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-main,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-main *:not(img):not(svg) {
+  color:#dceaf2 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-meta strong,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body *,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body [style*="color"] {
+  color:#dceaf2 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-edited {
+  color:#a9c8d8 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-action-link:hover {
+  color:#a9dce9 !important;
+  text-shadow:0 0 8px rgba(129,207,226,.20) !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction * {
+  color:#b9dce9 !important;
+}
+
+
+/* FIX: stored rich-text colors are rendered as inline WebkitTextFillColor.
+   Force theme text colors over stored turquoise/orange formatting. */
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-main,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-main *,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-body * {
+  color:#70528f !important;
+  -webkit-text-fill-color:#70528f !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-edited {
+  color:#9a83b1 !important;
+  -webkit-text-fill-color:#9a83b1 !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-action-link *,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-actions button {
+  color:#b18b32 !important;
+  -webkit-text-fill-color:#b18b32 !important;
+}
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-day .hs-inline-thread-comments .iu-comment-reaction * {
+  color:#9a7ab4 !important;
+  -webkit-text-fill-color:#9a7ab4 !important;
+}
+
+/* Night mode: silver-cyan overrides the saved rich-text colors as well. */
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-main,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-main *,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-body * {
+  color:#dceaf2 !important;
+  -webkit-text-fill-color:#dceaf2 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-meta time,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-edited {
+  color:#a9c8d8 !important;
+  -webkit-text-fill-color:#a9c8d8 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-action-link,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-action-link *,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-actions button {
+  color:#a9dce9 !important;
+  -webkit-text-fill-color:#a9dce9 !important;
+}
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction,
+.hvezdny-sum-page.hs-night .hs-inline-thread-comments .iu-comment-reaction * {
+  color:#b9dce9 !important;
+  -webkit-text-fill-color:#b9dce9 !important;
+}

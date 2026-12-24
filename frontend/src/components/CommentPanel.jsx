@@ -463,6 +463,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
       return `/comments/newsletter-article/${Number(targetId)}`;
     }
     if (!Number.isInteger(Number(targetId)) || Number(targetId) <= 0) return "";
+    if (targetType === "community_thread") return `/comments/community-thread/${Number(targetId)}`;
     if (targetType === "chapter") return `/comments/chapter/${Number(targetId)}`;
     if (targetType === "book") return `/comments/book/${Number(targetId)}`;
     if (targetType === "track") return `/comments/track/${Number(targetId)}`;
@@ -494,8 +495,19 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
   }, [endpoint, token]);
 
   useEffect(() => {
-    loadComments();
-  }, [loadComments]);
+    setComments([]);
+    setDraft("");
+    setReplyDraft("");
+    setReplyingTo(null);
+    loadedEndpointRef.current = null;
+    loadComments({ force: true });
+  }, [endpoint, loadComments]);
+
+  useEffect(() => {
+    if (presentation !== "inline-thread" || !endpoint || !token) return undefined;
+    const timer = window.setInterval(() => loadComments({ silent: true, force: true }), 12000);
+    return () => window.clearInterval(timer);
+  }, [presentation, endpoint, token, loadComments]);
 
   const groupedComments = useMemo(() => {
     const roots = comments.filter((item) => item.parent_id === null);
@@ -637,6 +649,35 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
   }
 
   if (!token || !endpoint) return null;
+
+  if (presentation === "inline-thread") {
+    return (
+      <section className="hs-inline-thread-comments" aria-label={`Komentáře k tématu ${title || targetId}`}>
+        <div className="hs-inline-thread-heading">
+          <div><span className="hs-eyebrow">KOMUNITNÍ DISKUZE</span><h3>Komentáře</h3></div>
+          <span className="hs-inline-thread-count">{comments.length}</span>
+        </div>
+        <div className="soundtracks-track-messenger hs-inline-thread-messenger">
+          <div className="soundtracks-track-messenger-list hs-inline-thread-list" aria-live="polite">
+            {loading ? (
+              <p className="soundtracks-track-messenger-status">Načítám konverzaci…</p>
+            ) : groupedComments.length === 0 ? (
+              <div className="soundtracks-track-messenger-empty">
+                <span>✧</span><strong>Zatím tu nikdo nic nenapsal.</strong><small>Začni konverzaci k tomuto tématu.</small>
+              </div>
+            ) : groupedComments.map((root) => (
+              <div className="iu-comment-thread" key={root.id}>
+                {renderComment(root)}
+                {root.replies.map((reply) => renderComment(reply, true))}
+              </div>
+            ))}
+          </div>
+          {error && <p className="soundtracks-track-messenger-error" role="alert">{error}</p>}
+          <CommentEditor value={draft} onChange={setDraft} placeholder="Napiš komentář…" submitLabel="Odeslat" submitting={submitting} onSubmit={() => submitComment()}/>
+        </div>
+      </section>
+    );
+  }
 
   if (presentation === "inline-messenger") {
     return (

@@ -39,6 +39,7 @@ function safeUrl(raw, image = false) {
 }
 
 
+
 export default function RichTextEditor({ value = "", onChange, placeholder = "Začni psát…", minHeight = 430, className = "", ariaLabel = "Textový editor" }) {
   const editorRef = useRef(null);
   const editorShellRef = useRef(null);
@@ -728,6 +729,22 @@ console.log("SELECTION:", window.getSelection()?.toString());
     });
   };
 
+  const addUnicodeEmoji = (emoji) => {
+    if (!restoreSelection()) editorRef.current?.focus();
+    const editor = editorRef.current;
+    const selection = window.getSelection();
+    if (!editor || !selection || !selection.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    if (!editor.contains(range.commonAncestorContainer)) return;
+    range.deleteContents();
+    const text = document.createTextNode(emoji);
+    range.insertNode(text);
+    range.setStartAfter(text); range.collapse(true);
+    selection.removeAllRanges(); selection.addRange(range);
+    savedRangeRef.current = range.cloneRange();
+    emitChange(); setEmojiOpen(false);
+  };
+
   const addCustomEmoji = (id) => {
     if (!restoreSelection()) editorRef.current?.focus();
     const editor = editorRef.current;
@@ -817,7 +834,7 @@ console.log("SELECTION:", window.getSelection()?.toString());
         <div className="rich-text-editor__emoji-wrap">
           <button type="button" title="Vložit emoji" aria-label="Vložit emoji" onMouseDown={keepSelection} onClick={() => { saveSelection(); setEmojiOpen((open) => !open); }}>☺ Emoji</button>
           {emojiOpen && <div className="rich-text-editor__emoji-picker" aria-label="Emoji z komentářů">
-            {[...Array.from({ length: 48 }, (_, i) => i + 40), ...Array.from({ length: 18 }, (_, i) => i + 92)].map((id) => <button type="button" key={id} title={`Emoji ${id}`} onMouseDown={keepSelection} onClick={() => addCustomEmoji(id)}><img src={`/emoji/${id}.webp`} alt={`:iu_${id}:`} /></button>)}
+            {[...Array.from({ length: 48 }, (_, i) => i + 40), ...Array.from({ length: 18 }, (_, i) => i + 92)].map((id) => <button type="button" key={id} title={`Vlastní emoji ${id}`} onMouseDown={keepSelection} onClick={() => addCustomEmoji(id)}><img src={`/emoji/${id}.webp`} alt={`:iu_${id}:`} /></button>)}
           </div>}
         </div>
         <span className="rich-text-editor__hint">Rohy mění velikost, boční úchyty upravují ořez.</span>
