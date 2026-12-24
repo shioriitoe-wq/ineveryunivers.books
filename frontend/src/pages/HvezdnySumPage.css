@@ -809,3 +809,633 @@
   }
 }
 
+
+/* Functional discussion thread cards */
+.hs-thread-list { display: grid; gap: 14px; padding: 8px 0 18px; }
+.hs-thread-card { position: relative; padding: 20px 22px; border: 1px solid rgba(176, 143, 112, .34); border-radius: 17px; background: rgba(255, 250, 239, .72); box-shadow: 0 8px 24px rgba(67, 45, 59, .08); color: #493d3a; }
+.hs-night .hs-thread-card { background: rgba(17, 27, 49, .72); border-color: rgba(194, 205, 231, .23); color: #edf0fa; }
+.hs-thread-card.is-pinned { border-color: rgba(190, 151, 77, .72); }
+.hs-thread-card-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .78rem; opacity: .8; }
+.hs-thread-card-top time { margin-left: auto; }
+.hs-thread-category, .hs-thread-pinned { padding: 4px 9px; border-radius: 99px; background: rgba(183, 142, 106, .14); }
+.hs-thread-pinned { background: rgba(190, 151, 77, .2); }
+.hs-thread-card h3 { margin: 12px 0 6px; font-family: inherit; font-size: 1.22rem; color: inherit; }
+.hs-thread-meta { display: flex; gap: 8px; align-items: center; font-size: .84rem; opacity: .72; }
+.hs-thread-body { margin: 12px 0 0; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9.8em; overflow: hidden; }
+.hs-form-error { color: #a52e45; margin: 12px 0 0; font-size: .9rem; }
+.hs-night .hs-form-error { color: #ffb6c4; }
+
+
+/* Hvězdný šum – živější atmosféra, vrstvy oblohy a témata */
+.hs-atmosphere::before,
+.hs-atmosphere::after { content:""; position:absolute; pointer-events:none; inset:-8%; }
+.hs-night .hs-atmosphere::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.95) 50%,transparent 100%),
+    radial-gradient(2px 2px at 28% 62%,rgba(218,231,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 49% 31%,rgba(255,255,255,.9) 50%,transparent 100%),
+    radial-gradient(2px 2px at 73% 72%,rgba(221,232,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 88% 24%,rgba(255,255,255,.9) 50%,transparent 100%);
+  background-size: 390px 290px;
+  opacity:.72; animation:hs-star-drift 34s linear infinite,hs-star-glimmer 4.8s ease-in-out infinite alternate;
+}
+.hs-night .hs-atmosphere::after {
+  background:linear-gradient(125deg,transparent 20%,rgba(180,205,245,.055) 48%,transparent 70%);
+  animation:hs-silver-sweep 22s ease-in-out infinite alternate;
+}
+.hs-day .hs-atmosphere::before {
+  inset:0; opacity:.38;
+  background:
+    radial-gradient(ellipse 28% 9% at 12% 22%,rgba(255,255,255,.68) 0 42%,transparent 72%),
+    radial-gradient(ellipse 25% 8% at 62% 16%,rgba(255,255,255,.58) 0 42%,transparent 72%),
+    radial-gradient(ellipse 30% 10% at 92% 38%,rgba(255,255,255,.52) 0 42%,transparent 72%);
+  filter:blur(7px); animation:hs-cloud-drift 75s ease-in-out infinite alternate;
+}
+.hs-day .hs-atmosphere::after {
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.16),transparent);
+  animation:hs-cloud-light 32s ease-in-out infinite alternate;
+}
+@keyframes hs-star-glimmer { from{opacity:.42} to{opacity:.9} }
+@keyframes hs-star-drift { from{transform:translate3d(0,0,0)} to{transform:translate3d(-18px,12px,0)} }
+@keyframes hs-silver-sweep { from{transform:translateX(-8%);opacity:.25} to{transform:translateX(8%);opacity:.7} }
+@keyframes hs-cloud-drift { from{transform:translateX(-2%) translateY(0)} to{transform:translateX(4%) translateY(2%)} }
+@keyframes hs-cloud-light { from{opacity:.2} to{opacity:.7} }
+
+.hs-thread-card {
+  background:linear-gradient(118deg,rgba(255,244,238,.82),rgba(245,231,255,.76) 42%,rgba(224,239,255,.76)) !important;
+  border-color:rgba(255,255,255,.72) !important;
+  transition:transform .22s ease,box-shadow .22s ease;
+  cursor:pointer;
+}
+.hs-thread-card:hover { transform:translateY(-2px);box-shadow:0 14px 32px rgba(100,82,135,.16); }
+.hs-night .hs-thread-card {
+  background:linear-gradient(118deg,rgba(24,39,68,.91),rgba(46,57,88,.87) 48%,rgba(49,67,98,.86)) !important;
+  border-color:rgba(208,224,255,.32) !important;
+}
+.hs-thread-card-content { display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:22px;align-items:center; }
+.hs-thread-thumb,.hs-topic-image-orbit {
+  width:112px;height:112px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.78);
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),rgba(221,211,255,.62) 45%,rgba(184,210,239,.58));
+  box-shadow:0 0 0 5px rgba(255,255,255,.12),0 0 28px rgba(193,174,240,.3);
+}
+.hs-thread-thumb img,.hs-topic-image-orbit img { width:100%;height:100%;object-fit:cover; }
+.hs-thread-thumb span,.hs-dragonfly-fallback { font-size:26px;color:#987eb4;text-shadow:0 0 14px rgba(255,255,255,.9); }
+.hs-night .hs-thread-thumb,.hs-night .hs-topic-image-orbit {
+  background:linear-gradient(145deg,rgba(221,232,255,.22),rgba(104,135,183,.2));
+  border-color:rgba(219,232,255,.55);box-shadow:0 0 0 5px rgba(180,204,245,.07),0 0 28px rgba(172,199,244,.25);
+}
+.hs-topic-modal--cosmic {
+  background:linear-gradient(135deg,rgba(255,250,247,.97),rgba(246,236,255,.96) 52%,rgba(232,242,255,.97)) !important;
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 28px 90px rgba(48,43,76,.28),0 0 42px rgba(226,190,228,.22);
+}
+.hs-night .hs-topic-modal--cosmic {
+  background:linear-gradient(135deg,rgba(25,36,61,.98),rgba(38,51,79,.98) 50%,rgba(48,65,95,.98)) !important;
+  border-color:rgba(213,226,255,.35);
+}
+.hs-modal-heading h2 { font-family:"Biro", "Cormorant Garamond",serif;font-size:clamp(2rem,4vw,3rem);font-weight:500;letter-spacing:.01em; }
+.hs-composer-layout { display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:24px;align-items:start; }
+.hs-topic-image-side { display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px; }
+.hs-topic-image-orbit { width:150px;height:150px; }
+.hs-image-picker { display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid currentColor;border-radius:30px;cursor:pointer;font-size:.84rem; }
+.hs-image-picker input { display:none; }
+.hs-image-remove { border:0;background:transparent;text-decoration:underline;cursor:pointer;color:inherit; }
+.hs-topic-image-side small { text-align:center;opacity:.68;font-size:.72rem; }
+.hs-thread-detail { width:min(920px,94vw);max-height:min(90vh,900px);overflow:auto; }
+.hs-thread-detail-image { display:block;width:min(260px,65%);max-height:230px;object-fit:cover;border-radius:18px;margin:12px auto 22px; }
+.hs-thread-detail-body { line-height:1.75;overflow-wrap:anywhere;padding:10px 4px 20px; }
+.hs-thread-owner-actions { display:flex;gap:10px;justify-content:flex-end;padding:12px 0;border-top:1px solid var(--hs-line); }
+.hs-thread-owner-actions button { padding:8px 14px;border:1px solid currentColor;border-radius:24px;background:transparent;color:inherit;cursor:pointer; }
+.hs-thread-comments { border-top:1px solid var(--hs-line);padding-top:18px; }
+.hs-thread-comments h3 { font-family:"Cormorant Garamond",serif;font-size:1.6rem; }
+@media(max-width:700px) {
+  .hs-thread-card-content { grid-template-columns:minmax(0,1fr) 76px;gap:10px; }
+  .hs-thread-thumb { width:72px;height:72px; }
+  .hs-composer-layout { grid-template-columns:1fr; }
+  .hs-topic-image-side { order:-1; }
+  .hs-topic-image-orbit { width:116px;height:116px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hs-atmosphere::before,.hs-atmosphere::after { animation:none !important; }
+}
+
+.hs-inline-emoji { width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.28em;display:inline-block; }
+
+.hs-topic-dragonfly { display:grid;place-items:center;width:100%;height:100%; }
+.hs-topic-dragonfly .dragonfly-loader__video { width:82%;height:82%;object-fit:contain; }
+
+
+/* Finální typografie – Biro Script Plus je sdílený font projektu. */
+@font-face {
+  font-family: "Biro Script Plus";
+  src: url("../assets/fonts/biro-script-plus.woff2") format("woff2"),
+       url("../assets/fonts/biro-script-plus.woff") format("woff");
+  font-display: swap;
+}
+.hvezdny-sum-page .hs-hero h1,
+.hvezdny-sum-page .hs-modal-heading h2 {
+  font-family: "Biro Script Plus", "Segoe Print", cursive !important;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .015em;
+}
+.hvezdny-sum-page .hs-hero h1 { font-size:clamp(3.2rem,6.3vw,6rem); }
+
+/* Loader musí vyplnit kruh a zůstat přesně uprostřed. */
+.hs-topic-image-orbit { position:relative;display:flex;align-items:center;justify-content:center; }
+.hs-topic-dragonfly,
+.hs-topic-image-orbit .dragonfly-loader {
+  position:relative !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  margin:0 !important;
+  inset:auto !important;
+  transform:none !important;
+  background:transparent !important;
+}
+.hs-topic-dragonfly .dragonfly-loader__video {
+  display:block;
+  width:88% !important;
+  height:88% !important;
+  max-width:88% !important;
+  max-height:88% !important;
+  object-fit:contain !important;
+  margin:auto !important;
+}
+
+/* Editor Hvězdného šumu přebírá barvy aktuální oblohy, ne administrace. */
+.hvezdny-sum-page .hs-topic-modal .rich-text-editor {
+  overflow:hidden;
+  border-radius:14px;
+  transition:background .25s ease,border-color .25s ease,color .25s ease;
+}
+.hs-day .hs-topic-modal .rich-text-editor {
+  border:1px solid rgba(177,143,166,.48);
+  background:rgba(255,250,247,.96);
+  color:#554653;
+  box-shadow:0 8px 26px rgba(170,139,160,.12);
+}
+.hs-day .hs-topic-modal .rich-text-editor__toolbar {
+  background:linear-gradient(110deg,rgba(244,222,224,.98),rgba(229,224,247,.98),rgba(219,235,246,.98));
+  border-bottom:1px solid rgba(173,143,170,.35);
+}
+.hs-day .hs-topic-modal .rich-text-editor__toolbar button,
+.hs-day .hs-topic-modal .rich-text-editor__toolbar select {
+  color:#594c61;
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(169,143,174,.48);
+}
+.hs-day .hs-topic-modal .rich-text-editor__toolbar button:hover,
+.hs-day .hs-topic-modal .rich-text-editor__toolbar select:hover {
+  background:rgba(255,255,255,.95);
+  border-color:#c49bbd;
+}
+.hs-day .hs-topic-modal .rich-text-editor__toolbar option { background:#fff8f8;color:#554653; }
+.hs-day .hs-topic-modal .rich-text-editor__content {
+  color:#514957;
+  background:rgba(255,252,250,.96);
+  caret-color:#a66e9d;
+  font-family:"Cormorant Garamond",Georgia,serif;
+}
+.hs-day .hs-topic-modal .rich-text-editor__content:empty::before { color:rgba(103,86,103,.48); }
+.hs-day .hs-topic-modal .rich-text-editor__content h2,
+.hs-day .hs-topic-modal .rich-text-editor__content h3 { color:#986b91; }
+.hs-day .hs-topic-modal .rich-text-editor__content a { color:#9b689a; }
+.hs-day .hs-topic-modal .rich-text-editor__content blockquote { color:#806d82;border-left-color:#c99bc2; }
+.hs-day .hs-topic-modal .rich-text-editor__hint { color:#796b7d; }
+.hs-day .hs-topic-modal .rich-text-editor__message { color:#8d6286; }
+
+.hs-night .hs-topic-modal .rich-text-editor {
+  border:1px solid rgba(174,199,235,.42);
+  background:rgba(22,35,59,.98);
+  color:#e7edf8;
+  box-shadow:0 8px 28px rgba(4,12,30,.24);
+}
+.hs-night .hs-topic-modal .rich-text-editor__toolbar {
+  background:linear-gradient(110deg,rgba(37,54,82,.98),rgba(47,64,96,.98),rgba(55,74,108,.98));
+  border-bottom:1px solid rgba(174,199,235,.3);
+}
+.hs-night .hs-topic-modal .rich-text-editor__toolbar button,
+.hs-night .hs-topic-modal .rich-text-editor__toolbar select {
+  color:#e5edf9;
+  background:rgba(22,39,66,.94);
+  border:1px solid rgba(174,199,235,.36);
+}
+.hs-night .hs-topic-modal .rich-text-editor__toolbar button:hover,
+.hs-night .hs-topic-modal .rich-text-editor__toolbar select:hover {
+  background:rgba(65,84,119,.96);
+  border-color:rgba(214,228,255,.7);
+}
+.hs-night .hs-topic-modal .rich-text-editor__toolbar option { background:#1b2c49;color:#e8effb; }
+.hs-night .hs-topic-modal .rich-text-editor__content {
+  color:#e7edf8;
+  background:rgba(17,29,50,.98);
+  caret-color:#c9dcff;
+  font-family:"Cormorant Garamond",Georgia,serif;
+}
+.hs-night .hs-topic-modal .rich-text-editor__content:empty::before { color:rgba(207,220,241,.48); }
+.hs-night .hs-topic-modal .rich-text-editor__content h2,
+.hs-night .hs-topic-modal .rich-text-editor__content h3 { color:#d5e3fb; }
+.hs-night .hs-topic-modal .rich-text-editor__content a { color:#c6d9fa; }
+.hs-night .hs-topic-modal .rich-text-editor__content blockquote { color:#c2d0e6;border-left-color:#9bb6df; }
+.hs-night .hs-topic-modal .rich-text-editor__hint { color:#b9c9e2; }
+.hs-night .hs-topic-modal .rich-text-editor__message { color:#d3e2fb; }
+
+/* Vlastní emoji z editoru se v náhledu zobrazují jako obrázky, ne jako tokeny. */
+.hs-thread-body-rich { overflow-wrap:anywhere;line-height:1.55; }
+.hs-thread-body-rich p { margin:.25em 0; }
+.hs-thread-body-rich .hs-inline-emoji,
+.hs-thread-body-rich img.hs-inline-emoji {
+  display:inline-block;
+  width:1.55em;
+  height:1.55em;
+  max-width:1.55em;
+  object-fit:contain;
+  vertical-align:-.38em;
+}
+
+
+/* Biro i při běžném čtení – nejen při otevření editoru. */
+.hvezdny-sum-page .hs-thread-card h3,
+.hvezdny-sum-page .hs-thread-detail .hs-modal-heading h2 {
+  font-family:"Biro Script Plus","Segoe Print",cursive !important;
+  font-weight:400;
+  letter-spacing:.01em;
+}
+.hvezdny-sum-page .hs-thread-card h3 { font-size:clamp(1.7rem,2.1vw,2.35rem); }
+.hvezdny-sum-page .hs-thread-detail .hs-modal-heading h2 { font-size:clamp(2rem,3.2vw,3rem); }
+
+/* Komentáře jako souvislá konverzace pod otevřeným tématem. */
+.hs-inline-thread-comments {
+  margin-top:28px;
+  padding-top:22px;
+  border-top:1px solid var(--hs-border,rgba(170,190,220,.28));
+}
+.hs-inline-thread-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:14px;
+}
+.hs-inline-thread-heading h3 {
+  margin:4px 0 0;
+  font:clamp(1.65rem,2.4vw,2.1rem)/1.1 "Cormorant Garamond",Georgia,serif;
+}
+.hs-inline-thread-count {
+  display:grid;
+  place-items:center;
+  min-width:34px;
+  height:34px;
+  padding:0 9px;
+  border:1px solid var(--hs-border,rgba(170,190,220,.3));
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+}
+.hs-inline-thread-messenger {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:0;
+  background:transparent;
+}
+.hs-inline-thread-list {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:min(48vh,520px);
+  overflow-y:auto;
+  padding:4px 8px 10px 2px;
+  scroll-behavior:smooth;
+}
+.hs-inline-thread-list .iu-comment-thread {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.hs-inline-thread-messenger .iu-comment-editor,
+.hs-inline-thread-messenger form {
+  position:sticky;
+  bottom:0;
+}
+.hs-inline-thread-messenger .soundtracks-track-messenger-empty {
+  min-height:115px;
+}
+.hs-day .hs-inline-thread-comments {
+  color:#594d5a;
+  border-top-color:rgba(167,135,163,.32);
+}
+.hs-day .hs-inline-thread-count { color:#785f78;background:rgba(255,255,255,.52);border-color:rgba(177,145,176,.38); }
+.hs-day .hs-inline-thread-messenger { color:#554b57; }
+.hs-day .hs-inline-thread-list .iu-comment-thread > * {
+  background:rgba(255,255,255,.48);
+  border-color:rgba(176,146,174,.32);
+}
+.hs-night .hs-inline-thread-comments {
+  color:#e4ebf8;
+  border-top-color:rgba(177,198,231,.28);
+}
+.hs-night .hs-inline-thread-count { color:#dce7fa;background:rgba(139,164,203,.12);border-color:rgba(177,198,231,.32); }
+.hs-night .hs-inline-thread-messenger { color:#e4ebf8; }
+.hs-night .hs-inline-thread-list .iu-comment-thread > * {
+  background:rgba(126,153,196,.1);
+  border-color:rgba(177,198,231,.24);
+}
+.hs-topic-modal .hs-field select:disabled { opacity:.58;cursor:not-allowed; }
+
+/* Hvězdný šum – srdíčka témat */
+.hs-thread-card-top .hs-heart-button { margin-left:auto; }
+.hs-heart-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-width:48px;padding:7px 10px;border:1px solid rgba(207,160,190,.42);
+  border-radius:24px;background:rgba(255,255,255,.10);color:rgba(211,165,190,.9);
+  cursor:pointer;transition:transform .18s ease,background .18s ease,color .18s ease,box-shadow .18s ease;
+  font:600 .85rem "Cormorant Garamond",serif;
+}
+.hs-heart-button:hover { transform:translateY(-1px) scale(1.04); }
+.hs-heart-button svg { fill:transparent;stroke:currentColor;transition:fill .2s ease,filter .2s ease; }
+.hs-heart-button.is-liked { color:#f08db4;border-color:rgba(240,141,180,.72);background:rgba(240,141,180,.12);box-shadow:0 0 15px rgba(240,141,180,.22); }
+.hs-heart-button.is-liked svg { fill:currentColor;filter:drop-shadow(0 0 5px rgba(255,126,180,.85)); }
+.hs-heart-button.is-compact { padding:5px 9px;min-width:42px;font-size:.8rem; }
+.hs-day .hs-heart-button { color:#b57d9c;border-color:rgba(181,125,156,.38);background:rgba(255,255,255,.35); }
+.hs-day .hs-heart-button.is-liked { color:#d75f91;background:rgba(239,147,184,.16);box-shadow:0 0 14px rgba(224,123,166,.24); }
+.hs-night .hs-heart-button { color:#b9c9e5;border-color:rgba(185,201,229,.36); }
+.hs-night .hs-heart-button.is-liked { color:#f19bc0;border-color:rgba(241,155,192,.65); }
+.hs-thread-detail-actions { display:flex;justify-content:flex-end;margin:-5px 0 8px; }
+.hs-thread-detail-actions .hs-heart-button { padding:9px 14px; }
+
+/* Volitelná anketa v editoru tématu */
+.hs-poll-composer { margin-top:20px;padding:16px 18px;border:1px solid var(--hs-line-strong);border-radius:16px;background:rgba(255,255,255,.12); }
+.hs-poll-toggle { display:flex;align-items:center;gap:12px;cursor:pointer;color:inherit; }
+.hs-poll-toggle input { width:17px;height:17px;accent-color:#d58eaf; }
+.hs-poll-toggle span { display:flex;flex-direction:column;gap:3px; }
+.hs-poll-toggle strong { font-family:"Cormorant Garamond",serif;font-size:1.12rem; }
+.hs-poll-toggle small,.hs-poll-hint { opacity:.68;font-size:.82rem; }
+.hs-poll-fields { display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hs-line); }
+.hs-poll-option-field { position:relative; }
+.hs-poll-option-field button { position:absolute;right:9px;bottom:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(160,110,140,.12);color:inherit;font-size:20px;cursor:pointer; }
+.hs-poll-option-field input { padding-right:42px!important; }
+.hs-poll-add-option { justify-self:start;border:1px solid currentColor;border-radius:22px;padding:7px 13px;background:transparent;color:inherit;cursor:pointer; }
+.hs-poll-hint { display:block;margin-top:2px; }
+.hs-poll-loading { padding:12px 0;opacity:.65;font-size:.9rem; }
+
+/* Anketa v detailu – výsledky jako jemné hvězdné progress pruhy */
+.hs-thread-poll { margin:8px 0 22px;padding:20px 22px;border:1px solid var(--hs-line-strong);border-radius:18px;background:linear-gradient(120deg,rgba(244,224,235,.35),rgba(223,225,249,.32),rgba(211,231,247,.32)); }
+.hs-night .hs-thread-poll { background:linear-gradient(120deg,rgba(48,57,88,.48),rgba(46,70,100,.46),rgba(73,91,121,.4));border-color:rgba(197,216,246,.25); }
+.hs-poll-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--hs-ink); }
+.hs-poll-heading span { font-size:.72rem;letter-spacing:1.8px;opacity:.7; }
+.hs-poll-heading small { opacity:.65; }
+.hs-thread-poll h3 { margin:8px 0 15px;font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--hs-ink); }
+.hs-poll-results { display:grid;gap:9px; }
+.hs-poll-choice { position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 13px;overflow:hidden;border:1px solid var(--hs-line-strong);border-radius:12px;background:rgba(255,255,255,.30);color:var(--hs-ink);text-align:left;cursor:pointer; }
+.hs-night .hs-poll-choice { background:rgba(12,26,48,.35); }
+.hs-poll-choice:not(:disabled):hover { border-color:rgba(207,145,183,.8);transform:translateY(-1px); }
+.hs-poll-choice:disabled { cursor:default; }
+.hs-poll-choice-label,.hs-poll-choice strong { position:relative;z-index:2; }
+.hs-poll-choice strong { white-space:nowrap;font-size:.82rem; }
+.hs-poll-bar { position:absolute;z-index:1;inset:0 auto 0 0;border-radius:inherit;background:linear-gradient(90deg,rgba(225,172,198,.34),rgba(185,181,231,.34),rgba(157,205,231,.34));transition:width .35s ease; }
+.hs-night .hs-poll-bar { background:linear-gradient(90deg,rgba(155,172,216,.34),rgba(137,194,220,.34),rgba(193,211,239,.28)); }
+.hs-poll-choice.is-selected { border-color:rgba(211,135,178,.85);box-shadow:0 0 0 2px rgba(211,135,178,.12); }
+.hs-poll-thanks { display:block;margin-top:12px;opacity:.72; }
+@media(max-width:700px) {
+  .hs-poll-composer { padding:13px; }
+  .hs-thread-poll { padding:15px; }
+  .hs-thread-poll h3 { font-size:1.25rem; }
+}
+
+
+/* HVEZDNY SUM – zivý komunitní chat */
+.hs-chat-messages {
+  display:flex;flex:1 1 auto;flex-direction:column;gap:12px;
+  min-height:0;overflow-y:auto;padding:16px 13px 10px;
+  scrollbar-width:thin;scrollbar-color:var(--hs-line) transparent;
+}
+.hs-chat-messages::-webkit-scrollbar { width:6px; }
+.hs-chat-messages::-webkit-scrollbar-thumb { background:var(--hs-line-strong);border-radius:8px; }
+.hs-chat-empty { display:flex;flex:1;min-height:230px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 8px; }
+.hs-chat-empty .hs-chat-orbit { flex:0 0 68px; }
+.hs-chat-empty h3 { margin:0 0 7px;color:var(--hs-ink);font:italic 25px "Caveat",cursive; }
+.hs-chat-empty p { max-width:245px;margin:0;color:var(--hs-muted);font:15px/1.45 "Cormorant Garamond",serif; }
+.hs-chat-state { padding:18px 8px;text-align:center;color:var(--hs-muted);font:14px "Cormorant Garamond",serif; }
+.hs-chat-message { display:flex;align-items:flex-end;gap:8px;max-width:96%; }
+.hs-chat-message.is-mine { align-self:flex-end;flex-direction:row-reverse; }
+.hs-chat-avatar { display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;overflow:hidden;border:1px solid var(--hs-line-strong);border-radius:50%;background:var(--hs-accent-soft);color:var(--hs-ink);font:12px "Cormorant Garamond",serif; }
+.hs-chat-avatar img { width:100%;height:100%;object-fit:cover; }
+.hs-chat-message-bubble { min-width:0;max-width:calc(100% - 38px);padding:8px 11px 9px;border:1px solid var(--hs-line);border-radius:13px 13px 13px 4px;background:var(--hs-panel-soft);box-shadow:0 4px 14px var(--hs-shadow); }
+.hs-chat-message.is-mine .hs-chat-message-bubble { border-radius:13px 13px 4px 13px;background:var(--hs-accent-soft); }
+.hs-chat-message-meta { display:flex;align-items:baseline;gap:7px;min-width:0;margin-bottom:3px; }
+.hs-chat-message-meta strong { overflow:hidden;color:var(--hs-ink);font:600 11px "Cormorant Garamond",serif;text-overflow:ellipsis;white-space:nowrap; }
+.hs-chat-message-meta time { flex:0 0 auto;color:var(--hs-muted);font:9px "Cormorant Garamond",serif; }
+.hs-chat-message-bubble p { margin:0;color:var(--hs-ink);font:14px/1.35 "Cormorant Garamond",serif;overflow-wrap:anywhere;white-space:pre-wrap; }
+.hs-chat-bottom-spacer { flex:0 0 1px; }
+.hs-chat-error { margin:5px 14px 0;color:#d98b9d;font:12px "Cormorant Garamond",serif; }
+.hs-chat-compose { flex:0 0 auto;margin-top:8px; }
+.hs-chat-note { flex:0 0 auto; }
+.hs-chat-compose button:not(:disabled) { cursor:pointer; }
+.hs-chat-compose button:not(:disabled):hover { box-shadow:0 0 13px var(--hs-accent);transform:translateY(-1px); }
+.hs-chat-compose input:disabled { opacity:.65; }
+.hs-chat-coming { display:none; }
+@media(max-width:700px) {
+  .hs-chat-messages { padding:13px 11px 8px; }
+  .hs-chat-message { max-width:98%; }
+}
+
+/* Emoji insertion and topic attachments */
+.hs-emoji-input-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+.hs-emoji-input-wrap>input{flex:1;min-width:0;padding-right:42px!important}
+.hs-emoji-trigger{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1px solid var(--hs-line);border-radius:50%;background:var(--hs-accent-soft);color:var(--hs-ink);cursor:pointer;font-size:18px}
+.hs-emoji-popover{position:absolute;z-index:1200;right:0;top:calc(100% + 7px);display:grid;grid-template-columns:repeat(6,34px);gap:3px;padding:8px;width:230px;border:1px solid var(--hs-line-strong);border-radius:12px;background:var(--hs-panel);box-shadow:0 12px 35px var(--hs-shadow);backdrop-filter:blur(16px)}
+.hs-emoji-popover button{height:32px;border:0;border-radius:7px;background:transparent;font-size:19px;cursor:pointer}.hs-emoji-popover button:hover{background:var(--hs-accent-soft)}
+.hs-attachments-composer{margin-top:14px;padding:13px;border:1px solid var(--hs-line);border-radius:13px;background:rgba(255,255,255,.09)}
+.hs-attachments-composer>strong{font-size:15px}.hs-attachments-composer>p{margin:4px 0 10px;color:var(--hs-muted);font-size:12px}
+.hs-attachments-composer input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hs-attachment-row{display:flex;justify-content:space-between;gap:12px;padding:6px 3px;border-top:1px solid var(--hs-line);font-size:13px}.hs-attachment-row button{border:0;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+.hs-thread-attachments{display:grid;gap:12px;margin:16px 0}.hs-thread-attachment{display:grid;gap:5px}.hs-thread-attachment audio,.hs-thread-attachment video{width:100%;max-height:420px}.hs-thread-attachment small{color:var(--hs-muted)}
+.hs-pagination{display:flex;align-items:center;justify-content:center;gap:10px}.hs-pagination button{border:1px solid var(--hs-line);border-radius:20px;padding:7px 12px;background:var(--hs-accent-soft);color:var(--hs-ink);cursor:pointer}.hs-pagination button:disabled{opacity:.35;cursor:not-allowed}.hs-pagination span{color:var(--hs-muted);font-size:12px;white-space:nowrap}
+@media(max-width:760px){.hs-forum-bottom .hs-pagination{width:100%;justify-content:space-between}.hs-thread-attachment video{max-height:240px}}
+.hs-thread-card .hs-thread-poll{margin-top:12px;padding:12px 14px;border:1px solid var(--hs-line);border-radius:13px;background:rgba(255,255,255,.12)}
+
+
+/* Topic cards show only a short two-line teaser; the full post opens on click. */
+.hs-thread-card .hs-thread-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: none;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.65;
+}
+.hs-thread-card .hs-thread-body-rich > * { margin-top: 0; margin-bottom: 0; }
+
+/* The complete custom pixel-emoji collection is scrollable on desktop and mobile. */
+.hs-emoji-popover {
+  display: grid;
+  grid-template-columns: repeat(6, 34px);
+  grid-auto-rows: 34px;
+  gap: 4px;
+  width: 242px;
+  max-width: min(242px, calc(100vw - 28px));
+  max-height: min(260px, 45vh);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 9px;
+  box-sizing: border-box;
+}
+.hs-emoji-popover button {
+  display: grid;
+  width: 34px; height: 34px;
+  place-items: center; padding: 2px;
+}
+.hs-emoji-popover button img {
+  display: block; width: 29px; height: 29px;
+  object-fit: contain; image-rendering: pixelated;
+}
+
+/* Opravy ovládání Kosmické kavárny a náhledů témat */
+.hs-chat {
+  overflow: visible !important;
+  z-index: 8;
+}
+.hs-chat-compose,
+.hs-emoji-input-wrap {
+  position: relative;
+  overflow: visible !important;
+}
+.hs-emoji-popover {
+  position: absolute;
+  z-index: 9999 !important;
+  top: auto !important;
+  bottom: calc(100% + 9px) !important;
+  right: 0;
+  display: grid !important;
+  grid-template-columns: repeat(6, 34px) !important;
+  grid-auto-rows: 34px;
+  width: 246px !important;
+  max-width: min(246px, calc(100vw - 28px)) !important;
+  max-height: min(52vh, 360px) !important;
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hs-line-strong) transparent;
+  box-sizing: border-box;
+}
+.hs-emoji-popover button { flex: 0 0 34px; }
+.hs-emoji-popover button img { pointer-events: none; }
+.hs-thread-card .hs-thread-preview,
+.hs-thread-card .hs-thread-body.hs-thread-body-rich {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  max-height: 3.3em !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  text-overflow: ellipsis;
+}
+.hs-thread-card .hs-thread-body-rich > * { display: inline !important; }
+.hs-thread-card .hs-thread-body-rich p::after,
+.hs-thread-card .hs-thread-body-rich div::after { content: " "; }
+
+/* Jemná růžová neonová záře pro názvy témat a přezdívky v chatu. */
+.hvezdny-sum-page .hs-thread-card h3,
+.hvezdny-sum-page .hs-thread-detail .hs-modal-heading h2 {
+  text-shadow: 0 0 5px rgba(255,145,202,.72), 0 0 13px rgba(255,91,177,.48), 0 0 25px rgba(235,75,165,.28);
+}
+.hvezdny-sum-page .hs-chat-message-meta .hs-chat-nickname {
+  color: #ffd0e8 !important;
+  text-shadow: 0 0 4px rgba(255,153,207,.9), 0 0 10px rgba(255,91,177,.72), 0 0 19px rgba(235,75,165,.48);
+}
+.hs-day .hs-chat-message-meta .hs-chat-nickname {
+  color: #a64e83 !important;
+  text-shadow: 0 0 4px rgba(255,150,207,.8), 0 0 11px rgba(232,91,166,.48);
+}
+
+
+/* Poznámkové panely vložené editorem – zachovat vzhled i mimo samotný editor. */
+.hs-thread-detail-body blockquote.newsletter-note-panel,
+.hs-thread-preview blockquote.newsletter-note-panel,
+.hs-thread-detail-body blockquote[data-newsletter-note="true"],
+.hs-thread-preview blockquote[data-newsletter-note="true"] {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 118px;
+  margin: 24px 0;
+  padding: 20px 26px;
+  border: 0;
+  border-left: 3px solid rgba(239, 196, 145, .92);
+  border-radius: 0;
+  color: #fff0ff;
+  background: linear-gradient(100deg, rgba(222,167,203,.20), rgba(169,137,199,.11) 72%, transparent);
+  box-shadow: -10px 0 24px -17px rgba(255,218,164,.95), 0 0 22px rgba(224,158,232,.12);
+  font-family: "Biro Script Plus", "Biro", "Caveat", cursive;
+  font-size: clamp(22px, 1.9vw, 29px);
+  font-style: normal;
+  line-height: 1.25;
+  text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 8px rgba(255,214,255,.78), 0 0 18px rgba(221,145,236,.58);
+}
+.hs-thread-detail-body blockquote.newsletter-note-panel > h3,
+.hs-thread-preview blockquote.newsletter-note-panel > h3,
+.hs-thread-detail-body blockquote[data-newsletter-note="true"] > h3,
+.hs-thread-preview blockquote[data-newsletter-note="true"] > h3 {
+  width: 100%; margin: 0; color: inherit; font: inherit; text-align: left;
+}
+.hs-chat-message-actions { display:flex; flex:0 0 auto; flex-direction:column; align-self:center; gap:5px; margin:0 0 0 1px; }
+.hs-chat-message-actions button {
+  display:grid; place-items:center; width:25px; height:25px; padding:0;
+  border:1px solid rgba(255,255,255,.62); border-radius:50%;
+  color:#493d55; background:linear-gradient(135deg,#f6df78 0%,#c9a5e8 100%);
+  box-shadow:0 1px 7px rgba(177,139,207,.28); font:700 11px/1 "Cormorant Garamond",serif; cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.hs-night .hs-chat-message-actions button {
+  color:#554653; background:linear-gradient(135deg,#d9dce5 0%,#e9a9c5 100%);
+  box-shadow:0 1px 8px rgba(211,174,205,.3);
+}
+.hs-chat-message-actions button:hover { transform:scale(1.08);box-shadow:0 0 11px rgba(221,173,225,.58); }
+.hs-chat-edit { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+.hs-chat-edit button {
+  border:1px solid rgba(215,182,110,.38); border-radius:6px; padding:4px 8px;
+  color:inherit; background:rgba(20,35,60,.55); font-size:11px; cursor:pointer;
+}
+.hs-chat-edit button:hover { border-color:rgba(239,196,145,.85); }
+.hs-chat-edit .hs-emoji-input-wrap { flex:1 1 100%; }
+
+
+/* Mobil: pevný čtvercový rozměr ovládacích koleček, aby se nemačkala do oválu. */
+@media (max-width: 700px) {
+  .hs-chat-message-actions {
+    flex: 0 0 22px;
+    width: 22px;
+    min-width: 22px;
+    gap: 4px;
+  }
+  .hs-chat-message-actions button {
+    box-sizing: border-box;
+    flex: 0 0 22px;
+    width: 22px !important;
+    min-width: 22px;
+    max-width: 22px;
+    height: 22px !important;
+    min-height: 22px;
+    max-height: 22px;
+    aspect-ratio: 1 / 1;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    line-height: 1;
+  }
+}
