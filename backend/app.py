@@ -30,13 +30,14 @@ from routes.access_control import access_control_bp
 from routes.badge_discovery import badge_discovery_bp
 from routes.hvezdny_sum import hvezdny_sum_bp
 from routes.hvezdny_sum_chat import hvezdny_sum_chat_bp
+from routes.calendar import calendar_bp
 from routes.authorization import has_permission, user_roles
 from services.site_settings_service import (
     get_runtime_site_settings, get_section_runtime_setting, is_feature_enabled,
 )
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 26 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024
 
 # CENTRAL_API_PERMISSION_GUARD
 # All API mutations require an authenticated user and a server-side functional
@@ -53,6 +54,8 @@ def _central_section_for_path(path):
     """Map existing API routes to the matching central section key."""
     if path.startswith("/api/admin/site-settings"):
         return None  # Keep the owner control plane available for recovery.
+    if path.startswith("/api/comments/calendar-event"):
+        return "community"
     if path.startswith("/api/comments"):
         return "books"
     if path.startswith(("/api/community/members", "/api/community/directory")):
@@ -301,6 +304,7 @@ app.register_blueprint(access_control_bp)
 app.register_blueprint(badge_discovery_bp)
 app.register_blueprint(hvezdny_sum_bp)
 app.register_blueprint(hvezdny_sum_chat_bp)
+app.register_blueprint(calendar_bp)
 
 
 @app.route("/")

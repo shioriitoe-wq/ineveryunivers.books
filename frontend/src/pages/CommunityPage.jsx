@@ -229,6 +229,8 @@ function CommunityPage() {
                 <Link to="/community/newsletter" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
               ) : panel.icon === "survey" ? (
                 <Link to="/community/surveys" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
+              ) : panel.icon === "calendar" ? (
+                <Link to="/community/calendar" className={`community-v2-panel ${panel.tone} community-v2-panel-link`} key={panel.title}>{content}</Link>
               ) : (
                 <article className={`community-v2-panel ${panel.tone} ${panel.inactive ? "is-inactive" : ""}`} key={panel.title}>{content}</article>
               );

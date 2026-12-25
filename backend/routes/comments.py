@@ -147,6 +147,9 @@ def _resource_is_accessible(cursor, resource_type, resource_id, user_id):
     if resource_type == "community_thread":
         cursor.execute("SELECT id FROM hvezdny_sum_threads WHERE id = ? AND status = 'published'", (resource_id,))
         return bool(cursor.fetchone())
+    if resource_type == "calendar_event":
+        cursor.execute("SELECT id FROM calendar_events WHERE id = ? AND status = 'published' AND comments_enabled = TRUE", (resource_id,))
+        return bool(cursor.fetchone())
     if resource_type == "chapter":
         return _chapter_is_accessible(cursor, resource_id, user_id)
     if resource_type == "book":
@@ -263,7 +266,7 @@ def _comment_and_resource(cursor, comment_id, user_id):
     comment = cursor.fetchone()
     if not comment or comment["resource_type"] not in {
         "chapter", "book", "track", "books_home", "soundtrack_home", "character", "vespera_character",
-        "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article", "community_thread"
+        "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article", "community_thread", "calendar_event"
     }:
         return None
     if not _resource_is_accessible(
@@ -357,6 +360,8 @@ def _create_resource_comment(resource_type, resource_id):
                 target_url = "/soundtracks"
             elif resource_type == "newsletter_article":
                 target_url = "/community/newsletter"
+            elif resource_type == "calendar_event":
+                target_url = "/community/calendar"
             elif resource_type == "track":
                 cursor.execute("SELECT slug FROM music_tracks WHERE id = ?", (resource_id,))
                 track_row = cursor.fetchone()
@@ -690,3 +695,23 @@ def list_books_home_comments():
 @require_user
 def create_books_home_comment():
     return _create_resource_comment("books_home", 1)
+
+
+@comments_bp.get("/api/comments/calendar-event/<int:event_id>")
+@require_user
+def list_calendar_event_comments(event_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _resource_is_accessible(cursor, "calendar_event", event_id, request.user_id):
+            return jsonify({"message": "Komentáře k této události nejsou dostupné."}), 404
+        comments = _comment_payloads(cursor, "calendar_event", event_id, request.user_id)
+        return jsonify({"comments": comments, "count": len(comments)})
+    finally:
+        connection.close()
+
+
+@comments_bp.post("/api/comments/calendar-event/<int:event_id>")
+@require_user
+def create_calendar_event_comment(event_id):
+    return _create_resource_comment("calendar_event", event_id)

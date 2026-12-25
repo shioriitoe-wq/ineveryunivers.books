@@ -12,7 +12,7 @@ from routes.authorization import filter_accessible_rows, resource_is_accessible
 from routes.user_auth import _current_user_id
 from routes.admin_users import require_permission
 from routes.authorization import can_access_resource
-from services.private_media_storage import PRIVATE_MEDIA_BUCKET, upload_private, stream_private
+from services.private_media_storage import PRIVATE_MEDIA_BUCKET, upload_private, upload_public, stream_private
 
 soundtracks_bp = Blueprint("soundtracks", __name__)
 
@@ -564,6 +564,20 @@ def admin_upload_media_file():
             "max_size": 25 * 1024 * 1024,
             "private": True,
         },
+        "calendar_audio": {
+            "extensions": {".mp3", ".wav", ".ogg", ".m4a", ".aac"},
+            "mimetypes": {"audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/ogg", "audio/mp4", "audio/aac", "audio/x-aac"},
+            "folder": "calendar-audio",
+            "max_size": 25 * 1024 * 1024,
+            "public": True,
+        },
+        "calendar_video": {
+            "extensions": {".mp4", ".webm", ".mov"},
+            "mimetypes": {"video/mp4", "video/webm", "video/quicktime"},
+            "folder": "calendar-videos",
+            "max_size": 50 * 1024 * 1024,
+            "public": True,
+        },
         "cover": {
             "extensions": {".jpg", ".jpeg", ".png", ".webp"},
             "mimetypes": {"image/jpeg", "image/png", "image/webp"},
@@ -591,7 +605,7 @@ def admin_upload_media_file():
     }
 
     if file_type not in allowed_types:
-        return jsonify({"message": "Typ musí být audio, cover, book_cover, volume_cover nebo editor_image."}), 400
+        return jsonify({"message": "Nepodporovaný typ souboru."}), 400
 
     config = allowed_types[file_type]
     extension = Path(uploaded_file.filename).suffix.lower()
@@ -622,36 +636,17 @@ def admin_upload_media_file():
             return jsonify({"message": "Soubor byl nahrán do soukromého úložiště.",
                             "url": stored_value, "path": object_path, "type": file_type}), 201
 
-        upload_url = f"{supabase_url}/storage/v1/object/ineveryunivers-media/{object_path}"
-        response = requests.post(
-            upload_url,
-            headers={
-                "apikey": supabase_key,
-                "Content-Type": uploaded_file.mimetype,
-                "x-upsert": "false",
-            },
-            data=file_bytes,
-            timeout=60,
+        public_url = upload_public(
+            file_bytes,
+            object_path,
+            uploaded_file.mimetype,
         )
-       
-        if not response.ok:
-            print(
-                    "[SUPABASE-UPLOAD-ERROR]",
-                    "status=", response.status_code,
-                    "response=", response.text[:2000],
-                    flush=True,
-                    )
-            return jsonify({
-        "message": "Nahrávání do úložiště selhalo.",
-        "status": response.status_code,
-        "details": response.text[:2000],}), 502
-        public_url = f"{supabase_url}/storage/v1/object/public/ineveryunivers-media/{object_path}"
         return jsonify({"message": "Soubor byl nahrán.", "url": public_url, "path": object_path, "type": file_type}), 201
 
-    except (requests.RequestException, RuntimeError):
-        return jsonify({
-            "message": "Úložiště se nepodařilo kontaktovat."
-        }), 502
+    except RuntimeError as exc:
+        return jsonify({"message": str(exc) or "Nahrávání do úložiště selhalo."}), 502
+    except requests.RequestException:
+        return jsonify({"message": "Úložiště se nepodařilo kontaktovat."}), 502
 
 @soundtracks_bp.route("/api/media/soundtracks/<int:track_id>/play", methods=["GET", "HEAD"])
 def play_private_soundtrack(track_id):

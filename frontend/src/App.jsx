@@ -17,6 +17,7 @@ const NewsletterPage = lazy(() => import("./pages/NewsletterPage"));
 const PublicSurveysPage = lazy(() => import("./pages/PublicSurveysPage"));
 const CommunityFansPage = lazy(() => import("./pages/CommunityFansPage"));
 const HvezdnySumPage = lazy(() => import("./pages/HvezdnySumPage"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const UsersAdminPage = lazy(() => import("./pages/UsersAdminPage"));
 
 // AEIL
@@ -125,6 +126,7 @@ function App() {
           <Route path="/community/newsletter/:slug" element={<NewsletterPage />} />
           <Route path="/community/fans" element={<CommunityFansPage />} />
           <Route path="/community/hvezdny-sum" element={<HvezdnySumPage />} />
+          <Route path="/community/calendar" element={<CalendarPage />} />
         </Routes>
       </Suspense>
 

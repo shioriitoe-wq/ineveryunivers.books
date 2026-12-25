@@ -10,7 +10,7 @@ from routes.authorization import filter_accessible_rows, resource_is_accessible
 from routes.user_auth import _current_user_id
 from routes.admin_users import require_permission
 from routes.authorization import can_access_resource
-from services.private_media_storage import stream_private
+from services.private_media_storage import stream_private, storage_credentials, storage_headers
 
 videos_bp = Blueprint("videos", __name__)
 BUCKET = "ineveryunivers-media"
@@ -26,11 +26,10 @@ ALLOWED = {
 
 
 def _storage():
-    url = os.getenv("SUPABASE_URL", "").rstrip("/")
-    key = os.getenv("SUPABASE_SECRET_KEY", "")
-    if not url or not key:
-        raise RuntimeError("Supabase Storage není nakonfigurováno.")
-    return url, key
+    try:
+        return storage_credentials()
+    except RuntimeError as exc:
+        raise RuntimeError("Supabase Storage není správně nakonfigurováno: " + str(exc)) from exc
 
 
 def _video(row):
@@ -65,10 +64,10 @@ def create_upload_url():
     if size < 1 or size > MAX_VIDEO_SIZE:
         return jsonify({"message": "Video musí mít maximálně 50 MB."}), 413
     try:
-        supabase_url, key = _storage()
+        supabase_url, apikey, service_role_key = _storage()
         path = f"videos/{uuid.uuid4().hex}{ext}"
         endpoint = f"{supabase_url}/storage/v1/object/upload/sign/{PRIVATE_BUCKET}/{path}"
-        response = requests.post(endpoint, headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
+        response = requests.post(endpoint, headers={**storage_headers(apikey, service_role_key), "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
         if not response.ok:
             return jsonify({"message": "Nepodařilo se připravit zabezpečené nahrávání.", "storage_status": response.status_code}), 502
         payload = response.json()
@@ -99,10 +98,10 @@ def create_poster_upload_url():
     if size < 1 or size > 5 * 1024 * 1024:
         return jsonify({"message": "Obrázek může mít maximálně 5 MB."}), 413
     try:
-        supabase_url, key = _storage()
+        supabase_url, apikey, service_role_key = _storage()
         path = f"video-posters/{uuid.uuid4().hex}{ext}"
         endpoint = f"{supabase_url}/storage/v1/object/upload/sign/{BUCKET}/{path}"
-        response = requests.post(endpoint, headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
+        response = requests.post(endpoint, headers={**storage_headers(apikey, service_role_key), "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
         if not response.ok:
             return jsonify({"message": "Nepodařilo se připravit nahrání obrázku.", "storage_status": response.status_code}), 502
         payload = response.json()
@@ -237,8 +236,8 @@ def delete_video(video_id):
         cur.execute("SELECT COUNT(*) FROM media_video_characters WHERE video_id=?", (video_id,)); character_refs = cur.fetchone()[0]
         if track_refs or book_refs or character_refs:
             return jsonify({"message": "Nejprve odeber všechna přiřazení videa."}), 409
-        supabase_url, key = _storage()
-        response = requests.delete(f"{supabase_url}/storage/v1/object/{PRIVATE_BUCKET if is_private else BUCKET}", headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json"}, json={"prefixes": [object_path]}, timeout=30)
+        supabase_url, apikey, service_role_key = _storage()
+        response = requests.delete(f"{supabase_url}/storage/v1/object/{PRIVATE_BUCKET if is_private else BUCKET}", headers={**storage_headers(apikey, service_role_key), "Content-Type": "application/json"}, json={"prefixes": [object_path]}, timeout=30)
         if not response.ok:
             return jsonify({"message": "Soubor v úložišti se nepodařilo odstranit."}), 502
         cur.execute("DELETE FROM media_videos WHERE id=?", (video_id,)); conn.commit()

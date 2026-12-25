@@ -96,6 +96,33 @@ def upload_private(file_bytes, path, mime):
     return f"private://{safe_path}"
 
 
+
+def upload_public(file_bytes, path, mime, bucket=PUBLIC_MEDIA_BUCKET):
+    """Upload a public media object using the configured Supabase credentials."""
+    base, apikey, service_role_key = storage_credentials()
+    safe_path = validate_path(path)
+    if not safe_path:
+        raise ValueError("Neplatná cesta souboru.")
+
+    encoded_path = quote(safe_path, safe="/")
+    url = f"{base}/storage/v1/object/{bucket}/{encoded_path}"
+    headers = {
+        **storage_headers(apikey, service_role_key),
+        "Content-Type": mime,
+        "x-upsert": "false",
+    }
+    response = requests.post(url, headers=headers, data=file_bytes, timeout=90)
+    if not response.ok:
+        logger.error(
+            "Supabase public upload failed: HTTP %s, response: %s",
+            response.status_code,
+            response.text[:500],
+        )
+        raise RuntimeError(
+            f"Veřejné úložiště odmítlo soubor (HTTP {response.status_code})."
+        )
+    return f"{base}/storage/v1/object/public/{bucket}/{encoded_path}"
+
 def stream_private(path, mime, filename=None, as_attachment=False):
     try:
         base, apikey, service_role_key = storage_credentials()
