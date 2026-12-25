@@ -1,0 +1,23 @@
+name: Calendar event reminders
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send-calendar-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger calendar reminder delivery
+        env:
+          CALENDAR_REMINDER_CRON_SECRET: ${{ secrets.CALENDAR_REMINDER_CRON_SECRET }}
+        run: |
+          if [ -z "$CALENDAR_REMINDER_CRON_SECRET" ]; then
+            echo "Missing repository secret"
+            exit 1
+          fi
+
+          curl --fail --show-error --silent \
+            -H "X-Calendar-Cron-Secret: $CALENDAR_REMINDER_CRON_SECRET" \
+            "https://ineveryunivers-books-api.onrender.com/api/cron/calendar-reminders"
