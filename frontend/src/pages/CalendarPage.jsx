@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import CommentPanel from "../components/CommentPanel";
 import "./CalendarPage.css";
 
 import dayBackground from "../assets/images/calenderday.webp";
 import nightBackground from "../assets/images/calendernight.webp";
 import calendarLogo from "../assets/images/library-logo.png";
+import commentsCalendar from "../assets/images/commentscalender.webp";
 
 const THEME_STORAGE_KEY = "iu-calendar-theme";
 const API_BASE =
@@ -364,6 +366,19 @@ function CalendarPage() {
                     <a className="calendar-detail-link" href={event.link_url} target={event.link_url.startsWith("http") ? "_blank" : undefined} rel={event.link_url.startsWith("http") ? "noopener noreferrer" : undefined}>
                       Otevřít související stránku <span aria-hidden="true">↗</span>
                     </a>
+                  )}
+                  {event.comments_enabled && (
+                    <div className="calendar-detail-comment-row">
+                      <CommentPanel
+                        targetType="calendar_event"
+                        targetId={event.id}
+                        title={event.title}
+                        theme={theme === "day" ? "calendar-day" : "calendar-night"}
+                        triggerClassName="calendar-detail-comment-trigger"
+                        drawerClassName="calendar-comment-drawer"
+                        triggerContent={<img className="calendar-comment-symbol" src={commentsCalendar} alt="" /> }
+                      />
+                    </div>
                   )}
                 </article>
               ))}

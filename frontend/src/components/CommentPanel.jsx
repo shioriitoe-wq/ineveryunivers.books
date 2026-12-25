@@ -464,6 +464,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
     }
     if (!Number.isInteger(Number(targetId)) || Number(targetId) <= 0) return "";
     if (targetType === "community_thread") return `/comments/community-thread/${Number(targetId)}`;
+    if (targetType === "calendar_event") return `/comments/calendar-event/${Number(targetId)}`;
     if (targetType === "chapter") return `/comments/chapter/${Number(targetId)}`;
     if (targetType === "book") return `/comments/book/${Number(targetId)}`;
     if (targetType === "track") return `/comments/track/${Number(targetId)}`;
@@ -773,6 +774,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
               : targetType === "aeil_dictionary" ? "Komentáře ke slovníku AEIL"
               : targetType === "aeil_races" ? "Komentáře k rasám AEIL"
               : targetType === "newsletter_article" ? `Komentáře k článku ${title || targetId}`
+              : targetType === "calendar_event" ? `Komentáře k události ${title || targetId}`
               : "Komentáře ke kapitole"
           }
         >

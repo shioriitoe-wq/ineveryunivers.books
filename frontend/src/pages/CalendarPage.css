@@ -1005,3 +1005,257 @@
     line-height: 1 !important;
   }
 }
+
+
+/* Malá ikonka komentářů na konci detailu každé události. */
+.calendar-detail-comment-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 14px;
+}
+.calendar-detail-comment-trigger.iu-comment-trigger {
+  --iu-comment-accent: #a86b91;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.28) !important;
+  color: #a86b91 !important;
+  border: 1px solid rgba(168,107,145,.62) !important;
+  box-shadow: 0 0 12px rgba(205,139,184,.22), inset 0 0 10px rgba(255,255,255,.18) !important;
+}
+.calendar-detail-comment-trigger.iu-comment-trigger:hover {
+  filter: drop-shadow(0 0 7px rgba(205,139,184,.55));
+}
+.calendar-detail-comment-trigger .calendar-comment-icon,
+.calendar-detail-comment-trigger svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.calendar-detail-comment-trigger .iu-comment-trigger-count {
+  position: absolute;
+  transform: translate(13px,-13px);
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  font-size: 9px;
+}
+.calendar-theme-night .calendar-detail-comment-trigger.iu-comment-trigger {
+  --iu-comment-accent: #d7c5ff;
+  color: #e2d7ff !important;
+  border-color: rgba(210,194,255,.72) !important;
+  background: rgba(28,30,66,.48) !important;
+  box-shadow: 0 0 13px rgba(174,151,255,.28), inset 0 0 10px rgba(220,210,255,.10) !important;
+}
+
+/* Komentářový panel má vlastní vzhled kalendáře, bez motivu jednotlivých knih. */
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] {
+  --iu-comment-accent: #a65c83;
+  background: linear-gradient(145deg, rgba(255,244,235,.97), rgba(246,224,235,.96));
+  color: #633d55;
+  border-color: rgba(194,126,164,.65);
+  box-shadow: -12px 0 48px rgba(126,65,104,.18), inset 0 1px rgba(255,255,255,.7);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] {
+  --iu-comment-accent: #c9b5ff;
+  background: linear-gradient(145deg, rgba(26,30,65,.98), rgba(43,39,83,.97));
+  color: #eeeaff;
+  border-color: rgba(183,165,255,.62);
+  box-shadow: -12px 0 48px rgba(8,10,35,.48), 0 0 24px rgba(167,145,255,.12);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-header,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-editor {
+  background: rgba(255,249,250,.48);
+  border-color: rgba(166,92,131,.22);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-header,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editor {
+  background: rgba(14,17,48,.42);
+  border-color: rgba(201,181,255,.24);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-eyebrow,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-header h2,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-meta strong,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-body,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-empty,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-empty p {
+  color: #633d55;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-eyebrow,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-header h2,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-meta strong,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-body,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-empty,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-empty p {
+  color: #eeeaff;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-main {
+  background: rgba(255,255,255,.07);
+  border-color: rgba(201,181,255,.22);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-richtext,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-reply-form textarea,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editbox textarea {
+  background: rgba(12,15,42,.58);
+  color: #f3efff;
+  border-color: rgba(201,181,255,.34);
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-main {
+  background: rgba(255,255,255,.48);
+  border-color: rgba(166,92,131,.20);
+}
+
+
+/* Calendar comments: use the calendar artwork and its own day/night typography + palette. */
+.calendar-detail-comment-trigger .calendar-comment-symbol {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 5px rgba(145, 74, 112, .22));
+}
+.calendar-detail-comment-trigger.iu-comment-trigger {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  background: rgba(255,255,255,.16) !important;
+  border-color: rgba(180,111,145,.65) !important;
+  box-shadow: 0 0 12px rgba(180,111,145,.22), inset 0 0 8px rgba(255,255,255,.12) !important;
+}
+.calendar-theme-day .calendar-detail-comment-trigger.iu-comment-trigger {
+  border-color: rgba(130,43,75,.62) !important;
+  box-shadow: 0 0 12px rgba(130,43,75,.24), 0 0 13px rgba(211,111,145,.18) !important;
+}
+.calendar-theme-night .calendar-detail-comment-trigger.iu-comment-trigger {
+  border-color: rgba(222,190,166,.72) !important;
+  box-shadow: 0 0 12px rgba(222,190,166,.24), 0 0 13px rgba(216,139,170,.20) !important;
+}
+
+/* Explicitly cancel inherited book/series fonts and orange-turquoise comment theme. */
+.iu-comment-drawer.calendar-comment-drawer,
+.iu-comment-drawer.calendar-comment-drawer * {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-header h2 {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 34px !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  letter-spacing: .01em;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-eyebrow,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-header h2,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-empty p,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-meta strong,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-body,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-action-link,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-composer-footer small,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-empty,
+.iu-comment-drawer.calendar-comment-drawer .iu-comment-empty small {
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+}
+
+/* Day: burgundy + rose. */
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] {
+  --iu-comment-accent: #87334f !important;
+  --iu-comment-gradient: linear-gradient(105deg, #78304b, #b85b78, #d88da2) !important;
+  --iu-comment-glow-orange: rgba(135,51,79,.28) !important;
+  --iu-comment-glow-turquoise: rgba(216,141,162,.24) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-header h2,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-eyebrow,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-meta strong,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-body,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-empty,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-empty p,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-action-link,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-composer-footer small {
+  color: #713149 !important;
+  -webkit-text-fill-color: #713149 !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-header,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-editor {
+  border-color: rgba(135,51,79,.28) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-trigger-count,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-composer-footer button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-toolbar > button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-editor-emoji-wrap > button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-color-control {
+  background: linear-gradient(110deg, #87334f, #b85b78, #d88da2) !important;
+  border-color: rgba(135,51,79,.58) !important;
+  color: #fff7f5 !important;
+  -webkit-text-fill-color: #fff7f5 !important;
+  box-shadow: 0 0 9px rgba(135,51,79,.20), 0 0 11px rgba(216,141,162,.16) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-main,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-reaction,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-reply-form button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-day"] .iu-comment-editbox button {
+  border-color: rgba(135,51,79,.30) !important;
+  background: rgba(255,255,255,.40) !important;
+  color: #713149 !important;
+}
+
+/* Night: warm beige + rose, no turquoise or orange. */
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] {
+  --iu-comment-accent: #d9bda6 !important;
+  --iu-comment-gradient: linear-gradient(105deg, #d9bda6, #d58ca5, #f0c9d2) !important;
+  --iu-comment-glow-orange: rgba(217,189,166,.28) !important;
+  --iu-comment-glow-turquoise: rgba(213,140,165,.24) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-header h2,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-eyebrow,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-meta strong,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-body,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-empty,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-empty p,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-action-link,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-composer-footer small {
+  color: #ead9cf !important;
+  -webkit-text-fill-color: #ead9cf !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-header,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editor {
+  border-color: rgba(217,189,166,.28) !important;
+  box-shadow: 0 1px 0 rgba(213,140,165,.12) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-trigger-count,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-composer-footer button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-toolbar > button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editor-emoji-wrap > button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-color-control {
+  background: linear-gradient(110deg, #bda18e, #c77e9b, #e8b9c7) !important;
+  border-color: rgba(217,189,166,.55) !important;
+  color: #28213d !important;
+  -webkit-text-fill-color: #28213d !important;
+  box-shadow: 0 0 9px rgba(217,189,166,.18), 0 0 11px rgba(213,140,165,.18) !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-main,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-reaction,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-reply-form button,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editbox button {
+  border-color: rgba(217,189,166,.30) !important;
+  background: rgba(255,240,235,.07) !important;
+  color: #ead9cf !important;
+}
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-richtext,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-reply-form textarea,
+.iu-comment-drawer.calendar-comment-drawer[data-theme="calendar-night"] .iu-comment-editbox textarea {
+  border-color: rgba(217,189,166,.38) !important;
+  color: #f3e7e1 !important;
+  caret-color: #d58ca5 !important;
+}
