@@ -244,6 +244,7 @@ export default function SiteSettingsAdminPage() {
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingSite, setSavingSite] = useState(false);
+  const [emergencyUnlocking, setEmergencyUnlocking] = useState(false);
   const [savingSections, setSavingSections] = useState(false);
   const [savingFeature, setSavingFeature] = useState("");
   const [error, setError] = useState("");
@@ -267,6 +268,10 @@ export default function SiteSettingsAdminPage() {
       setSettings({
         ...data.site,
         expected_restore_at: formatDateTime(data.site?.expected_restore_at),
+        countdown_enabled: Boolean(data.site?.countdown_enabled),
+        countdown_target_at: formatDateTime(data.site?.countdown_target_at),
+        countdown_title: data.site?.countdown_title || "Brány vesmíru se brzy otevřou",
+        countdown_message: data.site?.countdown_message || "Připravujeme pro vás nový svět. Těšíme se na společné setkání.",
       });
       setSections(data.sections || []);
       setFeatures(data.features || []);
@@ -378,6 +383,15 @@ export default function SiteSettingsAdminPage() {
       payload.expected_restore_at = payload.expected_restore_at
         ? new Date(payload.expected_restore_at).toISOString()
         : null;
+      payload.countdown_target_at = payload.countdown_target_at
+        ? new Date(payload.countdown_target_at).toISOString()
+        : null;
+      if (payload.countdown_enabled && !payload.countdown_target_at) {
+        throw new Error("Nejdříve nastav datum a čas slavnostního spuštění.");
+      }
+      if (payload.countdown_enabled && new Date(payload.countdown_target_at).getTime() <= Date.now()) {
+        throw new Error("Termín spuštění musí být v budoucnosti.");
+      }
       const result = await apiRequest("/admin/site-settings", {
         method: "PUT",
         body: JSON.stringify({ site: payload }),
@@ -385,12 +399,42 @@ export default function SiteSettingsAdminPage() {
       setSettings({
         ...result.site,
         expected_restore_at: formatDateTime(result.site?.expected_restore_at),
+        countdown_enabled: Boolean(result.site?.countdown_enabled),
+        countdown_target_at: formatDateTime(result.site?.countdown_target_at),
       });
       setNotice(result.message || "Globální nastavení bylo uloženo.");
     } catch (err) {
       setError(err.message);
     } finally {
       setSavingSite(false);
+    }
+  }
+
+  async function emergencyUnlockSite() {
+    const confirmed = window.confirm(
+      "Opravdu chceš nouzově odemknout celý web? Odpočet se vypne a provozní stav se nastaví na Aktivní."
+    );
+    if (!confirmed) return;
+
+    setEmergencyUnlocking(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await apiRequest("/admin/site-settings/emergency-unlock", {
+        method: "POST",
+      });
+      setSettings((current) => ({
+        ...current,
+        ...result.site,
+        expected_restore_at: formatDateTime(result.site?.expected_restore_at),
+        countdown_enabled: false,
+        countdown_target_at: formatDateTime(result.site?.countdown_target_at),
+      }));
+      setNotice(result.message || "Web byl nouzově odemčen.");
+    } catch (err) {
+      setError(err.message || "Nouzové odemčení se nepodařilo.");
+    } finally {
+      setEmergencyUnlocking(false);
     }
   }
 
@@ -485,7 +529,7 @@ export default function SiteSettingsAdminPage() {
         <form className="site-settings-panel" onSubmit={saveSite}>
           <div className="site-settings-panel-heading">
             <div><span className="site-settings-eyebrow">01 / PROVOZ A STAV</span><h4>Stav celého webu</h4></div>
-          <div className="site-settings-note">Odpočet do slavnostního spuštění bude samostatným režimem před spuštěním. Jeho datum a veřejnou odpočítávací stránku doplníme po rozšíření databázového nastavení.</div>
+          <div className="site-settings-note">Předstartovní režim je nezávislý na běžné údržbě. Po dosažení nastaveného času se web automaticky zpřístupní.</div>
             <StatusPill status={settings.site_status} />
           </div>
           <label className="site-settings-field">
@@ -494,6 +538,46 @@ export default function SiteSettingsAdminPage() {
               {SITE_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
+          <div className="prelaunch-admin-box">
+            <div className="prelaunch-admin-heading">
+              <div>
+                <span className="site-settings-eyebrow">SAMOSTATNÝ REŽIM</span>
+                <h5>Předstartovní odpočet</h5>
+                <p>Veřejnosti se zobrazí úvodní stránka s jejími efekty a přes ni odpočet. Ostatní části webu i jejich API zůstanou uzamčené.</p>
+              </div>
+              <label className="prelaunch-toggle">
+                <input type="checkbox" checked={Boolean(settings.countdown_enabled)} onChange={(event) => updateSite("countdown_enabled", event.target.checked)} />
+                <span>{settings.countdown_enabled ? "Zapnuto" : "Vypnuto"}</span>
+              </label>
+            </div>
+            <div className="site-settings-two-columns">
+              <label className="site-settings-field">
+                <span>Datum a čas slavnostního spuštění</span>
+                <input type="datetime-local" value={settings.countdown_target_at || ""} onChange={(event) => updateSite("countdown_target_at", event.target.value)} />
+              </label>
+              <label className="site-settings-field">
+                <span>Nadpis odpočtu</span>
+                <input maxLength={500} value={settings.countdown_title || ""} onChange={(event) => updateSite("countdown_title", event.target.value)} />
+              </label>
+            </div>
+            <label className="site-settings-field">
+              <span>Doprovodný text</span>
+              <textarea rows={2} maxLength={2000} value={settings.countdown_message || ""} onChange={(event) => updateSite("countdown_message", event.target.value)} />
+            </label>
+            <p className="prelaunch-admin-hint">Vlastník a administrátoři mají během odpočtu přístup do administrace. Ostatní role se na web nedostanou.</p>
+            <div className="site-settings-subsection">
+              <span className="site-settings-eyebrow">NOUZOVÁ OBNOVA</span>
+              <p>Pokud by se odpočet nebo automatické spuštění zasekly, tímto tlačítkem můžeš vypnout předstartovní režim a okamžitě vrátit web do aktivního stavu.</p>
+              <button
+                type="button"
+                className="site-settings-button"
+                onClick={emergencyUnlockSite}
+                disabled={emergencyUnlocking || savingSite}
+              >
+                {emergencyUnlocking ? "Odemykám web…" : "Nouzově odemknout celý web"}
+              </button>
+            </div>
+          </div>
           <div className="site-settings-two-columns">
             <label className="site-settings-field">
               <span>Nadpis stránky údržby</span>

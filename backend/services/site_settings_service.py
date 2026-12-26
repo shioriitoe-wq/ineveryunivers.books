@@ -1,6 +1,6 @@
 """Database-backed central site settings with short-lived runtime caching."""
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 from database.database import get_connection
 from threading import Lock
@@ -63,6 +63,10 @@ SITE_SETTING_FIELDS = {
     "maintenance_message",
     "maintenance_background_url",
     "expected_restore_at",
+    "countdown_enabled",
+    "countdown_target_at",
+    "countdown_title",
+    "countdown_message",
     "allow_admin_access",
     "allow_moderator_access",
     "allow_beta_tester_access",
@@ -84,6 +88,10 @@ def _site_dict(row):
         "maintenance_message": row["maintenance_message"],
         "maintenance_background_url": row["maintenance_background_url"],
         "expected_restore_at": _iso(row["expected_restore_at"]),
+        "countdown_enabled": bool(row.get("countdown_enabled", False)),
+        "countdown_target_at": _iso(row.get("countdown_target_at")),
+        "countdown_title": row.get("countdown_title") or "Brány vesmíru se brzy otevřou",
+        "countdown_message": row.get("countdown_message") or "",
         "allow_admin_access": bool(row["allow_admin_access"]),
         "allow_moderator_access": bool(row["allow_moderator_access"]),
         "allow_beta_tester_access": bool(row["allow_beta_tester_access"]),
@@ -136,7 +144,8 @@ def get_public_settings():
         cursor.execute(
             """SELECT site_status, maintenance_title, maintenance_message,
                       maintenance_background_url, expected_restore_at,
-                      updated_at
+                      countdown_enabled, countdown_target_at, countdown_title,
+                      countdown_message, updated_at
                FROM site_settings WHERE id = 1"""
         )
         row = cursor.fetchone()
@@ -148,6 +157,10 @@ def get_public_settings():
                 "maintenance_message": row["maintenance_message"],
                 "maintenance_background_url": row["maintenance_background_url"],
                 "expected_restore_at": _iso(row["expected_restore_at"]),
+                "countdown_enabled": bool(row["countdown_enabled"]),
+                "countdown_target_at": _iso(row["countdown_target_at"]),
+                "countdown_title": row["countdown_title"],
+                "countdown_message": row["countdown_message"],
                 "updated_at": _iso(row["updated_at"]),
             }
         cursor.execute(
@@ -177,12 +190,32 @@ def update_site_settings(values):
     clean = dict(values)
     if "site_status" in clean and (not isinstance(clean["site_status"], str) or clean["site_status"] not in VALID_SITE_STATUSES):
         raise ValueError("Neplatný provozní stav webu.")
-    for key in ("maintenance_title", "maintenance_message", "maintenance_background_url"):
+    for key in ("maintenance_title", "maintenance_message", "maintenance_background_url",
+                "countdown_title", "countdown_message"):
         if key in clean:
             if not isinstance(clean[key], str):
                 raise ValueError(f"Položka {key} musí být text.")
-            max_len = 2000 if key == "maintenance_message" else 500
+            max_len = 2000 if key in ("maintenance_message", "countdown_message") else 500
             clean[key] = clean[key].strip()[:max_len]
+    if "countdown_enabled" in clean and not isinstance(clean["countdown_enabled"], bool):
+        raise ValueError("Položka countdown_enabled musí být boolean.")
+    if "countdown_target_at" in clean and clean["countdown_target_at"]:
+        raw = clean["countdown_target_at"]
+        if not isinstance(raw, str):
+            raise ValueError("Termín spuštění musí být ISO datum a čas nebo null.")
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("Termín spuštění musí obsahovat časovou zónu.")
+            clean["countdown_target_at"] = parsed.astimezone(timezone.utc)
+        except ValueError as exc:
+            raise ValueError("Termín spuštění nemá platný ISO formát včetně časové zóny.") from exc
+    elif "countdown_target_at" in clean:
+        clean["countdown_target_at"] = None
+    if clean.get("countdown_enabled") is True and not clean.get("countdown_target_at"):
+        # When editing other site settings while countdown is already enabled,
+        # the current target is not part of the partial payload; validate below in DB.
+        pass
     for key in ("allow_admin_access", "allow_moderator_access", "allow_beta_tester_access"):
         if key in clean and not isinstance(clean[key], bool):
             raise ValueError(f"Položka {key} musí být boolean.")
@@ -203,6 +236,17 @@ def update_site_settings(values):
     connection = get_connection()
     try:
         cursor = connection.cursor()
+        if clean.get("countdown_enabled") is True:
+            if "countdown_target_at" in clean:
+                target = clean["countdown_target_at"]
+            else:
+                cursor.execute("SELECT countdown_target_at FROM site_settings WHERE id = 1")
+                current = cursor.fetchone()
+                target = current["countdown_target_at"] if current else None
+            if target is None:
+                raise ValueError("Před zapnutím odpočtu nastav datum a čas spuštění.")
+            if target <= datetime.now(timezone.utc):
+                raise ValueError("Termín spuštění musí být v budoucnosti.")
         cursor.execute(
             f"UPDATE site_settings SET {assignments}, updated_at = NOW() WHERE id = 1",
             tuple(params),
@@ -297,6 +341,18 @@ def update_feature_flag(feature_key, is_enabled):
 
 
 
+def _refresh_prelaunch_clock(snapshot):
+    """Re-evaluate the deadline on every request, even while the DB snapshot is cached."""
+    result = dict(snapshot)
+    target = result.get("countdown_target_at")
+    result["prelaunch_active"] = bool(
+        result.get("countdown_enabled")
+        and target is not None
+        and target > datetime.now(timezone.utc)
+    )
+    return result
+
+
 def get_runtime_site_settings():
     """Return a short-lived, single-flight snapshot for request-time guards."""
     now = time.monotonic()
@@ -304,7 +360,7 @@ def get_runtime_site_settings():
         cached = _RUNTIME_CACHE["site"]
         cached_at = _RUNTIME_CACHE["site_at"]
     if cached is not None and now - cached_at < _RUNTIME_CACHE_TTL:
-        return dict(cached)
+        return _refresh_prelaunch_clock(cached)
 
     # Only one concurrent request performs the cache-fill query. Others reuse
     # its result rather than issuing identical SELECTs to remote Neon.
@@ -314,7 +370,7 @@ def get_runtime_site_settings():
             cached = _RUNTIME_CACHE["site"]
             cached_at = _RUNTIME_CACHE["site_at"]
         if cached is not None and now - cached_at < _RUNTIME_CACHE_TTL:
-            return dict(cached)
+            return _refresh_prelaunch_clock(cached)
 
         connection = get_connection()
         try:
@@ -322,7 +378,8 @@ def get_runtime_site_settings():
             cursor.execute(
                 """SELECT site_status, allow_admin_access,
                           allow_moderator_access, allow_beta_tester_access,
-                          maintenance_title, maintenance_message
+                          maintenance_title, maintenance_message,
+                          countdown_enabled, countdown_target_at
                    FROM site_settings WHERE id = 1"""
             )
             row = cursor.fetchone()
@@ -334,6 +391,9 @@ def get_runtime_site_settings():
                     "allow_beta_tester_access": False,
                     "maintenance_title": "",
                     "maintenance_message": "",
+                    "countdown_enabled": False,
+                    "countdown_target_at": None,
+                    "prelaunch_active": False,
                 }
             else:
                 result = {
@@ -343,6 +403,13 @@ def get_runtime_site_settings():
                     "allow_beta_tester_access": bool(row["allow_beta_tester_access"]),
                     "maintenance_title": row["maintenance_title"],
                     "maintenance_message": row["maintenance_message"],
+                    "countdown_enabled": bool(row["countdown_enabled"]),
+                    "countdown_target_at": row["countdown_target_at"],
+                    "prelaunch_active": bool(
+                        row["countdown_enabled"]
+                        and row["countdown_target_at"] is not None
+                        and row["countdown_target_at"] > datetime.now(timezone.utc)
+                    ),
                 }
         finally:
             connection.close()

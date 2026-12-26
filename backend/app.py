@@ -140,6 +140,28 @@ def enforce_central_site_availability():
 
     path = request.path
 
+    # During the pre-launch countdown only the owner/admin control plane is
+    # available. Login and session validation remain possible so an operator
+    # can enter the admin area; every other API request is denied server-side.
+    prelaunch_runtime = get_runtime_site_settings()
+    if prelaunch_runtime.get("prelaunch_active"):
+        if path == "/api/auth/login":
+            return None
+        user_id = _current_user_id()
+        roles = []
+        if user_id is not None:
+            connection = get_connection()
+            try:
+                roles = user_roles(connection.cursor(), user_id)
+            finally:
+                connection.close()
+        if not (set(roles) & {"owner", "admin"}):
+            return jsonify({
+                "message": "Web se připravuje na slavnostní spuštění.",
+                "site_status": "prelaunch",
+                "countdown_enabled": True,
+            }), 423
+
     # Feature flags are enforced on the corresponding server routes, not only
     # represented by frontend switches.
     if path == "/api/auth/register":

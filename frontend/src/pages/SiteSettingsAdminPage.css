@@ -126,3 +126,14 @@
 .access-catalog-group{margin:4px 0 12px}
 .access-catalog-group-items{gap:8px}
 @media(max-width:760px){.access-catalog-rule-editor{padding:12px}.access-catalog-node>summary{gap:6px}.access-catalog-status{margin-left:0}}
+
+
+/* Independent pre-launch countdown controls */
+.prelaunch-admin-box{margin:24px 0;padding:19px;border:1px solid rgba(216,184,121,.48);border-radius:12px;background:linear-gradient(135deg,rgba(49,39,55,.52),rgba(12,28,49,.78));box-shadow:inset 0 0 28px rgba(209,174,111,.045)}
+.prelaunch-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:12px}
+.prelaunch-admin-heading h5{margin:6px 0;color:#f0dfbd;font:500 22px 'Cormorant Garamond',Georgia,serif}
+.prelaunch-admin-heading p,.prelaunch-admin-hint{max-width:680px;margin:5px 0;color:#aebbd0;font-size:11px;line-height:1.6}
+.prelaunch-toggle{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:9px 12px;border:1px solid rgba(214,185,124,.4);border-radius:30px;background:rgba(6,17,31,.6);color:#e8d4a9;font-size:11px;cursor:pointer}
+.prelaunch-toggle input{accent-color:#d6b978}
+.prelaunch-admin-hint{margin-top:12px;color:#c3b38f}
+@media(max-width:620px){.prelaunch-admin-heading{flex-direction:column}.prelaunch-toggle{align-self:flex-start}}

@@ -35,6 +35,23 @@ def save_site_settings():
         return jsonify({"message": str(error)}), 400
 
 
+@site_settings_bp.post("/api/admin/site-settings/emergency-unlock")
+@require_permission("settings.manage")
+def emergency_unlock_site():
+    """Owner-authorized recovery endpoint independent of the countdown UI."""
+    try:
+        site = update_site_settings({
+            "site_status": "active",
+            "countdown_enabled": False,
+        })
+        return jsonify({
+            "message": "Web byl nouzově odemčen. Předstartovní odpočet je vypnutý a provozní stav je Aktivní.",
+            "site": site,
+        })
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
+
+
 @site_settings_bp.put("/api/admin/site-settings/sections")
 @require_permission("settings.manage")
 def save_site_sections():

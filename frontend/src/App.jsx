@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AccountDragonfly from "./components/AccountDragonfly";
 import BadgeAwardToast from "./components/BadgeAwardToast";
 import DragonflyLoader from "./components/DragonflyLoader";
@@ -62,7 +62,83 @@ function RouteFallback() {
   return <DragonflyLoader variant="fullscreen" />;
 }
 
-function App() {
+const API_BASE =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:5000/api"
+    : "https://ineveryunivers-books-api.onrender.com/api";
+
+function LaunchModeGate({ children }) {
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    async function loadLaunchState() {
+      try {
+        const response = await fetch(`${API_BASE}/site-settings/public`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Nastavení dostupnosti se nepodařilo načíst.");
+        const data = await response.json();
+        const site = data.site || {};
+        let admin = false;
+        const token = sessionStorage.getItem("userToken");
+        if (token) {
+          try {
+            const meResponse = await fetch(`${API_BASE}/auth/me`, {
+              headers: { Authorization: `Bearer ${token}` },
+              cache: "no-store",
+            });
+            if (meResponse.ok) {
+              const meData = await meResponse.json();
+              const roles = meData.user?.roles || [];
+              admin = roles.includes("owner") || roles.includes("admin");
+            }
+          } catch {
+            admin = false;
+          }
+        }
+        if (!cancelled) {
+          setSettings(site);
+          setIsAdmin(admin);
+        }
+      } catch {
+        // If the status endpoint is temporarily unavailable, do not strand the whole site.
+        if (!cancelled) setSettings({ countdown_enabled: false });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadLaunchState();
+    return () => { cancelled = true; };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const target = settings?.countdown_target_at ? new Date(settings.countdown_target_at).getTime() : NaN;
+  const launchActive = Boolean(settings?.countdown_enabled && Number.isFinite(target) && now < target);
+  const isAdminEntry = location.pathname === "/account" || location.pathname.startsWith("/sprahnikone141614") || location.pathname.startsWith("/sprahnikone/recovery");
+
+  useEffect(() => {
+    if (launchActive && !isAdmin && !isAdminEntry && location.pathname !== "/") {
+      navigate("/", { replace: true });
+    }
+  }, [launchActive, isAdmin, isAdminEntry, location.pathname, navigate]);
+
+  if (loading) return <RouteFallback />;
+  if (launchActive && !isAdmin && !isAdminEntry) {
+    return <Suspense fallback={<RouteFallback />}><HomePage launchMode={settings} /></Suspense>;
+  }
+  return children;
+}
+
+function AppContent() {
   return (
     <>
       <Suspense fallback={<RouteFallback />}>
@@ -70,6 +146,9 @@ function App() {
           <Route path="/" element={<HomePage />} />
 
           <Route path="/sprahnikone141614" element={<AdminPage />} />
+          {/* Emergency entry remains outside the launch countdown gate. */}
+          <Route path="/sprahnikone141614/recovery" element={<AdminPage />} />
+          <Route path="/sprahnikone/recovery" element={<AdminPage />} />
           <Route path="/sprahnikone141614/videos" element={<VideoLibraryAdminPage />} />
           <Route path="/sprahnikone141614/users" element={<UsersAdminPage />} />
           <Route path="/sprahnikone141614/beta" element={<BetaCenterPage />} />
@@ -134,6 +213,14 @@ function App() {
       <AccountDragonfly />
       <BadgeAwardToast />
     </>
+  );
+}
+
+function App() {
+  return (
+    <LaunchModeGate>
+      <AppContent />
+    </LaunchModeGate>
   );
 }
 

@@ -10,8 +10,9 @@ import Clouds from "../components/Clouds";
 import Dragonfly from "../components/Dragonfly";
 import PanelGrid from "../components/PanelGrid";
 import ShootingStar from "../components/ShootingStar";
+import LaunchCountdown from "../components/LaunchCountdown";
 
-function HomePage() {
+function HomePage({ launchMode = null }) {
 
     const [hoveredWing, setHoveredWing] = useState(null);
 
@@ -39,6 +40,14 @@ function HomePage() {
             />
 
             <Logo />
+
+            {launchMode && (
+                <LaunchCountdown
+                    title={launchMode.countdown_title}
+                    message={launchMode.countdown_message}
+                    targetAt={launchMode.countdown_target_at}
+                />
+            )}
 
         </main>
 
