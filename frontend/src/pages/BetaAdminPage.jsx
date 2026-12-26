@@ -10,7 +10,8 @@ const IDEA_STATUS = { new: "Nový", considering: "K posouzení", planned: "Plán
 const SUB_STATUS = { submitted: "Čeká na kontrolu", needs_info: "Potřebuje doplnění", approved: "Schváleno" };
 const QUESTION_TYPES = [["single", "Jedna možnost"], ["multiple", "Více možností"], ["short", "Krátký text"], ["long", "Dlouhý text"], ["rating", "Hvězdičkové hodnocení"], ["scale", "Číselná škála"], ["yesno", "Ano / Ne"], ["media_choice", "Výběr obrázku, videa nebo zvuku"]];
 const CHOICE_TYPES = new Set(["single", "multiple", "media_choice"]);
-const NAV = [["overview", "Přehled", "⌂"], ["tasks", "Úkoly a odevzdání", "☷"], ["issues", "Hlášení", "⚑"], ["ideas", "Nápady", "✧"], ["news", "Oznámení", "◉"]];
+const NAV = [["overview", "Přehled", "⌂"], ["tasks", "Úkoly a odevzdání", "☷"], ["issues", "Hlášení", "⚑"], ["ideas", "Nápady", "✧"], ["userIssues", "Uživatelské problémy", "⚑"], ["userIdeas", "Uživatelské nápady", "✧"], ["news", "Oznámení", "◉"]];
+const USER_FEEDBACK_STATUS = {new:"Nové",reviewing:"Prověřuje se",waiting_user:"Čeká na uživatele",in_progress:"V řešení",resolved:"Vyřešeno",rejected:"Zamítnuto",planned:"Plánuje se"};
 const blankTask = () => ({ title: "", description: "", category: "other", priority: "normal", active_until: "", external_url: "", questions: [] });
 const blankNews = { title: "", body: "" };
 
@@ -31,6 +32,7 @@ export default function BetaAdminPage({ onOpenSurveys }) {
   const [expandedTaskId, setExpandedTaskId] = useState(null); const [expandedSubmissionId, setExpandedSubmissionId] = useState(null); const [taskSort, setTaskSort] = useState("date"); const [showTaskForm, setShowTaskForm] = useState(false); const [expandedIssueId, setExpandedIssueId] = useState(null); const [expandedIdeaId, setExpandedIdeaId] = useState(null); const [expandedAnnouncementId, setExpandedAnnouncementId] = useState(null); const [issueSort, setIssueSort] = useState("date"); const [ideaSort, setIdeaSort] = useState("date"); const [newsSort, setNewsSort] = useState("date"); const [showNewsForm, setShowNewsForm] = useState(false); const [editingTaskId, setEditingTaskId] = useState(null); const [editingSubmissionId, setEditingSubmissionId] = useState(null); const [submissionEditDraft, setSubmissionEditDraft] = useState(null); const [editingAnnouncementId, setEditingAnnouncementId] = useState(null);
   const [overview, setOverview] = useState(null);
   const [issues, setIssues] = useState([]); const [ideas, setIdeas] = useState([]); const [submissions, setSubmissions] = useState([]);
+  const [userFeedbackIssues,setUserFeedbackIssues]=useState([]); const [userFeedbackIdeas,setUserFeedbackIdeas]=useState([]); const [expandedUserFeedback,setExpandedUserFeedback]=useState(null); const [userFeedbackDetails,setUserFeedbackDetails]=useState({});
   const [taskForm, setTaskForm] = useState(blankTask); const [newsForm, setNewsForm] = useState(blankNews);
   const [questionDraft, setQuestionDraft] = useState({ title: "", description: "", question_type: "single", is_required: true, optionsText: "Možnost 1\nMožnost 2", min: 1, max: 10 });
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -43,12 +45,19 @@ export default function BetaAdminPage({ onOpenSurveys }) {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const [summary, issueResult, ideaResult, submissionResult] = await Promise.all([request("/beta/admin/overview"), request("/beta/admin/issues"), request("/beta/admin/ideas"), request("/beta/admin/submissions")]);
-      setOverview(summary); setIssues(issueResult.issues || []); setIdeas(ideaResult.ideas || []); setSubmissions(submissionResult.submissions || []);
+      const [summary, issueResult, ideaResult, submissionResult, userIssueResult, userIdeaResult] = await Promise.all([request("/beta/admin/overview"), request("/beta/admin/issues"), request("/beta/admin/ideas"), request("/beta/admin/submissions"), request("/beta/admin/user-feedback?kind=issue"), request("/beta/admin/user-feedback?kind=idea")]);
+      setOverview(summary); setIssues(issueResult.issues || []); setIdeas(ideaResult.ideas || []); setSubmissions(submissionResult.submissions || []); setUserFeedbackIssues(userIssueResult.tickets||[]); setUserFeedbackIdeas(userIdeaResult.tickets||[]);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }, [request]);
   useEffect(() => { load(); }, [load]);
-  const stats = useMemo(() => ({ activeTasks: (overview?.tasks || []).filter(t => !t.is_closed && t.is_active).length, newIssues: issues.filter(x => x.status === "new").length, openIdeas: ideas.filter(x => ["new", "considering"].includes(x.status)).length, pending: submissions.filter(x => ["submitted", "needs_info"].includes(x.status)).length }), [overview, issues, ideas, submissions]);
+  const stats = useMemo(() => ({
+    activeTasks: (overview?.tasks || []).filter(t => !t.is_closed && t.is_active).length,
+    newIssues: issues.filter(x => x.status === "new").length,
+    openIdeas: ideas.filter(x => ["new", "considering"].includes(x.status)).length,
+    pending: submissions.filter(x => ["submitted", "needs_info"].includes(x.status)).length,
+    newUserIssues: userFeedbackIssues.filter(x => x.status === "new").length,
+    newUserIdeas: userFeedbackIdeas.filter(x => x.status === "new").length,
+  }), [overview, issues, ideas, submissions, userFeedbackIssues, userFeedbackIdeas]);
 
   async function runAction(action, message) { setBusy(true); setError(""); setNotice(""); try { await action(); setNotice(message); await load(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   async function createTask(e) {
@@ -87,14 +96,45 @@ export default function BetaAdminPage({ onOpenSurveys }) {
   async function saveIssue(issue) { await runAction(() => request(`/beta/admin/issues/${issue.id}`, { method: "PATCH", body: JSON.stringify({ status: issue.status, admin_reply: issue.admin_reply || "" }) }), "Hlášení bylo uloženo."); }
   async function saveIdea(idea) { await runAction(() => request(`/beta/admin/ideas/${idea.id}`, { method: "PATCH", body: JSON.stringify({ status: idea.status }) }), "Stav nápadu byl uložen."); }
 
+
+  async function toggleUserFeedback(ticket) {
+    if(expandedUserFeedback===ticket.id){setExpandedUserFeedback(null);return;}
+    setExpandedUserFeedback(ticket.id);
+    try { const d=await request(`/beta/admin/user-feedback/${ticket.id}`); setUserFeedbackDetails(cur=>({...cur,[ticket.id]:d.ticket})); }
+    catch(err){setError(err.message);}
+  }
+  async function saveUserFeedback(ticket) {
+    const detail=userFeedbackDetails[ticket.id]||ticket;
+    await runAction(async()=>{
+      await request(`/beta/admin/user-feedback/${ticket.id}`,{method:"PATCH",body:JSON.stringify({status:detail.status,title:detail.title,body_html:detail.body_html})});
+    },"Uživatelský podnět byl uložen.");
+  }
+  async function replyUserFeedback(ticket) {
+    const key=`uf-${ticket.id}`; const body=(replyDrafts[key]||"").trim();
+    if(!body){setError("Napiš odpověď uživateli.");return;}
+    await runAction(async()=>{
+      await request(`/beta/admin/user-feedback/${ticket.id}/messages`,{method:"POST",body:JSON.stringify({body_html:body})});
+      setReplyDrafts(cur=>({...cur,[key]:""}));
+      const d=await request(`/beta/admin/user-feedback/${ticket.id}`);setUserFeedbackDetails(cur=>({...cur,[ticket.id]:d.ticket}));
+    },"Odpověď byla odeslána uživateli.");
+  }
+  async function deleteUserFeedback(ticket) {
+    if(!window.confirm(`Opravdu smazat podnět „${ticket.title}“?`))return;
+    await runAction(()=>request(`/beta/admin/user-feedback/${ticket.id}`,{method:"DELETE"}),"Uživatelský podnět byl smazán.");
+    setExpandedUserFeedback(null);
+  }
+
   if (loading) return <div className="iu-beta-admin-loading"><DragonflyLoader size={52} /></div>;
   return <div className="iu-beta-admin">
     <div className="iu-beta-admin-heading"><div><span className="iu-beta-admin-kicker">IN EVERY UNIVERSE · INTERNÍ SPRÁVA</span><h2>Beta administrace</h2><p>Řízení testování, zadávání úkolů a zpětná vazba od testerů.</p></div><button className="iu-beta-admin-refresh" type="button" onClick={load}>↻ Obnovit data</button></div>
     {error && <div className="iu-beta-admin-alert is-error">{error}</div>}{notice && <div className="iu-beta-admin-alert is-success">{notice}</div>}
     <div className="iu-beta-admin-stats"><article><strong>{stats.activeTasks}</strong><span>Aktivní úkoly</span></article><article><strong>{stats.pending}</strong><span>Čekající odevzdání</span></article><article><strong>{stats.newIssues}</strong><span>Nová hlášení</span></article><article><strong>{stats.openIdeas}</strong><span>Nápady k posouzení</span></article></div>
-    <nav className="iu-beta-admin-nav">{NAV.map(([id, label, icon]) => <button key={id} type="button" className={section === id ? "is-active" : ""} onClick={() => setSection(id)}>{icon} {label}{id === "submissions" && stats.pending > 0 && <b>{stats.pending}</b>}</button>)}</nav>
+    <nav className="iu-beta-admin-nav">{NAV.map(([id, label, icon]) => {
+      const freshCount = id === "userIssues" ? stats.newUserIssues : id === "userIdeas" ? stats.newUserIdeas : id === "issues" ? stats.newIssues : id === "ideas" ? stats.openIdeas : id === "tasks" ? stats.pending : 0;
+      return <button key={id} type="button" className={`${section === id ? "is-active" : ""} ${freshCount > 0 && (id === "userIssues" || id === "userIdeas") ? "has-new-items" : ""}`} onClick={() => setSection(id)}>{icon} {label}{freshCount > 0 && <b aria-label={`${freshCount} nových položek`}>{freshCount}</b>}</button>;
+    })}</nav>
 
-    {section === "overview" && <div className="iu-beta-admin-grid"><section className="iu-beta-admin-panel"><h3>Rychlé akce</h3><button onClick={() => setSection("tasks")}>＋ Zadat nový testovací úkol</button><button onClick={() => setSection("submissions")}>Zkontrolovat odevzdané úkoly</button><button onClick={() => setSection("issues")}>Otevřít hlášení</button><button onClick={() => setSection("ideas")}>Prohlédnout nápady</button><button onClick={onOpenSurveys}>Otevřít správu dotazníků ↗</button></section><section className="iu-beta-admin-panel"><h3>Poslední odevzdání</h3>{submissions.slice(0, 6).map(s => <div className="iu-beta-admin-inbox-row" key={s.id}><span><strong>{s.task_title}</strong><small>{s.display_name || s.username} · {formatDate(s.submitted_at)}</small></span><em>{SUB_STATUS[s.status]}</em></div>)}{!submissions.length && <p className="iu-beta-admin-empty">Zatím žádná odevzdání.</p>}</section></div>}
+    {section === "overview" && <div className="iu-beta-admin-grid"><section className="iu-beta-admin-panel"><h3>Rychlé akce</h3><button onClick={() => setSection("tasks")}>＋ Zadat nový testovací úkol</button><button onClick={() => setSection("submissions")}>Zkontrolovat odevzdané úkoly</button><button onClick={() => setSection("issues")}>Otevřít hlášení</button><button onClick={() => setSection("ideas")}>Prohlédnout nápady</button><button onClick={() => setSection("userIssues")}>Uživatelské problémy</button><button onClick={() => setSection("userIdeas")}>Uživatelské nápady</button><button onClick={onOpenSurveys}>Otevřít správu dotazníků ↗</button></section><section className="iu-beta-admin-panel"><h3>Poslední odevzdání</h3>{submissions.slice(0, 6).map(s => <div className="iu-beta-admin-inbox-row" key={s.id}><span><strong>{s.task_title}</strong><small>{s.display_name || s.username} · {formatDate(s.submitted_at)}</small></span><em>{SUB_STATUS[s.status]}</em></div>)}{!submissions.length && <p className="iu-beta-admin-empty">Zatím žádná odevzdání.</p>}</section></div>}
 
     {section === "tasks" && <>
       <section className="iu-beta-admin-panel iu-beta-collapsible-create">
@@ -137,6 +177,38 @@ export default function BetaAdminPage({ onOpenSurveys }) {
       </article>; })}
       {!ideas.length && <p className="iu-beta-admin-empty">Zatím žádné nápady.</p>}
     </section>}
+
+    {(section === "userIssues" || section === "userIdeas") && (() => {
+      const kind=section==="userIssues"?"issue":"idea";
+      const records=kind==="issue"?userFeedbackIssues:userFeedbackIdeas;
+      const title=kind==="issue"?"Uživatelské problémy":"Uživatelské nápady";
+      const allowedStatuses=kind==="idea"?USER_FEEDBACK_STATUS:Object.fromEntries(Object.entries(USER_FEEDBACK_STATUS).filter(([k])=>k!=="planned"));
+      return <section className="iu-beta-admin-panel iu-beta-record-browser">
+        <div className="iu-beta-task-browser-heading"><div><h3>{title} ({records.length})</h3><p>Soukromá schránka podnětů od všech registrovaných uživatelů. Nejde o interní beta hlášení.</p></div></div>
+        {records.map(ticket=>{
+          const open=expandedUserFeedback===ticket.id; const detail=userFeedbackDetails[ticket.id]||ticket;
+          return <article className={`iu-beta-task-group ${open?"is-expanded":""} ${ticket.status==="new"?"has-unread-feedback":""}`} key={ticket.id}>
+            <button type="button" className="iu-beta-task-group-toggle" onClick={()=>toggleUserFeedback(ticket)}>
+              <span><strong>{ticket.title}</strong><small>{ticket.display_name||ticket.username} · {formatDate(ticket.created_at)} · {CATEGORY[ticket.category]||ticket.category}</small></span>
+              <em className={`iu-beta-status-pill status-${ticket.status}`}>{USER_FEEDBACK_STATUS[ticket.status]||ticket.status}</em><b>{open?"−":"+"}</b>
+            </button>
+            {open&&<div className="iu-beta-task-group-body">
+              <label>Upravit název podnětu<input value={detail.title||""} onChange={e=>setUserFeedbackDetails(cur=>({...cur,[ticket.id]:{...detail,title:e.target.value}}))}/></label>
+              <label>Upravit obsah podnětu</label><RichTextEditor value={detail.body_html||""} onChange={v=>setUserFeedbackDetails(cur=>({...cur,[ticket.id]:{...detail,body_html:v}}))} minHeight={170}/>
+              {detail.direct_url&&<p><a href={detail.direct_url} target="_blank" rel="noreferrer">Otevřít přiložený odkaz ↗</a></p>}
+              <div className="iu-user-feedback-admin-thread">{(detail.messages||[]).map(msg=><article key={msg.id}><small>{msg.author_name} · {formatDate(msg.created_at)} · {msg.author_role==="admin"?"Administrace":"Uživatel"}</small><RichContent html={msg.body_html}/></article>)}</div>
+              <label>Odpověď uživateli</label><RichTextEditor value={replyDrafts[`uf-${ticket.id}`]||""} onChange={v=>setReplyDrafts(cur=>({...cur,[`uf-${ticket.id}`]:v}))} minHeight={130} placeholder="Soukromá odpověď…"/>
+              <div className="iu-beta-admin-record-actions"><button disabled={busy} onClick={()=>replyUserFeedback(ticket)}>Odeslat odpověď</button>
+                <select value={detail.status||"new"} onChange={e=>setUserFeedbackDetails(cur=>({...cur,[ticket.id]:{...detail,status:e.target.value}}))}>{Object.entries(allowedStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+                <button disabled={busy} onClick={()=>saveUserFeedback(ticket)}>Uložit stav</button><button type="button" className="iu-beta-danger-button" disabled={busy} onClick={()=>deleteUserFeedback(ticket)}>Smazat podnět</button>
+              </div>
+            </div>}
+          </article>;
+        })}
+        {!records.length&&<p className="iu-beta-admin-empty">V této schránce zatím nic není.</p>}
+      </section>;
+    })()}
+
     {section === "news" && <>
       <section className="iu-beta-admin-panel iu-beta-collapsible-create">
         <button type="button" className={`iu-beta-section-toggle ${showNewsForm || editingAnnouncementId ? "is-open" : ""}`} onClick={() => setShowNewsForm(v => !v)}><span><strong>{editingAnnouncementId ? "Upravit oznámení" : "Nové oznámení"}</strong><small>{editingAnnouncementId ? "Uprav obsah oznámení pro beta testery." : "Kliknutím rozbalíš editor nového oznámení."}</small></span><b>{showNewsForm || editingAnnouncementId ? "−" : "+"}</b></button>

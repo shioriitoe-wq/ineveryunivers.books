@@ -35,3 +35,40 @@
 .iu-beta-news-item .iu-beta-inline-expand>span{font-size:11px}
 .iu-beta-news-item .iu-beta-inline-detail .iu-beta-rich-content{color:#c3c8d0}
 @media(max-width:600px){.iu-beta-inline-expand{align-items:flex-start}.iu-beta-news-item .iu-beta-inline-expand{flex-direction:column;gap:5px}.iu-beta-inline-expand>span{white-space:normal}}
+
+
+/* Jednotný vzhled akcí v Beta centru – noční modř, jemné zlato a decentní záře. */
+.iu-beta button:not(.iu-beta-inline-expand):not(.iu-beta-nav button):not(.iu-beta-stars button){
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:9px 15px;
+  border:1px solid rgba(211,179,116,.52);
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(37,54,78,.96),rgba(67,51,61,.94));
+  color:#f2e7d5;
+  font:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+  text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 4px 13px rgba(0,0,0,.16);
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.iu-beta button:not(.iu-beta-inline-expand):not(.iu-beta-nav button):not(.iu-beta-stars button):hover:not(:disabled){
+  border-color:#e5c783;
+  background:linear-gradient(135deg,rgba(55,76,105,.98),rgba(91,65,72,.96));
+  color:#fff3d8;
+  box-shadow:0 0 0 1px rgba(226,192,126,.12),0 0 17px rgba(210,173,102,.17),0 6px 16px rgba(0,0,0,.2);
+  transform:translateY(-1px);
+}
+.iu-beta button:focus-visible{outline:2px solid #e4c47f;outline-offset:3px}
+.iu-beta button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.65);box-shadow:none}
+.iu-beta .iu-beta-secondary-action{background:rgba(15,30,50,.72);border-color:rgba(193,170,126,.35);color:#d9dce4;box-shadow:none}
+.iu-beta .iu-beta-danger-action{background:linear-gradient(135deg,rgba(91,39,48,.82),rgba(57,30,42,.92));border-color:rgba(204,119,112,.55);color:#ffd0c9}
+.iu-beta .iu-beta-back{background:rgba(14,29,48,.78);border-color:rgba(193,170,126,.34);color:#e4d7c3}
+.iu-beta .iu-beta-task-actions{align-items:center}

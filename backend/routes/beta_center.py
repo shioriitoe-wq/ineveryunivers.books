@@ -721,3 +721,269 @@ def delete_announcement(item_id):
         _notify_many(cursor,_beta_recipients(cursor),"beta_announcement_deleted","Oznámení bylo odstraněno",row['title'],"/sprahnikone141614/beta")
         connection.commit(); return jsonify({"message":"Oznámení bylo smazáno."})
     finally: connection.close()
+
+
+# ---------------------------------------------------------------------------
+# Uživatelské podněty (oddělené od interních beta hlášení a nápadů)
+# ---------------------------------------------------------------------------
+USER_FEEDBACK_STATUSES = {
+    "issue": {"new", "reviewing", "waiting_user", "in_progress", "resolved", "rejected"},
+    "idea": {"new", "reviewing", "waiting_user", "in_progress", "resolved", "rejected", "planned"},
+}
+
+
+def _feedback_detail(cursor, ticket_id, user_id=None):
+    query = """
+        SELECT f.*, u.username, COALESCE(NULLIF(u.display_name,''),u.username) AS display_name
+        FROM beta_user_feedback f JOIN app_users u ON u.id=f.user_id
+        WHERE f.id=?
+    """
+    params = [ticket_id]
+    if user_id is not None:
+        query += " AND f.user_id=?"
+        params.append(user_id)
+    cursor.execute(query, tuple(params))
+    ticket = cursor.fetchone()
+    if not ticket:
+        return None
+    item = dict(ticket)
+    cursor.execute("""
+        SELECT m.id,m.author_id,m.body_html,m.created_at,
+               COALESCE(NULLIF(u.display_name,''),u.username) AS author_name,
+               CASE WHEN m.author_id=f.user_id THEN 'user' ELSE 'admin' END AS author_role
+        FROM beta_user_feedback_messages m
+        JOIN beta_user_feedback f ON f.id=m.feedback_id
+        JOIN app_users u ON u.id=m.author_id
+        WHERE m.feedback_id=? ORDER BY m.created_at,m.id
+    """, (ticket_id,))
+    item["messages"] = _serialise(cursor.fetchall())
+    return _serialise([item])[0]
+
+
+@beta_center_bp.get("/api/user-feedback")
+@require_user
+def user_feedback_list():
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT id,kind,title,category,status,direct_url,created_at,updated_at
+            FROM beta_user_feedback WHERE user_id=? ORDER BY updated_at DESC,id DESC
+        """, (request.user_id,))
+        return jsonify({"tickets": _serialise(cursor.fetchall())})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.get("/api/user-feedback/<int:ticket_id>")
+@require_user
+def user_feedback_detail(ticket_id):
+    connection = get_connection()
+    try:
+        item = _feedback_detail(connection.cursor(), ticket_id, request.user_id)
+        if not item:
+            return jsonify({"message":"Podnět nebyl nalezen."}),404
+        return jsonify({"ticket":item})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.post("/api/user-feedback")
+@require_user
+def user_feedback_create():
+    data=request.get_json(silent=True) or {}
+    kind=data.get("kind")
+    title=str(data.get("title") or "").strip()
+    body=str(data.get("body_html") or "")
+    category=str(data.get("category") or "other").strip()[:80]
+    direct_url=_valid_url(data.get("direct_url"))
+    if kind not in USER_FEEDBACK_STATUSES or not title or len(title)>180 or not body.strip() or len(body)>100000 or direct_url is None:
+        return jsonify({"message":"Vyplň typ, název a popis podnětu. Zkontroluj také přímý odkaz."}),400
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("""
+            INSERT INTO beta_user_feedback(user_id,kind,title,category,body_html,direct_url,status)
+            VALUES(?,?,?,?,?,?,'new') RETURNING id
+        """,(request.user_id,kind,title,category,body,direct_url))
+        ticket_id=cursor.fetchone()["id"]
+        for admin_id in _admin_recipients(cursor):
+            create_notification(cursor,admin_id,"user_feedback_new",
+                "Nový uživatelský podnět",title,
+                "/sprahnikone141614/beta",{"feedback_id":ticket_id,"kind":kind})
+        connection.commit()
+        return jsonify({"message":"Podnět byl odeslán administraci.","id":ticket_id}),201
+    finally:
+        connection.close()
+
+
+@beta_center_bp.patch("/api/user-feedback/<int:ticket_id>")
+@require_user
+def user_feedback_update(ticket_id):
+    data=request.get_json(silent=True) or {}
+    title=str(data.get("title") or "").strip()
+    body=str(data.get("body_html") or "")
+    direct_url=_valid_url(data.get("direct_url"))
+    if not title or len(title)>180 or not body.strip() or len(body)>100000 or direct_url is None:
+        return jsonify({"message":"Zkontroluj název, popis a přímý odkaz."}),400
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("""
+            UPDATE beta_user_feedback SET title=?,body_html=?,direct_url=?,updated_at=NOW()
+            WHERE id=? AND user_id=? AND status='new' RETURNING id
+        """,(title,body,direct_url,ticket_id,request.user_id))
+        if not cursor.fetchone():
+            return jsonify({"message":"Podnět nebyl nalezen nebo už jej administrace začala řešit."}),404
+        for admin_id in _admin_recipients(cursor):
+            create_notification(cursor,admin_id,"user_feedback_updated","Upravený uživatelský podnět",title,
+                "/sprahnikone141614/beta",{"feedback_id":ticket_id})
+        connection.commit()
+        return jsonify({"message":"Podnět byl upraven."})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.delete("/api/user-feedback/<int:ticket_id>")
+@require_user
+def user_feedback_delete(ticket_id):
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("DELETE FROM beta_user_feedback WHERE id=? AND user_id=? AND status='new' RETURNING id",(ticket_id,request.user_id))
+        if not cursor.fetchone():
+            return jsonify({"message":"Podnět nebyl nalezen nebo už jej administrace začala řešit."}),404
+        for admin_id in _admin_recipients(cursor):
+            create_notification(cursor,admin_id,"user_feedback_deleted","Uživatelský podnět byl odstraněn","Uživatel odstranil svůj podnět.","/sprahnikone141614/beta")
+        connection.commit()
+        return jsonify({"message":"Podnět byl smazán."})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.post("/api/user-feedback/<int:ticket_id>/messages")
+@require_user
+def user_feedback_user_message(ticket_id):
+    data=request.get_json(silent=True) or {}
+    body=str(data.get("body_html") or "")
+    if not body.strip() or len(body)>100000:
+        return jsonify({"message":"Napiš zprávu."}),400
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("SELECT id,title FROM beta_user_feedback WHERE id=? AND user_id=?",(ticket_id,request.user_id))
+        ticket=cursor.fetchone()
+        if not ticket: return jsonify({"message":"Podnět nebyl nalezen."}),404
+        cursor.execute("INSERT INTO beta_user_feedback_messages(feedback_id,author_id,body_html) VALUES(?,?,?)",(ticket_id,request.user_id,body))
+        cursor.execute("UPDATE beta_user_feedback SET updated_at=NOW() WHERE id=?",(ticket_id,))
+        for admin_id in _admin_recipients(cursor):
+            create_notification(cursor,admin_id,"user_feedback_message","Nová zpráva k uživatelskému podnětu",ticket["title"],
+                "/sprahnikone141614/beta",{"feedback_id":ticket_id})
+        connection.commit()
+        return jsonify({"message":"Zpráva byla odeslána."}),201
+    finally:
+        connection.close()
+
+
+@beta_center_bp.get("/api/beta/admin/user-feedback")
+@require_user
+def admin_user_feedback_list():
+    if not _admin_required(): return jsonify({"message":"Pouze administrátor."}),403
+    kind=request.args.get("kind")
+    if kind not in USER_FEEDBACK_STATUSES: return jsonify({"message":"Neplatný typ podnětu."}),400
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("""
+            SELECT f.id,f.user_id,f.kind,f.title,f.category,f.body_html,f.direct_url,f.status,f.created_at,f.updated_at,
+                   u.username,COALESCE(NULLIF(u.display_name,''),u.username) AS display_name
+            FROM beta_user_feedback f JOIN app_users u ON u.id=f.user_id
+            WHERE f.kind=? ORDER BY f.updated_at DESC,f.id DESC
+        """,(kind,))
+        return jsonify({"tickets":_serialise(cursor.fetchall())})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.get("/api/beta/admin/user-feedback/<int:ticket_id>")
+@require_user
+def admin_user_feedback_detail(ticket_id):
+    if not _admin_required(): return jsonify({"message":"Pouze administrátor."}),403
+    connection=get_connection()
+    try:
+        item=_feedback_detail(connection.cursor(),ticket_id)
+        if not item: return jsonify({"message":"Podnět nebyl nalezen."}),404
+        return jsonify({"ticket":item})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.patch("/api/beta/admin/user-feedback/<int:ticket_id>")
+@require_user
+def admin_user_feedback_update(ticket_id):
+    if not _admin_required(): return jsonify({"message":"Pouze administrátor."}),403
+    data=request.get_json(silent=True) or {}
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("SELECT id,user_id,kind,title FROM beta_user_feedback WHERE id=?",(ticket_id,))
+        ticket=cursor.fetchone()
+        if not ticket: return jsonify({"message":"Podnět nebyl nalezen."}),404
+        status=data.get("status", "new")
+        if status not in USER_FEEDBACK_STATUSES[ticket["kind"]]:
+            return jsonify({"message":"Neplatný stav podnětu."}),400
+        title=str(data.get("title",ticket["title"]) or "").strip()
+        body=str(data.get("body_html") or "")
+        if not title or len(title)>180 or (body and len(body)>100000):
+            return jsonify({"message":"Zkontroluj název a obsah podnětu."}),400
+        cursor.execute("""
+            UPDATE beta_user_feedback SET title=?,body_html=CASE WHEN ?='' THEN body_html ELSE ? END,
+                status=?,updated_at=NOW() WHERE id=?
+        """,(title,body,body,status,ticket_id))
+        create_notification(cursor,ticket["user_id"],"user_feedback_status","Změna stavu tvého podnětu",
+            f"{title} · {status}","/account?tab=support",{"feedback_id":ticket_id,"status":status})
+        connection.commit()
+        return jsonify({"message":"Podnět byl aktualizován."})
+    finally:
+        connection.close()
+
+
+@beta_center_bp.post("/api/beta/admin/user-feedback/<int:ticket_id>/messages")
+@require_user
+def admin_user_feedback_message(ticket_id):
+    if not _admin_required(): return jsonify({"message":"Pouze administrátor."}),403
+    data=request.get_json(silent=True) or {}
+    body=str(data.get("body_html") or "")
+    if not body.strip() or len(body)>100000: return jsonify({"message":"Napiš zprávu."}),400
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("SELECT id,user_id,title FROM beta_user_feedback WHERE id=?",(ticket_id,))
+        ticket=cursor.fetchone()
+        if not ticket: return jsonify({"message":"Podnět nebyl nalezen."}),404
+        cursor.execute("INSERT INTO beta_user_feedback_messages(feedback_id,author_id,body_html) VALUES(?,?,?)",(ticket_id,request.user_id,body))
+        cursor.execute("UPDATE beta_user_feedback SET updated_at=NOW() WHERE id=?",(ticket_id,))
+        create_notification(cursor,ticket["user_id"],"user_feedback_reply","Administrace odpověděla na tvůj podnět",
+            ticket["title"],"/account?tab=support",{"feedback_id":ticket_id})
+        connection.commit()
+        return jsonify({"message":"Odpověď byla odeslána."}),201
+    finally:
+        connection.close()
+
+
+@beta_center_bp.delete("/api/beta/admin/user-feedback/<int:ticket_id>")
+@require_user
+def admin_user_feedback_delete(ticket_id):
+    if not _admin_required(): return jsonify({"message":"Pouze administrátor."}),403
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("DELETE FROM beta_user_feedback WHERE id=? RETURNING user_id,title",(ticket_id,))
+        ticket=cursor.fetchone()
+        if not ticket: return jsonify({"message":"Podnět nebyl nalezen."}),404
+        create_notification(cursor,ticket["user_id"],"user_feedback_deleted","Tvůj podnět byl odstraněn",
+            ticket["title"],"/account?tab=support")
+        connection.commit()
+        return jsonify({"message":"Podnět byl odstraněn."})
+    finally:
+        connection.close()

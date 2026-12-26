@@ -55,3 +55,49 @@
 .iu-beta-task-inline-actions .iu-beta-danger-button:hover{background:rgba(150,55,55,.3)!important;border-color:rgba(220,110,100,.8)!important}
 .iu-beta-task-inline-actions button:focus-visible{outline:2px solid #e1c17f;outline-offset:2px}
 @media(max-width:620px){.iu-beta-task-group-heading{flex-wrap:wrap;padding:0 8px 8px}.iu-beta-task-group-heading>.iu-beta-task-group-toggle{width:100%;padding-right:4px}.iu-beta-task-inline-actions{padding:0 0 4px 12px}}
+
+.iu-user-feedback-admin-thread{display:grid;gap:10px;margin:16px 0}.iu-user-feedback-admin-thread article{padding:12px;border:1px solid rgba(190,151,87,.25);border-radius:10px;background:rgba(255,255,255,.035)}.iu-user-feedback-admin-thread small{display:block;opacity:.7;margin-bottom:7px}.iu-user-feedback-admin-thread img,.iu-user-feedback-admin-thread video{max-width:100%;height:auto}
+
+
+/* Sjednocené akční prvky administrace: elegantní modro-zlatý povrch místo výchozích šedých tlačítek. */
+.iu-beta-admin button:not(.iu-beta-task-group-toggle):not(.iu-beta-submission-row button):not(.iu-beta-section-toggle):not(.iu-beta-admin-nav button):not(.iu-beta-stars button){
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid rgba(205,174,113,.48);
+  border-radius:9px;
+  background:linear-gradient(135deg,rgba(34,53,78,.96),rgba(65,49,60,.94));
+  color:#f0e5d4;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  line-height:1.35;
+  text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 11px rgba(0,0,0,.15);
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.iu-beta-admin button:not(.iu-beta-task-group-toggle):not(.iu-beta-submission-row button):not(.iu-beta-section-toggle):not(.iu-beta-admin-nav button):not(.iu-beta-stars button):hover:not(:disabled){
+  border-color:#e2c17e;
+  background:linear-gradient(135deg,rgba(52,74,103,.98),rgba(89,64,73,.96));
+  color:#fff2d6;
+  box-shadow:0 0 0 1px rgba(226,192,126,.1),0 0 15px rgba(210,173,102,.15),0 5px 14px rgba(0,0,0,.2);
+  transform:translateY(-1px);
+}
+.iu-beta-admin button:focus-visible{outline:2px solid #e1c17f;outline-offset:3px}
+.iu-beta-admin button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;transform:none}
+.iu-beta-admin .iu-beta-danger-button,
+.iu-beta-admin .iu-beta-admin-record-actions .iu-beta-danger-button{
+  border-color:rgba(203,112,105,.58)!important;
+  background:linear-gradient(135deg,rgba(91,39,48,.9),rgba(56,30,42,.96))!important;
+  color:#ffd0c9!important;
+}
+.iu-beta-admin .iu-beta-danger-button:hover:not(:disabled){border-color:#e18b80!important;background:linear-gradient(135deg,rgba(119,48,57,.95),rgba(73,34,47,.98))!important}
+.iu-beta-admin .iu-beta-admin-cancel{background:rgba(13,28,47,.78);border-color:rgba(190,170,132,.34);color:#d8dce4}
+.iu-beta-admin .iu-beta-admin-primary{background:linear-gradient(120deg,rgba(112,77,69,.96),rgba(133,103,61,.96));border-color:#d8b878;color:#fff0d2;box-shadow:0 0 16px rgba(203,164,94,.14)}
+.iu-beta-admin .iu-beta-admin-primary:hover:not(:disabled){background:linear-gradient(120deg,#76505a,#927447);box-shadow:0 0 19px rgba(214,177,106,.22)}
+.iu-beta-admin .iu-beta-task-inline-actions button{min-height:34px;padding:7px 11px}
+.iu-beta-admin .iu-beta-task-extend{background:rgba(20,37,59,.8);color:#e8d8ba}
