@@ -55,6 +55,8 @@ export default function RichTextEditor({ value = "", onChange, placeholder = "Za
   const [linkText, setLinkText] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaType, setMediaType] = useState("video");
   const [imageBusy, setImageBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
@@ -224,6 +226,41 @@ console.log("SELECTION:", window.getSelection()?.toString());
     savedRangeRef.current = range.cloneRange();
     setDialog(null);
     emitChange();
+  };
+
+  const insertMedia = () => {
+    const url = safeUrl(mediaUrl, false);
+    if (!url || !/^https:\/\//i.test(url)) { setMessage("Médium musí mít platnou HTTPS adresu."); return; }
+    restoreSelection();
+    const editor = editorRef.current;
+    if (!editor) return;
+    const selection = window.getSelection();
+    let range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+      range = document.createRange(); range.selectNodeContents(editor); range.collapse(false);
+    }
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "display:block;max-width:100%;margin:16px 0";
+    if (mediaType === "audio") {
+      const audio = document.createElement("audio"); audio.controls = true; audio.preload = "metadata"; audio.src = url; audio.style.maxWidth = "100%"; wrapper.appendChild(audio);
+    } else {
+      let embed = "";
+      try {
+        const parsed = new URL(url);
+        if (parsed.hostname.includes("youtu.be")) embed = `https://www.youtube-nocookie.com/embed/${parsed.pathname.slice(1)}`;
+        else if (parsed.hostname.includes("youtube.com") && parsed.searchParams.get("v")) embed = `https://www.youtube-nocookie.com/embed/${parsed.searchParams.get("v")}`;
+      } catch {}
+      if (embed) {
+        const frame = document.createElement("iframe"); frame.src = embed; frame.title = "Vložené video"; frame.loading = "lazy"; frame.allowFullscreen = true;
+        frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+        frame.style.cssText = "width:100%;aspect-ratio:16/9;border:0"; wrapper.appendChild(frame);
+      } else {
+        const video = document.createElement("video"); video.controls = true; video.preload = "metadata"; video.src = url; video.style.cssText = "width:100%;max-height:520px"; wrapper.appendChild(video);
+      }
+    }
+    range.deleteContents(); range.insertNode(wrapper); range.setStartAfter(wrapper); range.collapse(true);
+    selection?.removeAllRanges(); selection?.addRange(range); savedRangeRef.current = range.cloneRange();
+    setDialog(null); setMediaUrl(""); emitChange();
   };
 
   const uploadImageFile = async (file) => {
@@ -830,6 +867,7 @@ console.log("SELECTION:", window.getSelection()?.toString());
         <button type="button" title="Zarovnat vpravo" onMouseDown={keepSelection} onClick={() => runCommand("justifyRight")}>⇥</button>
         <button type="button" onMouseDown={keepSelection} onClick={openLinkDialog}>🔗 Odkaz</button>
         <button type="button" onMouseDown={keepSelection} onClick={() => { saveSelection(); setImageUrl(""); setDialog("image"); }}>▧ Obrázek</button>
+        <button type="button" title="Vložit video nebo hudbu" onMouseDown={keepSelection} onClick={() => { saveSelection(); setMediaUrl(""); setMediaType("video"); setDialog("media"); }}>▶ Média</button>
         <button type="button" title="Vložit zvýrazněný informační panel" onMouseDown={keepSelection} onClick={insertNotePanel}>✧ Panel poznámky</button>
         <div className="rich-text-editor__emoji-wrap">
           <button type="button" title="Vložit emoji" aria-label="Vložit emoji" onMouseDown={keepSelection} onClick={() => { saveSelection(); setEmojiOpen((open) => !open); }}>☺ Emoji</button>
@@ -864,6 +902,13 @@ console.log("SELECTION:", window.getSelection()?.toString());
           <label>Zobrazovaný text<input value={linkText} onChange={(e) => setLinkText(e.target.value)} autoFocus /></label>
           <label>Adresa odkazu<input value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://…" /></label>
           <div className="rich-text-editor__dialog-actions"><button type="button" onClick={() => setDialog(null)}>Zrušit</button><button type="button" onClick={insertLink}>Vložit odkaz</button></div>
+        </div></div>}
+      {dialog === "media" && <div className="rich-text-editor__dialog" role="dialog" aria-modal="true" aria-label="Vložit video nebo hudbu">
+        <div className="rich-text-editor__dialog-card"><h3>Vložit video nebo hudbu</h3>
+          <label>Typ média<select value={mediaType} onChange={(e) => setMediaType(e.target.value)}><option value="video">Video (MP4 / WebM / YouTube)</option><option value="audio">Hudba / zvuk (MP3 / WAV / OGG)</option></select></label>
+          <label>Adresa média (HTTPS)<input value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} placeholder="https://…" /></label>
+          <p>Vloží přehrávač přímo do textu. YouTube odkazy se zobrazí jako vložené video.</p>
+          <div className="rich-text-editor__dialog-actions"><button type="button" onClick={() => setDialog(null)}>Zrušit</button><button type="button" onClick={insertMedia}>Vložit médium</button></div>
         </div></div>}
       {dialog === "image" && <div className="rich-text-editor__dialog" role="dialog" aria-modal="true" aria-label="Vložit obrázek">
         <div className="rich-text-editor__dialog-card"><h3>Vložit obrázek</h3>
