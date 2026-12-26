@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&display=swap");
+
 .videos-cinema-page{--film-gold:#d7b879;min-height:100vh;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;padding:24px clamp(14px,3vw,42px) 70px;color:#f2eaf5;background:radial-gradient(ellipse at 65% 22%,rgba(55,39,20,.32),transparent 45%),radial-gradient(ellipse at 8% 70%,rgba(48,30,16,.24),transparent 42%),#04060c;font-family:"Cormorant Garamond",Georgia,serif}
 .videos-cinema-page *{box-sizing:border-box}
 .videos-cinema-glow{position:absolute;z-index:-2;pointer-events:none;filter:blur(28px);border-radius:50%;opacity:.5}
@@ -535,5 +537,4106 @@
 
   .videos-featured-content {
     padding: 8px !important;
+  }
+}
+
+/* Vlastní zlatě konturovaný video přehrávač – hudební přehrávač zůstává beze změny. */
+.videos-screen-frame > .universe-video-player {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: min(68vh, 720px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.videos-screen-frame > .universe-video-player::before { border-radius: 0; }
+@media (max-width: 600px) {
+  .videos-screen-frame > .universe-video-player { max-height: 45vh; }
+}
+
+
+/* FILMOTÉKA – noční promítání pod hvězdami */
+.videos-cinema-page {
+  min-height: 100vh;
+  background-color: #080611;
+  background-image:
+    linear-gradient(180deg, rgba(5, 5, 12, .18) 0%, rgba(5, 5, 12, .08) 42%, rgba(5, 5, 12, .34) 100%),
+    url("../assets/backgrounds/filmoteka.webp");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Obsah je promítaný přímo na látku plátna – panely zůstávají průsvitné. */
+.videos-cinema-header,
+.videos-main-nav,
+.videos-cinema-layout,
+.videos-book-shelf,
+.videos-cinema-footer,
+.videos-state {
+  position: relative;
+  z-index: 1;
+}
+.videos-cinema-header { text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+.videos-title-block h1 { text-shadow: 0 0 12px rgba(255,218,148,.42), 0 2px 12px rgba(0,0,0,.75); }
+.videos-intro, .videos-back, .videos-header-mark { text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+.videos-main-nav button,
+.videos-book-filters button {
+  background: rgba(8, 7, 13, .48);
+  border-color: rgba(236, 199, 128, .36);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.videos-film-library {
+  background: linear-gradient(145deg, rgba(10, 8, 16, .64), rgba(7, 7, 13, .48));
+  border-color: rgba(239, 199, 125, .48);
+  box-shadow: inset 0 0 35px rgba(236, 190, 105, .045), 0 12px 45px rgba(0,0,0,.22), 0 0 22px rgba(222,174,94,.08);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.videos-featured-card {
+  background: linear-gradient(145deg, rgba(8, 7, 13, .58), rgba(5, 5, 11, .46));
+  border-color: rgba(239, 199, 125, .58);
+  box-shadow: 0 14px 50px rgba(0,0,0,.3), 0 0 25px rgba(220,176,101,.12), inset 0 0 32px rgba(220,179,106,.035);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.videos-featured-content { background: rgba(6, 5, 11, .42); }
+.videos-author-comment {
+  background: rgba(6, 5, 11, .56);
+  border-color: rgba(236, 194, 116, .46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.videos-library-item.active {
+  background: linear-gradient(105deg, rgba(118,82,34,.28), rgba(8,7,13,.48));
+  border-color: rgba(238, 199, 126, .72);
+}
+.videos-universe-links a {
+  background: rgba(8, 7, 13, .48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.videos-cinema-grain { opacity: .075; }
+.videos-cinema-glow-one, .videos-cinema-glow-two { opacity: .22; }
+.videos-cinema-sparkles i { opacity: .45; }
+
+@media (max-width: 950px) {
+  .videos-cinema-page {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+}
+@media (max-width: 600px) {
+  .videos-cinema-page {
+    background-position: 48% top;
+    background-size: auto 100vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .videos-cinema-glow-one, .videos-cinema-glow-two,
+  .videos-cinema-sparkles i { animation: none !important; }
+}
+
+/* =========================================================
+   FILMOTÉKA – KOMPOZICE UVNITŘ PROMÍTACÍHO PLÁTNA
+   Desktop: stránka drží výšku viewportu, posouvají se pouze
+   vnitřní seznam filmů a detail filmu. Mobil zůstává responzivní.
+========================================================= */
+@media (min-width: 951px) {
+  .videos-cinema-page {
+    height: 100svh !important;
+    min-height: 620px !important;
+    max-height: 100svh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    padding: clamp(12px, 1.8vh, 22px) clamp(18px, 3vw, 48px) clamp(10px, 1.5vh, 18px) !important;
+    background-image:
+      linear-gradient(180deg, rgba(5, 5, 12, .12), rgba(5, 5, 12, .28)),
+      url("../assets/backgrounds/filmoteka.webp") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .videos-cinema-header {
+    flex: 0 0 auto !important;
+    margin: 0 auto clamp(8px, 1.4vh, 14px) !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    gap: 10px !important;
+  }
+
+  .videos-title-block h1 {
+    font-size: clamp(28px, 3.2vw, 46px) !important;
+    line-height: 1 !important;
+  }
+
+  .videos-intro {
+    margin-top: 6px !important;
+    font-size: 10px !important;
+  }
+
+  .videos-eyebrow { margin-bottom: 5px !important; }
+
+  .videos-main-nav {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin: 0 auto clamp(9px, 1.4vh, 14px) !important;
+    gap: 8px !important;
+  }
+
+  .videos-main-nav button {
+    min-height: clamp(34px, 5vh, 44px) !important;
+    padding: 7px 10px !important;
+  }
+
+  .videos-book-shelf {
+    flex: 0 0 auto !important;
+    max-height: 15vh !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    grid-auto-columns: minmax(110px, 145px) !important;
+    grid-auto-flow: column !important;
+    grid-template-columns: none !important;
+    margin: 0 auto 9px !important;
+    padding: 2px 2px 7px !important;
+  }
+
+  .videos-book-cover { min-height: 105px !important; }
+
+  .videos-cinema-layout {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 1800px !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(230px, 31%) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    grid-template-areas: "library screen" !important;
+    align-items: stretch !important;
+    gap: clamp(12px, 1.5vw, 24px) !important;
+    overflow: hidden !important;
+  }
+
+  .videos-film-library {
+    grid-area: library !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: clamp(10px, 1.3vw, 17px) !important;
+    overflow: hidden !important;
+    background: linear-gradient(145deg, rgba(10, 9, 15, .78), rgba(7, 8, 14, .72)) !important;
+    backdrop-filter: blur(7px);
+  }
+
+  .videos-library-heading {
+    flex: 0 0 auto !important;
+    margin: 0 4px 9px !important;
+  }
+
+  .videos-library-heading h2 { font-size: clamp(19px, 1.6vw, 25px) !important; }
+
+  .videos-library-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 2px 5px 2px 1px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(215, 184, 121, .55) transparent !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+    animation: none !important;
+  }
+
+  .videos-library-list::-webkit-scrollbar { display: block !important; width: 4px !important; }
+  .videos-library-list::-webkit-scrollbar-thumb { background: rgba(215,184,121,.48); border-radius: 8px; }
+
+  .videos-library-track {
+    height: auto !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .videos-library-loop-group { gap: 8px !important; }
+  .videos-library-loop-group:nth-child(2) { display: none !important; }
+
+  .videos-library-item {
+    gap: 7px !important;
+    padding: 7px !important;
+  }
+
+  .videos-library-poster {
+    height: clamp(112px, 18vh, 180px) !important;
+    min-height: 0 !important;
+  }
+
+  .videos-library-item-copy strong { font-size: clamp(13px, 1.05vw, 17px) !important; }
+  .videos-library-footer { flex: 0 0 auto !important; margin: 8px 3px 0 !important; padding-top: 7px !important; }
+
+  .videos-screen-column {
+    grid-area: screen !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 1px 5px 3px 1px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(215, 184, 121, .48) transparent !important;
+  }
+
+  .videos-featured-card {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    background: linear-gradient(145deg, rgba(7, 7, 12, .82), rgba(4, 6, 12, .88)) !important;
+    backdrop-filter: blur(7px);
+  }
+
+  .videos-screen-frame {
+    min-height: 0 !important;
+    max-height: 42vh !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .videos-screen-frame > .universe-video-player {
+    max-height: 42vh !important;
+  }
+
+  .videos-screen-frame video {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 42vh !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+
+  .videos-featured-content { padding: clamp(11px, 1.4vw, 18px) !important; }
+  .videos-featured-content h2 { margin: 5px 0 7px !important; font-size: clamp(20px, 2vw, 29px) !important; }
+  .videos-description { margin: 0 0 9px !important; font-size: 13px !important; line-height: 1.45 !important; }
+  .videos-meta-grid { gap: 12px 20px !important; padding: 10px 0 11px !important; }
+  .videos-meta-section h3 { margin-bottom: 6px !important; }
+  .videos-meta-section ul { gap: 4px !important; }
+  .videos-meta-section li { font-size: 14px !important; }
+  .videos-universe-links { gap: 7px !important; }
+  .videos-universe-links a { min-height: 70px !important; padding: 7px 5px !important; gap: 4px !important; }
+  .videos-universe-links a span { font-size: 20px !important; }
+  .videos-universe-links a b { font-size: 9px !important; }
+  .videos-universe-links a small { font-size: 7px !important; }
+
+  .videos-author-comment {
+    flex: 0 0 auto !important;
+    grid-area: auto !important;
+    margin-top: 9px !important;
+    padding: 11px 15px !important;
+    gap: 11px !important;
+    background: rgba(6, 8, 13, .78) !important;
+    backdrop-filter: blur(7px);
+  }
+
+  .videos-comment-mark { font-size: 43px !important; }
+  .videos-author-comment p { font-size: 14px !important; line-height: 1.45 !important; }
+  .videos-cinema-footer { flex: 0 0 auto !important; margin: 6px auto 0 !important; font-size: 7px !important; }
+
+  .videos-state { flex: 1 1 auto !important; min-height: 0 !important; margin: 12px auto !important; }
+}
+
+@media (min-width: 951px) and (max-height: 760px) {
+  .videos-cinema-page { min-height: 0 !important; padding-top: 8px !important; padding-bottom: 7px !important; }
+  .videos-cinema-header { margin-bottom: 6px !important; }
+  .videos-title-block h1 { font-size: clamp(25px, 3vw, 38px) !important; }
+  .videos-intro { margin-top: 4px !important; }
+  .videos-main-nav { margin-bottom: 7px !important; }
+  .videos-main-nav button { min-height: 32px !important; }
+  .videos-library-poster { height: clamp(85px, 15vh, 125px) !important; }
+  .videos-screen-frame, .videos-screen-frame > .universe-video-player,
+  .videos-screen-frame video { max-height: 36vh !important; }
+  .videos-featured-content { padding: 9px 12px !important; }
+  .videos-meta-grid { padding: 7px 0 !important; }
+  .videos-universe-links a { min-height: 56px !important; }
+  .videos-author-comment { padding: 7px 10px !important; }
+}
+
+
+/* FINÁLNÍ DOLADĚNÍ – vzdušnější kompozice, více viditelného plátna */
+@media (min-width: 951px) {
+  .videos-cinema-page {
+    padding: 8px clamp(22px, 4vw, 64px) 8px !important;
+  }
+  .videos-cinema-header {
+    max-width: none !important;
+    margin-bottom: 6px !important;
+  }
+  .videos-title-block h1 {
+    font-size: clamp(26px, 2.65vw, 38px) !important;
+    letter-spacing: .19em !important;
+  }
+  .videos-eyebrow { font-size: 8px !important; }
+  .videos-intro { margin-top: 3px !important; font-size: 9px !important; }
+  .videos-main-nav {
+    max-width: none !important;
+    margin-bottom: 8px !important;
+    gap: 7px !important;
+  }
+  .videos-main-nav button {
+    min-height: 34px !important;
+    padding: 6px 9px !important;
+    font-size: 9px !important;
+  }
+  .videos-cinema-layout {
+    max-width: none !important;
+    grid-template-columns: minmax(205px, 25%) minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  .videos-film-library {
+    padding: 10px 11px !important;
+    border-radius: 10px !important;
+  }
+  .videos-library-heading { margin: 0 3px 6px !important; gap: 8px !important; }
+  .videos-library-rule { height: 29px !important; }
+  .videos-library-heading p { font-size: 8px !important; }
+  .videos-library-heading h2 { font-size: 19px !important; }
+  .videos-library-count { font-size: 10px !important; }
+  .videos-library-item { gap: 5px !important; padding: 6px !important; }
+  .videos-library-poster { height: clamp(76px, 12vh, 108px) !important; }
+  .videos-library-item-copy strong { font-size: 13px !important; }
+  .videos-library-item-copy small { font-size: 9px !important; }
+  .videos-library-loop-group { gap: 6px !important; }
+  .videos-library-footer { margin-top: 6px !important; padding-top: 6px !important; font-size: 7px !important; }
+  .videos-screen-column { padding: 0 3px 2px 0 !important; }
+  .videos-featured-card { border-radius: 10px !important; }
+  .videos-screen-frame {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    max-height: 35vh !important;
+    aspect-ratio: 16 / 9 !important;
+    justify-content: center !important;
+  }
+  .videos-screen-frame > .universe-video-player {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 35vh !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+  .videos-screen-frame video {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 35vh !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+  .videos-featured-content { padding: 9px 13px !important; }
+  .videos-video-heading .videos-eyebrow { font-size: 8px !important; }
+  .videos-featured-content h2 { margin: 4px 0 5px !important; font-size: 22px !important; }
+  .videos-description { margin-bottom: 7px !important; font-size: 12px !important; line-height: 1.4 !important; }
+  .videos-info-foldout { margin-top: 8px !important; }
+  .videos-info-foldout > summary { padding: 9px 12px !important; font-size: 9px !important; }
+  .videos-info-foldout-content { padding: 0 12px 10px !important; }
+  .videos-meta-grid { gap: 8px 16px !important; padding: 7px 0 !important; }
+  .videos-meta-section h3 { margin-bottom: 4px !important; font-size: 9px !important; }
+  .videos-meta-section ul { gap: 3px !important; }
+  .videos-meta-section li { font-size: 12px !important; }
+  .videos-universe-links { gap: 6px !important; }
+  .videos-universe-links a { min-height: 52px !important; padding: 5px !important; gap: 3px !important; }
+  .videos-universe-links a span { font-size: 17px !important; }
+  .videos-universe-links a b { font-size: 8px !important; }
+  .videos-universe-links a small { font-size: 7px !important; }
+  .videos-author-comment { margin-top: 6px !important; padding: 7px 10px !important; }
+  .videos-comment-mark { font-size: 32px !important; }
+  .videos-author-comment p { font-size: 12px !important; }
+  .videos-cinema-footer { margin-top: 4px !important; font-size: 6px !important; }
+}
+
+
+/* JEDNO PROMÍTACÍ PLÁTNO – veškerý obsah stránky je uvnitř tohoto kontejneru. */
+@media (min-width: 951px) {
+  .videos-cinema-page {
+    width: 100%;
+    height: 100svh !important;
+    min-height: 0 !important;
+    max-height: 100svh !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+    background-color: #090711 !important;
+    background-image:
+      linear-gradient(180deg, rgba(5, 5, 12, .04), rgba(5, 5, 12, .14)),
+      url("../assets/backgrounds/filmoteka.webp") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .videos-projection-canvas {
+    position: relative;
+    z-index: 2;
+    width: min(82vw, 1540px) !important;
+    height: min(78svh, 820px) !important;
+    min-height: 0 !important;
+    max-height: calc(100svh - 36px) !important;
+    margin: 0 !important;
+    padding: clamp(12px, 1.15vw, 19px) clamp(14px, 1.35vw, 22px) 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(226, 187, 119, .72) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, rgba(10, 8, 17, .88), rgba(8, 7, 13, .84)) !important;
+    box-shadow: 0 0 24px rgba(231, 173, 83, .16), 0 18px 55px rgba(0,0,0,.38), inset 0 0 32px rgba(226,187,119,.035) !important;
+    backdrop-filter: blur(9px);
+  }
+
+  .videos-cinema-header {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto 9px !important;
+    grid-template-columns: minmax(90px,1fr) auto minmax(90px,1fr) !important;
+    gap: 8px !important;
+  }
+  .videos-title-block h1 { font-size: clamp(23px, 2.25vw, 36px) !important; }
+  .videos-eyebrow { font-size: 8px !important; letter-spacing: 2px !important; }
+  .videos-intro { margin-top: 3px !important; font-size: 9px !important; }
+  .videos-back { font-size: 9px !important; }
+  .videos-back span { font-size: 24px !important; }
+  .videos-header-mark { font-size: 8px !important; }
+
+  .videos-main-nav {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto 10px !important;
+    gap: 7px !important;
+  }
+  .videos-main-nav button { min-height: 31px !important; padding: 5px 8px !important; font-size: 8px !important; }
+
+  .videos-book-shelf {
+    flex: 0 0 auto !important;
+    max-height: 12vh !important;
+    margin: 0 0 8px !important;
+  }
+
+  .videos-cinema-layout {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(190px, 25%) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    grid-template-areas: "library screen" !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+
+  .videos-film-library {
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding: 9px !important;
+    overflow: hidden !important;
+    border-radius: 10px !important;
+    background: rgba(8, 7, 13, .62) !important;
+  }
+  .videos-library-heading { margin: 0 3px 6px !important; gap: 7px !important; }
+  .videos-library-rule { height: 25px !important; }
+  .videos-library-heading p { font-size: 7px !important; }
+  .videos-library-heading h2 { font-size: 17px !important; }
+  .videos-library-count { font-size: 9px !important; }
+  .videos-library-list { min-height: 0 !important; max-height: none !important; flex: 1 1 auto !important; overflow-y: auto !important; animation: none !important; }
+  .videos-library-loop-group { gap: 6px !important; }
+  .videos-library-loop-group:nth-child(2) { display: none !important; }
+  .videos-library-item { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 4px !important; padding: 6px !important; }
+  .videos-library-index, .videos-library-play { display: none !important; }
+  .videos-library-poster { height: clamp(62px, 10vh, 92px) !important; min-height: 0 !important; }
+  .videos-library-item-copy strong { font-size: 12px !important; }
+  .videos-library-item-copy small { font-size: 8px !important; }
+  .videos-library-footer { flex: 0 0 auto !important; margin: 6px 2px 0 !important; padding-top: 5px !important; font-size: 6px !important; }
+
+  .videos-screen-column {
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 0 3px 2px 0 !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(215,184,121,.42) transparent !important;
+  }
+  .videos-featured-card { min-width: 0 !important; background: rgba(7,6,12,.76) !important; }
+  .videos-screen-frame { width: 100% !important; min-height: 0 !important; max-height: 34vh !important; aspect-ratio: 16 / 9 !important; }
+  .videos-screen-frame video { width: 100% !important; height: 100% !important; max-height: 34vh !important; object-fit: contain !important; }
+  .videos-featured-content { padding: 9px 12px !important; }
+  .videos-featured-content h2 { margin: 4px 0 5px !important; font-size: clamp(18px, 1.6vw, 24px) !important; }
+  .videos-description { margin: 0 0 7px !important; font-size: 11px !important; line-height: 1.35 !important; }
+  .videos-meta-grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; gap: 7px 12px !important; padding: 7px 0 !important; }
+  .videos-meta-section h3 { margin-bottom: 4px !important; font-size: 8px !important; letter-spacing: 1.3px !important; }
+  .videos-meta-section ul { gap: 2px !important; }
+  .videos-meta-section li { font-size: 10px !important; line-height: 1.25 !important; }
+  .videos-tag-list { gap: 4px !important; }
+  .videos-tag { padding: 3px 6px !important; font-size: 8px !important; }
+  .videos-universe-links { gap: 5px !important; margin-top: 5px !important; }
+  .videos-universe-links a { min-height: 43px !important; padding: 4px !important; gap: 2px !important; }
+  .videos-universe-links a span { font-size: 14px !important; }
+  .videos-universe-links a b { font-size: 7px !important; }
+  .videos-universe-links a small { font-size: 6px !important; }
+  .videos-author-comment { margin-top: 6px !important; padding: 6px 9px !important; gap: 8px !important; }
+  .videos-comment-mark { font-size: 27px !important; }
+  .videos-author-comment h3 { font-size: 8px !important; margin-bottom: 3px !important; }
+  .videos-author-comment p { font-size: 10px !important; line-height: 1.3 !important; }
+  .videos-cinema-footer { flex: 0 0 auto !important; margin: 5px auto 0 !important; font-size: 6px !important; }
+  .videos-state { flex: 1 1 auto !important; min-height: 0 !important; margin: 8px auto !important; }
+}
+
+@media (max-width: 950px) {
+  .videos-projection-canvas { width: 100%; min-height: 100%; display: flex; flex-direction: column; }
+}
+
+
+/* AKTUÁLNÍ FILMOVÉ PLÁTNO – průsvitnější panely, samostatný projektor a zlatý světelný lem. */
+.videos-projector-camera {
+  position: absolute;
+  z-index: 5;
+  left: clamp(-34px, -1.5vw, -12px);
+  bottom: clamp(-18px, -1.2vh, -6px);
+  display: block;
+  width: clamp(190px, 23vw, 390px);
+  max-height: 53vh;
+  height: auto;
+  object-fit: contain;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 0 16px rgba(231, 169, 79, .2));
+}
+
+@media (min-width: 951px) {
+  .videos-projection-canvas {
+    background:
+      linear-gradient(125deg, rgba(255, 224, 166, .045), transparent 25%, transparent 76%, rgba(244, 194, 111, .035)),
+      linear-gradient(145deg, rgba(10, 8, 17, .48), rgba(8, 7, 13, .38)) !important;
+    border: 1px solid rgba(238, 199, 125, .82) !important;
+    box-shadow:
+      0 0 0 1px rgba(255, 224, 166, .12),
+      0 0 28px rgba(231, 173, 83, .2),
+      0 18px 55px rgba(0,0,0,.32),
+      inset 0 0 34px rgba(226,187,119,.075) !important;
+    backdrop-filter: blur(4px) saturate(1.05) !important;
+    -webkit-backdrop-filter: blur(4px) saturate(1.05) !important;
+  }
+  .videos-film-library {
+    background: linear-gradient(145deg, rgba(10, 8, 16, .43), rgba(7, 7, 13, .32)) !important;
+    backdrop-filter: blur(3px) !important;
+    -webkit-backdrop-filter: blur(3px) !important;
+  }
+  .videos-featured-card {
+    background: linear-gradient(145deg, rgba(8, 7, 13, .43), rgba(5, 5, 11, .31)) !important;
+    backdrop-filter: blur(2px) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+  }
+  .videos-featured-content { background: rgba(6, 5, 11, .24) !important; }
+}
+
+/* Jemná zlatá kontura přes celé plátno – neblokuje ovládání ani obsah. */
+.videos-projection-canvas { isolation: isolate; }
+.videos-projection-canvas::after {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border: 1px solid rgba(244, 207, 137, .58);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 180, .08), inset 0 0 30px rgba(232, 183, 99, .055), 0 0 18px rgba(226, 176, 92, .1);
+  background: linear-gradient(115deg, rgba(255, 226, 174, .035), transparent 22%, transparent 78%, rgba(255, 218, 154, .025));
+  pointer-events: none;
+}
+
+@media (max-width: 950px) {
+  .videos-projector-camera { width: clamp(115px, 25vw, 205px); max-height: 28vh; left: -18px; bottom: -5px; }
+}
+@media (max-width: 600px) {
+  .videos-projector-camera { width: 118px; max-height: 22vh; opacity: .9; }
+}
+
+
+/* FILMOTÉKA – vlastní zlatý přehrávač; okolí videa zůstává průhledné. */
+.videos-screen-frame {
+  background: transparent !important;
+}
+.videos-screen-frame > .universe-video-player {
+  position: relative !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: min(68vh, 720px) !important;
+  aspect-ratio: 16 / 9 !important;
+  border: 1px solid rgba(238, 199, 125, .82) !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: 0 0 0 1px rgba(255, 224, 166, .10), 0 0 22px rgba(231, 173, 83, .20), inset 0 0 24px rgba(226, 187, 119, .06) !important;
+}
+.videos-screen-frame > .universe-video-player .universe-video-player__media {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  background: transparent !important;
+}
+@media (max-width: 950px) {
+  .videos-screen-frame > .universe-video-player { max-height: 48svh !important; }
+}
+@media (max-width: 600px) {
+  .videos-screen-frame > .universe-video-player { max-height: 45vh !important; border-radius: 9px !important; }
+}
+
+
+/* PROJEKTOR – společné světlo a jemné blikání ovládané stavem kamery. */
+.videos-projector-beam {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: clamp(72px, 8.5vw, 150px);
+  bottom: clamp(105px, 17vh, 230px);
+  width: min(76vw, 1180px);
+  height: min(52vh, 620px);
+  transform-origin: 0% 50%;
+  clip-path: polygon(0 47%, 100% 0, 100% 100%);
+  background:
+    radial-gradient(ellipse at 0% 50%, rgba(255, 224, 160, .30) 0%, rgba(255, 205, 119, .16) 20%, rgba(246, 184, 91, .075) 48%, transparent 78%),
+    linear-gradient(90deg, rgba(255, 220, 150, .13), rgba(255, 198, 111, .055) 42%, transparent 100%);
+  filter: blur(22px);
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity .65s ease;
+}
+.videos-projector-beam::after {
+  content: "";
+  position: absolute;
+  inset: 5% 0 5% 0;
+  clip-path: polygon(0 48%, 100% 8%, 100% 92%);
+  background: linear-gradient(90deg, rgba(255, 236, 190, .12), rgba(255, 209, 137, .045) 38%, transparent 88%);
+  filter: blur(12px);
+  opacity: .8;
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity: .72;
+  animation: projectorBeamFlicker 5.8s ease-in-out infinite;
+}
+.videos-cinema-page.is-projector-paused .videos-projector-beam {
+  opacity: 0;
+  animation: none;
+}
+@keyframes projectorBeamFlicker {
+  0%, 100% { opacity: .66; filter: blur(22px) brightness(1); }
+  8% { opacity: .72; filter: blur(21px) brightness(1.08); }
+  9% { opacity: .57; filter: blur(24px) brightness(.88); }
+  10% { opacity: .73; filter: blur(21px) brightness(1.1); }
+  34% { opacity: .68; filter: blur(22px) brightness(1.02); }
+  35% { opacity: .60; filter: blur(23px) brightness(.94); }
+  36% { opacity: .74; filter: blur(20px) brightness(1.12); }
+  68% { opacity: .67; filter: blur(22px) brightness(1); }
+  69% { opacity: .59; filter: blur(24px) brightness(.9); }
+  70% { opacity: .72; filter: blur(21px) brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .videos-cinema-page.is-projector-active .videos-projector-beam { animation: none; opacity: .58; }
+}
+@media (max-width: 950px) {
+  .videos-projector-beam {
+    left: 52px;
+    bottom: 11vh;
+    width: 82vw;
+    height: 34vh;
+    filter: blur(17px);
+  }
+}
+@media (max-width: 600px) {
+  .videos-projector-beam { left: 38px; bottom: 9vh; width: 88vw; height: 27vh; }
+}
+
+/* FINÁLNÍ KOMPOZICE: název a návrat jsou nad světelnou girlandou, obsah zůstává na plátně. */
+.videos-stage-header {
+  position: absolute;
+  z-index: 7;
+  top: clamp(7px, 1.2vh, 16px);
+  left: 0;
+  right: 0;
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: 0 clamp(18px, 3vw, 48px);
+  pointer-events: none;
+  text-align: center;
+}
+.videos-stage-header .videos-back {
+  grid-column: 1;
+  justify-self: start;
+  margin-top: 20px;
+  pointer-events: auto;
+  font-size: 11px;
+  text-shadow: 0 2px 9px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.7);
+}
+.videos-stage-header .videos-title-block {
+  grid-column: 2;
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85);
+}
+.videos-stage-header .videos-eyebrow {
+  margin: 0 0 2px;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: rgba(245,214,158,.9);
+}
+.videos-stage-header .videos-title-block h1 {
+  margin: 0;
+  font-size: clamp(27px, 3vw, 43px);
+  line-height: 1;
+  letter-spacing: .24em;
+  color: #f0cf8b;
+  text-shadow: 0 0 12px rgba(255,208,126,.38), 0 3px 12px rgba(0,0,0,.9);
+}
+.videos-stage-header .videos-intro {
+  margin: 4px 0 0;
+  font-size: 10px;
+  letter-spacing: .09em;
+  color: #f0dfc5;
+}
+
+@media (min-width: 951px) {
+  .videos-cinema-page {
+    display: block !important;
+    padding: 0 !important;
+  }
+  .videos-projection-canvas {
+    width: min(82vw, 1540px) !important;
+    height: min(75svh, 790px) !important;
+    margin: clamp(96px, 12.5vh, 126px) auto 0 !important;
+    transform: none !important;
+    padding-top: 12px !important;
+  }
+  .videos-cinema-header { display: none !important; }
+  .videos-main-nav {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+  }
+  .videos-library-heading p { letter-spacing: 1.6px !important; }
+  .videos-library-footer { content-visibility: auto; }
+}
+
+/* Zlatý prach v kuželu projektoru – výraznější než původní drobné třpytky. */
+.videos-projector-dust {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: clamp(72px, 8.5vw, 150px);
+  bottom: clamp(105px, 17vh, 230px);
+  width: min(76vw, 1180px);
+  height: min(52vh, 620px);
+  clip-path: polygon(0 47%, 100% 0, 100% 100%);
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity .65s ease;
+}
+.videos-projector-dust i {
+  position: absolute;
+  left: var(--dust-x);
+  top: var(--dust-y);
+  width: var(--dust-size);
+  height: var(--dust-size);
+  border-radius: 50%;
+  background: #ffe3a2;
+  opacity: 0;
+  box-shadow: 0 0 4px 1px rgba(255,207,117,.9), 0 0 11px 2px rgba(230,164,68,.48);
+  animation: projectorDustFloat var(--dust-duration) ease-in-out var(--dust-delay) infinite;
+}
+.videos-cinema-page.is-projector-active .videos-projector-dust {
+  opacity: .95;
+  animation: projectorDustGlow 4.8s ease-in-out infinite;
+}
+.videos-cinema-page.is-projector-paused .videos-projector-dust {
+  opacity: 0;
+  animation: none;
+}
+@keyframes projectorDustFloat {
+  0%, 100% { transform: translate3d(0, 12px, 0) scale(.55); opacity: 0; }
+  22% { opacity: .72; }
+  58% { opacity: .38; }
+  82% { transform: translate3d(18px, -24px, 0) scale(1.25); opacity: .9; }
+}
+@keyframes projectorDustGlow {
+  0%, 100% { filter: brightness(.9); }
+  48% { filter: brightness(1.35); }
+  51% { filter: brightness(.82); }
+  55% { filter: brightness(1.4); }
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity: .88 !important;
+  filter: blur(17px) brightness(1.28) saturate(1.12);
+}
+.videos-projector-beam::before {
+  content: "";
+  position: absolute;
+  inset: 12% 0 12% 0;
+  clip-path: polygon(0 49%, 100% 16%, 100% 84%);
+  background: linear-gradient(90deg, rgba(255,239,197,.25), rgba(255,210,135,.13) 35%, rgba(255,197,105,.045) 75%, transparent);
+  filter: blur(8px);
+}
+
+@media (max-width: 950px) {
+  .videos-stage-header {
+    position: relative;
+    top: auto;
+    min-height: 74px;
+    margin: 0 0 10px;
+    padding: 4px 12px 0;
+    grid-template-columns: 1fr;
+  }
+  .videos-stage-header .videos-back {
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    margin: 0;
+    font-size: 9px;
+  }
+  .videos-stage-header .videos-title-block { grid-column: 1; }
+  .videos-stage-header .videos-title-block h1 { font-size: clamp(24px, 5vw, 34px); }
+  .videos-stage-header .videos-intro { font-size: 9px; }
+  .videos-projector-dust { left: 52px; bottom: 11vh; width: 82vw; height: 34vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .videos-cinema-page.is-projector-active .videos-projector-dust { animation: none; opacity: .7; }
+  .videos-projector-dust i { animation: none; opacity: .35; }
+}
+
+
+/* FILMOTÉKA – finální typografie, rozbalovací detail a pohyb archivu. */
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("../assets/fonts/BodoniModa-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+.videos-stage-header .videos-title-block { padding-top: 0 !important; }
+.videos-stage-header .videos-eyebrow,
+.videos-stage-header .videos-intro { display: none !important; }
+.videos-stage-header .videos-title-block h1 {
+  font-family: "Bodoni Moda", "Cormorant Garamond", Georgia, serif !important;
+  font-size: clamp(54px, 6vw, 88px) !important;
+  line-height: .96 !important;
+  letter-spacing: -.025em !important;
+  font-weight: 500 !important;
+  color: #f0cf8b !important;
+  text-shadow: 0 0 14px rgba(255,208,126,.52), 0 3px 14px rgba(0,0,0,.92) !important;
+}
+.videos-stage-header .videos-back {
+  margin-top: 18px !important;
+  gap: 12px !important;
+  font-size: 15px !important;
+  letter-spacing: 1.8px !important;
+  font-weight: 600 !important;
+}
+.videos-stage-header .videos-back span { font-size: 44px !important; }
+
+/* Shrnutí filmu je jediné viditelné informační pole; kliknutím se rozbalí zbytek. */
+.videos-featured-content { padding: 0 !important; }
+.videos-featured-summary {
+  display: block;
+  width: 100%;
+  padding: 15px 19px 17px;
+  border: 0;
+  border-bottom: 1px solid rgba(218,180,111,.24);
+  border-radius: 0;
+  text-align: left;
+  color: #f2e7d4;
+  background: linear-gradient(110deg, rgba(28,18,27,.56), rgba(8,7,13,.24));
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.videos-featured-summary:hover,
+.videos-featured-summary:focus-visible {
+  outline: none;
+  background: linear-gradient(110deg, rgba(74,48,39,.48), rgba(20,12,22,.34));
+  box-shadow: inset 3px 0 0 rgba(230,194,128,.78), 0 0 18px rgba(220,177,104,.09);
+}
+.videos-featured-summary .videos-video-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.videos-featured-summary .videos-eyebrow { margin: 0; }
+.videos-featured-summary > strong {
+  display: block;
+  color: #f3e7d5;
+  font: 400 clamp(22px, 2.2vw, 31px)/1.15 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: .035em;
+}
+.videos-featured-summary .videos-description {
+  display: block;
+  margin: 5px 0 0;
+  color: #cdbfae;
+  font: 400 15px/1.45 "Cormorant Garamond", Georgia, serif;
+}
+.videos-details-chevron {
+  display: inline-block;
+  color: #e7c783;
+  font: 26px/1 Arial, sans-serif;
+  transition: transform .22s ease, text-shadow .22s ease;
+}
+.videos-details-chevron.is-open { transform: rotate(180deg); text-shadow: 0 0 9px rgba(255,218,148,.7); }
+.videos-featured-details { padding: 15px 19px 19px; }
+.videos-featured-details[hidden] { display: none !important; }
+.videos-featured-details .videos-meta-grid { margin-top: 2px; }
+
+/* Archiv vlevo se plynule posouvá; zastaví se pouze při respektování reduced-motion. */
+.videos-film-library { display: flex !important; flex-direction: column !important; min-height: 0 !important; }
+.videos-library-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+.videos-library-track {
+  animation: videosPosterMarquee var(--library-loop-duration, 42s) linear infinite !important;
+  animation-play-state: running !important;
+}
+.videos-library-list:hover .videos-library-track,
+.videos-library-list:focus-within .videos-library-track { animation-play-state: running !important; }
+
+/* Video na výšku dostane vlastní portrétní rozměr, aby se do něj vešlo i ovládání. */
+.videos-screen-frame {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+.universe-video-player {
+  flex: 0 1 auto;
+  max-width: 100%;
+  max-height: min(68svh, 720px);
+}
+.universe-video-player[data-orientation="portrait"] {
+  height: min(68svh, 720px) !important;
+  width: auto !important;
+  max-width: 100% !important;
+  aspect-ratio: var(--video-aspect-ratio) !important;
+}
+.universe-video-player[data-orientation="portrait"] .universe-video-player__media {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .videos-library-track { animation: none !important; }
+}
+@media (max-width: 950px) {
+  .videos-stage-header .videos-title-block h1 { font-size: clamp(42px, 8vw, 62px) !important; }
+  .videos-stage-header .videos-back { font-size: 13px !important; }
+}
+
+
+/* OPRAVA: nekonečné posouvání archivu a plně viditelný přehrávač. */
+@media (min-width: 951px) {
+  /* Seznam musí obsahovat obě stejné kopie plakátů, jinak se smyčka posune do prázdna. */
+  .videos-library-list {
+    display: block !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  .videos-library-track {
+    display: flex !important;
+    flex-direction: column !important;
+    height: max-content !important;
+    animation: videosPosterMarquee var(--library-loop-duration, 42s) linear infinite !important;
+    animation-play-state: running !important;
+    will-change: transform;
+  }
+  .videos-library-loop-group,
+  .videos-library-loop-group:nth-child(2) {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+  .videos-library-list:hover .videos-library-track,
+  .videos-library-list:focus-within .videos-library-track {
+    animation-play-state: paused !important;
+  }
+
+  /* Rámeček nesmí oříznout portrétní video ani jeho vlastní ovládací lištu. */
+  .videos-screen-column {
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  .videos-screen-frame {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+  .videos-screen-frame > .universe-video-player {
+    position: relative !important;
+    flex: 0 1 auto !important;
+    display: block !important;
+    max-width: 100% !important;
+    max-height: min(62svh, 680px) !important;
+    border-radius: 12px !important;
+  }
+  .videos-screen-frame > .universe-video-player:not([data-orientation="portrait"]) {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: var(--video-aspect-ratio, 16 / 9) !important;
+  }
+  .videos-screen-frame > .universe-video-player[data-orientation="portrait"] {
+    width: auto !important;
+    height: min(62svh, 680px) !important;
+    max-width: 100% !important;
+    max-height: min(62svh, 680px) !important;
+    aspect-ratio: var(--video-aspect-ratio) !important;
+  }
+}
+
+/* Ovládání je vždy nad obrazem a zůstává klikatelné. */
+.universe-video-player {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+.universe-video-player__media { position: relative !important; z-index: 0 !important; }
+.universe-video-player__shade { z-index: 1 !important; pointer-events: none !important; }
+.universe-video-player__topline { z-index: 20 !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+.universe-video-player__controls {
+  position: absolute !important;
+  z-index: 30 !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+.universe-video-player__center-play { z-index: 25 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .videos-library-track { animation: none !important; }
+}
+
+
+/* FINÁLNÍ OPRAVA – skutečně jedoucí filmový archiv, zlatá typografie a čitelná metadata. */
+@keyframes videosPosterMarqueeContinuous {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -50%, 0); }
+}
+.videos-film-library {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+.videos-library-list {
+  display: block !important;
+  position: relative !important;
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 180px !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+.videos-library-track {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: max-content !important;
+  animation: videosPosterMarqueeContinuous var(--library-loop-duration, 42s) linear infinite !important;
+  animation-play-state: running !important;
+  will-change: transform;
+}
+.videos-library-loop-group,
+.videos-library-loop-group:nth-child(2) {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+/* Najezd ani fokus nesmí zastavit automatické promítání plakátů. */
+.videos-library-list:hover .videos-library-track,
+.videos-library-list:focus-within .videos-library-track {
+  animation-play-state: running !important;
+}
+
+/* Bodoni Moda: plakátová typografie pro nadpisy a informační štítky. */
+.videos-meta-section h3,
+.videos-author-comment h3,
+.videos-library-heading p,
+.videos-video-heading .videos-eyebrow,
+.videos-featured-summary .videos-eyebrow {
+  font-family: "Bodoni Moda", "Cormorant Garamond", Georgia, serif !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.08 !important;
+  letter-spacing: .055em !important;
+  text-transform: none !important;
+  color: #e7c783 !important;
+}
+.videos-meta-section h3 { margin-bottom: 12px !important; }
+.videos-meta-section li,
+.videos-meta-section li a,
+.videos-meta-empty,
+.videos-volume-label {
+  font-size: 18px !important;
+  line-height: 1.42 !important;
+}
+.videos-meta-section li a {
+  color: #f0e5d3 !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid rgba(215,184,121,.38) !important;
+}
+.videos-meta-section li a:hover {
+  color: #ffe4a8 !important;
+  text-shadow: 0 0 10px rgba(255,215,140,.45);
+}
+
+/* Typy videa a nálady jako zlaté štítky, nikoli výchozí šedá tlačítka. */
+.videos-tag-list { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+.videos-tag {
+  min-height: 32px !important;
+  padding: 6px 13px !important;
+  border: 1px solid rgba(215,184,121,.58) !important;
+  border-radius: 999px !important;
+  color: #f0dfbd !important;
+  background: linear-gradient(135deg, rgba(102,69,38,.48), rgba(20,14,22,.78)) !important;
+  box-shadow: inset 0 0 12px rgba(215,184,121,.06), 0 0 10px rgba(215,184,121,.07) !important;
+  font: 500 13px/1.1 "Cormorant Garamond", Georgia, serif !important;
+  letter-spacing: .035em !important;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.videos-tag:hover,
+.videos-tag.is-active {
+  color: #fff0c8 !important;
+  border-color: #e9c77f !important;
+  background: linear-gradient(135deg, rgba(166,112,48,.58), rgba(62,34,42,.82)) !important;
+  box-shadow: 0 0 12px rgba(232,190,111,.22), inset 0 0 14px rgba(255,220,150,.1) !important;
+}
+
+/* Kužel míří od objektivu v levém dolním rohu do středu plátna. */
+.videos-projector-beam,
+.videos-projector-dust {
+  left: clamp(72px, 7.5vw, 132px) !important;
+  bottom: clamp(34px, 7vh, 92px) !important;
+  width: min(78vw, 1320px) !important;
+  height: min(66vh, 760px) !important;
+  clip-path: polygon(0 82%, 100% 4%, 100% 100%) !important;
+  transform-origin: 0% 82% !important;
+}
+.videos-projector-beam {
+  background:
+    radial-gradient(ellipse at 0% 82%, rgba(255,235,184,.46) 0%, rgba(255,215,143,.25) 15%, rgba(246,184,91,.12) 42%, transparent 78%),
+    linear-gradient(12deg, rgba(255,226,164,.2), rgba(255,198,111,.09) 48%, transparent 100%) !important;
+  filter: blur(15px) brightness(1.3) !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity: .9 !important;
+  animation: projectorBeamFlicker 4.7s ease-in-out infinite, projectorBeamDrift 13s ease-in-out infinite alternate !important;
+}
+.videos-projector-beam::before {
+  clip-path: polygon(0 82%, 100% 14%, 100% 100%) !important;
+  background: linear-gradient(12deg, rgba(255,245,210,.32), rgba(255,213,137,.16) 38%, rgba(255,196,104,.045) 82%, transparent) !important;
+  filter: blur(7px) !important;
+}
+.videos-projector-dust {
+  opacity: 0 !important;
+  overflow: visible !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-dust {
+  opacity: 1 !important;
+  animation: projectorDustGlow 4.8s ease-in-out infinite !important;
+}
+.videos-projector-dust i {
+  width: var(--dust-size) !important;
+  height: var(--dust-size) !important;
+  background: #ffe7b0 !important;
+  box-shadow: 0 0 5px 1px rgba(255,226,160,.95), 0 0 13px 3px rgba(242,177,82,.6), 0 0 24px rgba(255,219,145,.24) !important;
+  animation: projectorDustFloat var(--dust-duration) ease-in-out var(--dust-delay) infinite !important;
+}
+@keyframes projectorBeamDrift {
+  0% { transform: translate3d(0,0,0) rotate(-.35deg); }
+  50% { transform: translate3d(5px,-3px,0) rotate(.2deg); }
+  100% { transform: translate3d(-2px,4px,0) rotate(-.15deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Vizuální projektor a archiv zůstávají jemně animované i při systémovém omezení pohybu. */
+  .videos-library-track { animation: videosPosterMarqueeContinuous 90s linear infinite !important; }
+  .videos-cinema-page.is-projector-active .videos-projector-beam { animation: projectorBeamFlicker 8s ease-in-out infinite !important; }
+}
+
+
+/* Bodoni Moda – variabilní řez uložený v src/assets/fonts. */
+.videos-meta-section h3,
+.videos-author-comment h3,
+.videos-library-heading p,
+.videos-featured-summary .videos-eyebrow {
+  font-family: "Bodoni Moda", "Bodoni Moda", serif !important;
+  font-size: 21px !important;
+  line-height: 1.08 !important;
+  font-weight: 600 !important;
+  letter-spacing: .045em !important;
+  text-transform: none !important;
+}
+
+
+/* Poznámka autorky používá Caveat – přirozený rukopis s podporou české diakritiky. */
+.videos-author-comment {
+  display: grid !important;
+  grid-template-columns: 88px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+  min-height: 104px !important;
+  padding: 12px 22px !important;
+}
+
+.videos-comment-mark {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 88px !important;
+  min-height: 78px !important;
+  color: #d7b879 !important;
+  font-family: "Bodoni Moda", "Cormorant Garamond", Georgia, serif !important;
+  font-size: clamp(88px, 7vw, 116px) !important;
+  font-weight: 600 !important;
+  line-height: .62 !important;
+  transform: translateY(7px) !important;
+  text-shadow: 0 0 13px rgba(215,184,121,.22) !important;
+}
+
+.videos-author-comment h3 {
+  margin: 0 0 5px !important;
+  color: #d7b879 !important;
+  font-family: "Bodoni Moda", Georgia, serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+}
+
+.videos-author-comment p {
+  margin: 0 !important;
+  color: #eadcc5 !important;
+  font-family: "Caveat", cursive !important;
+  font-size: clamp(23px, 2vw, 30px) !important;
+  font-weight: 400 !important;
+  line-height: 1.18 !important;
+  letter-spacing: .015em !important;
+}
+
+/* Desktop: seznam má pevně ohraničené okno a animuje se celý zdvojený pás.
+   Pravidla jsou záměrně až na konci souboru, aby přebila staré konfliktní styly. */
+@media (min-width: 951px) {
+  .videos-film-library {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .videos-library-list {
+    display: block !important;
+    position: relative !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 180px !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    padding: 2px 5px 2px 1px !important;
+    scrollbar-width: none !important;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%) !important;
+  }
+
+  .videos-library-track {
+    display: flex !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: max-content !important;
+    max-height: none !important;
+    transform: translate3d(0, 0, 0);
+    animation: videosPosterMarqueeContinuous var(--library-loop-duration, 24s) linear infinite !important;
+    animation-play-state: running !important;
+    will-change: transform !important;
+  }
+
+  .videos-library-loop-group,
+  .videos-library-loop-group:nth-child(2) {
+    display: flex !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 12px !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .videos-library-loop-group[aria-hidden="true"] {
+    visibility: visible !important;
+    pointer-events: none !important;
+  }
+
+  .videos-library-list:hover .videos-library-track,
+  .videos-library-list:focus-within .videos-library-track {
+    animation-play-state: running !important;
+  }
+}
+
+@media (max-width: 950px) {
+  .videos-author-comment {
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    min-height: 82px !important;
+    padding: 10px 12px !important;
+  }
+  .videos-comment-mark {
+    width: 58px !important;
+    min-height: 62px !important;
+    font-size: 76px !important;
+  }
+  .videos-author-comment h3 { font-size: 11px !important; }
+  .videos-author-comment p { font-size: 23px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 951px) {
+  /* Pomalý a jemný pohyb zůstává zachovaný i při systémovém omezení animací. */
+  .videos-library-track {
+    animation-duration: 36s !important;
+  }
+}
+
+
+/* FINÁLNÍ DOLADĚNÍ – čisté plátno, vyšší horní panely a skutečný archiv se scrollerem. */
+.videos-projection-canvas {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.videos-projection-canvas::after { display: none !important; content: none !important; }
+.videos-main-nav button {
+  min-height: 56px !important; padding: 13px 14px !important; display: flex !important;
+  align-items: center !important; justify-content: center !important;
+  font-size: 10px !important; letter-spacing: 1.5px !important;
+}
+.videos-author-comment p {
+  font-family: "Caveat", cursive !important; font-size: clamp(29px, 2.4vw, 37px) !important;
+  line-height: 1.25 !important;
+}
+.videos-library-list {
+  overflow-x: hidden !important; overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(215, 184, 121, .78) rgba(8, 7, 13, .32) !important;
+  overscroll-behavior-y: contain !important;
+  mask-image: none !important; -webkit-mask-image: none !important;
+}
+.videos-library-list::-webkit-scrollbar { display: block !important; width: 7px !important; }
+.videos-library-list::-webkit-scrollbar-track { background: rgba(8, 7, 13, .32) !important; border-radius: 8px !important; }
+.videos-library-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(240, 211, 157, .9), rgba(169, 127, 65, .85)) !important;
+  border: 1px solid rgba(8, 7, 13, .55) !important; border-radius: 8px !important;
+}
+.videos-library-track {
+  height: max-content !important;
+  animation: videosPosterMarqueeContinuous var(--library-loop-duration, 42s) linear infinite !important;
+  animation-play-state: running !important;
+}
+.videos-library-loop-group, .videos-library-loop-group:nth-child(2),
+.videos-library-loop-group:nth-child(3), .videos-library-loop-group:nth-child(4) {
+  display: flex !important; flex: 0 0 auto !important; visibility: visible !important;
+}
+.videos-library-list:hover .videos-library-track,
+.videos-library-list:focus-within .videos-library-track { animation-play-state: running !important; }
+@media (min-width: 951px) {
+  .videos-book-shelf { max-height: 24vh !important; overflow-y: visible !important; padding-bottom: 9px !important; }
+  .videos-book-cover { min-height: clamp(155px, 20vh, 220px) !important; }
+  .videos-main-nav button { min-height: clamp(52px, 6vh, 64px) !important; }
+  .videos-library-list { overflow-y: auto !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .videos-library-track { animation: videosPosterMarqueeContinuous var(--library-loop-duration, 42s) linear infinite !important; }
+}
+
+
+/* ==========================================================
+   OPRAVA ARCHIVU – pevná výška okna + skutečně nekonečný pás.
+   Dvě totožné skupiny tvoří přesnou polovinu animovaného pásu.
+========================================================== */
+@media (min-width: 951px) {
+  .videos-cinema-layout {
+    display: grid !important;
+    grid-template-columns: minmax(245px, 27%) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    height: clamp(390px, calc(100svh - 300px), 720px) !important;
+    min-height: 390px !important;
+    max-height: 720px !important;
+  }
+
+  .videos-film-library {
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .videos-library-heading,
+  .videos-library-footer {
+    flex: 0 0 auto !important;
+  }
+
+  .videos-library-list {
+    display: block !important;
+    position: relative !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(215, 184, 121, .82) rgba(8, 7, 13, .32) !important;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 97%, transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 3%, #000 97%, transparent 100%) !important;
+  }
+
+  .videos-library-list::-webkit-scrollbar { display: block !important; width: 6px !important; }
+  .videos-library-list::-webkit-scrollbar-track { background: rgba(8, 7, 13, .32) !important; border-radius: 8px !important; }
+  .videos-library-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(240, 211, 157, .9), rgba(169, 127, 65, .85)) !important;
+    border: 1px solid rgba(8, 7, 13, .55) !important;
+    border-radius: 8px !important;
+  }
+
+  .videos-library-track {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    width: 100% !important;
+    height: max-content !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    transform: translate3d(0, 0, 0);
+    animation: videosPosterMarqueeContinuous var(--library-loop-duration, 42s) linear infinite !important;
+    animation-play-state: running !important;
+    will-change: transform !important;
+  }
+
+  .videos-library-loop-group {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    width: 100% !important;
+    visibility: visible !important;
+  }
+
+  .videos-library-loop-group[aria-hidden="true"] {
+    pointer-events: none !important;
+  }
+
+  .videos-library-item {
+    flex: 0 0 auto !important;
+  }
+
+  /* Nezastavovat pás při najetí myší – právě to dříve působilo dojmem,
+     že se seznam zasekl, protože focus zůstával na tlačítku filmu. */
+  .videos-library-list:hover .videos-library-track,
+  .videos-library-list:focus-within .videos-library-track {
+    animation-play-state: running !important;
+  }
+
+  .videos-screen-column {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* Poznámka autorky je samostatně pod rozbalovacími informacemi,
+   takže nezmizí při zavření detailu filmu. */
+.videos-featured-content > .videos-author-comment {
+  display: grid !important;
+  grid-template-columns: 88px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-height: 104px !important;
+  margin: 14px 0 0 !important;
+  padding: 12px 22px !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.videos-featured-content > .videos-author-comment .videos-comment-mark {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 88px !important;
+  min-height: 78px !important;
+  font-size: clamp(88px, 7vw, 116px) !important;
+}
+
+.videos-featured-content > .videos-author-comment h3 {
+  margin: 0 0 5px !important;
+  font-family: "Bodoni Moda", Georgia, serif !important;
+  font-size: 13px !important;
+  line-height: 1.15 !important;
+  letter-spacing: .12em !important;
+}
+
+.videos-featured-content > .videos-author-comment p {
+  margin: 0 !important;
+  font-family: "Caveat", cursive !important;
+  font-size: clamp(29px, 2.4vw, 37px) !important;
+  line-height: 1.25 !important;
+  color: #f3dfb0 !important;
+  text-shadow:
+    0 0 3px rgba(255, 226, 164, .85),
+    0 0 8px rgba(255, 205, 105, .68),
+    0 0 16px rgba(230, 169, 65, .48),
+    0 0 28px rgba(215, 157, 57, .28) !important;
+}
+
+@media (max-width: 950px) {
+  .videos-cinema-layout {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  .videos-film-library {
+    height: auto !important;
+    max-height: none !important;
+  }
+  .videos-library-list {
+    height: min(58vh, 560px) !important;
+    min-height: 260px !important;
+    max-height: 560px !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+  }
+  .videos-library-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .videos-featured-content > .videos-author-comment {
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    gap: 10px !important;
+    min-height: 82px !important;
+    padding: 10px 12px !important;
+  }
+  .videos-featured-content > .videos-author-comment .videos-comment-mark {
+    width: 58px !important;
+    min-height: 62px !important;
+    font-size: 76px !important;
+  }
+  .videos-featured-content > .videos-author-comment p {
+    font-size: 23px !important;
+  }
+}
+
+/* ==========================================================
+   DOLADĚNÍ FILMOTÉKY – měkký kužel, nekonečný pohyb a archiv
+========================================================== */
+
+/* Kužel nemá mít ořezaný trojúhelníkový okraj. Tvar vytváří světelný
+   gradient a maska, takže světlo plynule mizí do okolního pozadí. */
+.videos-projector-beam {
+  clip-path: none !important;
+  border-radius: 50% !important;
+  background:
+    radial-gradient(ellipse 112% 66% at 0% 50%,
+      rgba(255, 231, 190, .105) 0%,
+      rgba(255, 218, 164, .072) 27%,
+      rgba(255, 207, 151, .035) 56%,
+      rgba(255, 199, 145, .012) 74%,
+      transparent 100%) !important;
+  filter: blur(58px) saturate(.82) !important;
+  opacity: 0 !important;
+  -webkit-mask-image: radial-gradient(ellipse 112% 72% at 0% 50%, #000 0%, rgba(0,0,0,.8) 34%, rgba(0,0,0,.24) 72%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 112% 72% at 0% 50%, #000 0%, rgba(0,0,0,.8) 34%, rgba(0,0,0,.24) 72%, transparent 100%) !important;
+}
+.videos-projector-beam::before,
+.videos-projector-beam::after {
+  clip-path: none !important;
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse at 0% 50%, rgba(255,235,195,.075), rgba(255,216,160,.025) 48%, transparent 100%) !important;
+  filter: blur(34px) !important;
+  opacity: .65 !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity: .34 !important;
+  filter: blur(58px) saturate(.82) !important;
+}
+.videos-projector-dust {
+  clip-path: none !important;
+  overflow: visible !important;
+  -webkit-mask-image: radial-gradient(ellipse 110% 72% at 0% 50%, #000 0%, rgba(0,0,0,.85) 42%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 110% 72% at 0% 50%, #000 0%, rgba(0,0,0,.85) 42%, transparent 100%) !important;
+  opacity: 0 !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-dust {
+  opacity: .42 !important;
+}
+.videos-projector-dust i {
+  box-shadow: 0 0 3px rgba(255,220,155,.48), 0 0 7px rgba(230,164,68,.22) !important;
+}
+
+/* Levý panel obsahuje pouze rubriku Výběr filmů, bez duplicitního názvu. */
+.videos-library-heading h2 { display: none !important; }
+.videos-library-heading { min-height: 38px !important; }
+.videos-library-heading > div { display: flex !important; align-items: center !important; }
+.videos-library-heading p { margin: 0 !important; }
+
+/* Skutečný marquee: dvě stejné skupiny, přesný posun o jednu skupinu.
+   Žádný scrollbar a žádné zastavení při hoveru nebo focusu. */
+@keyframes videosPosterMarqueeContinuous {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+@media (min-width: 951px) {
+  .videos-cinema-layout {
+    align-items: stretch !important;
+  }
+  .videos-film-library {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .videos-library-list {
+    display: block !important;
+    position: relative !important;
+    flex: 1 1 0 !important;
+    height: 0 !important;
+    min-height: 220px !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%) !important;
+  }
+  .videos-library-list::-webkit-scrollbar { display: none !important; }
+  .videos-library-track {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: max-content !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    /* transform nechat animaci – deklarace !important ji dříve přepisovala. */
+    animation: videosPosterMarqueeContinuous var(--library-loop-duration, 26s) linear infinite !important;
+    animation-play-state: running !important;
+    will-change: transform !important;
+  }
+  .videos-library-loop-group,
+  .videos-library-loop-group:nth-child(2) {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 12px !important;
+    visibility: visible !important;
+  }
+  .videos-library-list:hover .videos-library-track,
+  .videos-library-list:focus-within .videos-library-track {
+    animation-play-state: running !important;
+  }
+}
+
+/* VŠECHNA VIDEA – samostatný přehled s řazením podle data, názvu a knihy. */
+.videos-projection-canvas.is-archive-mode,
+.videos-projection-canvas.is-book-mode {
+  height: auto !important;
+  min-height: min(75svh, 790px) !important;
+  overflow: visible !important;
+  padding-bottom: 30px !important;
+}
+.videos-all-archive {
+  width: min(100%, 1800px);
+  margin: 12px auto 24px;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid rgba(215,184,121,.38);
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(20,13,22,.76), rgba(8,8,14,.68));
+  box-shadow: inset 0 0 28px rgba(215,184,121,.035), 0 12px 34px rgba(0,0,0,.18);
+}
+.videos-all-archive-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.videos-all-archive-heading h2 {
+  margin: 4px 0 2px;
+  color: #ead4a6;
+  font: 400 clamp(23px, 2.2vw, 34px)/1.1 "Bodoni Moda", "Cormorant Garamond", Georgia, serif;
+}
+.videos-all-archive-heading p {
+  margin: 0;
+  color: #b7a58b;
+  font: 11px Arial, sans-serif;
+  letter-spacing: .08em;
+}
+.videos-archive-sort {
+  display: grid;
+  gap: 6px;
+  min-width: 165px;
+  color: #cbb98f;
+  font: 9px Arial, sans-serif;
+  letter-spacing: 1.4px;
+}
+.videos-archive-sort select {
+  min-height: 39px;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid rgba(215,184,121,.55);
+  border-radius: 7px;
+  color: #f0dfbd;
+  background: rgba(13,10,17,.92);
+  font: 12px Arial, sans-serif;
+  cursor: pointer;
+}
+.videos-archive-sort select option { color: #f0dfbd; background: #17111b; }
+.videos-all-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+.videos-all-archive-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid rgba(215,184,121,.27);
+  border-radius: 9px;
+  color: #eee2cc;
+  background: rgba(8,7,12,.58);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.videos-all-archive-card:hover,
+.videos-all-archive-card.is-active {
+  transform: translateY(-3px);
+  border-color: rgba(238,201,133,.78);
+  box-shadow: 0 0 18px rgba(215,184,121,.13);
+}
+.videos-all-archive-poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  color: #e4c47f;
+  background: radial-gradient(ellipse, rgba(215,184,121,.18), rgba(5,6,10,.94));
+  font-size: 34px;
+}
+.videos-all-archive-poster img { width: 100%; height: 100%; object-fit: cover; }
+.videos-all-archive-card-copy { display: grid; gap: 5px; padding: 10px 3px 4px; }
+.videos-all-archive-card-copy strong {
+  color: #f0e2ca;
+  font: 500 16px/1.2 "Cormorant Garamond", Georgia, serif;
+}
+.videos-all-archive-card-copy small,
+.videos-all-archive-card-copy time {
+  color: #b6a58c;
+  font: 10px Arial, sans-serif;
+  letter-spacing: .04em;
+}
+.videos-all-archive-card-copy time { color: #d0b77f; }
+
+/* KNIHY A SVAZKY – větší vlastní obálky; výška roste podle obsahu,
+   takže se celý katalog zobrazí bez vnitřního posuvníku. */
+.videos-book-shelf {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)) !important;
+  align-items: stretch !important;
+  padding: 4px 2px 18px !important;
+  margin-bottom: 22px !important;
+}
+.videos-book-cover {
+  min-height: clamp(245px, 27vh, 330px) !important;
+  height: auto !important;
+}
+.videos-book-cover img {
+  object-fit: cover !important;
+}
+.videos-book-cover .videos-book-volume-badge {
+  justify-self: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 7px;
+  border: 1px solid rgba(215,184,121,.4);
+  border-radius: 20px;
+  color: #f0d79f;
+  background: rgba(8,7,12,.65);
+  font-size: 8px;
+  letter-spacing: .09em;
+}
+@media (max-width: 950px) {
+  .videos-all-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .videos-book-shelf {
+    max-height: none !important;
+    overflow: visible !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .videos-book-cover { min-height: clamp(205px, 30vw, 280px) !important; }
+  .videos-library-list { overflow-y: auto !important; }
+  .videos-library-track { animation: none !important; transform: none !important; }
+}
+@media (max-width: 520px) {
+  .videos-all-archive-heading { align-items: stretch; flex-direction: column; }
+  .videos-archive-sort { width: 100%; }
+  .videos-all-archive-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .videos-all-archive-card-copy strong { font-size: 14px; }
+  .videos-book-cover { min-height: 190px !important; }
+}
+
+
+/* OPRAVA ROZLOŽENÍ KNIH – pět stejně velkých obálek v pravidelné mřížce. */
+@media (min-width: 951px) {
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: min(82vw, 1540px) !important;
+    height: min(75svh, 790px) !important;
+    min-height: min(75svh, 790px) !important;
+    max-height: calc(100svh - 135px) !important;
+    margin: clamp(96px, 12.5vh, 126px) auto 0 !important;
+    padding: 12px clamp(14px, 1.35vw, 22px) 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(215,184,121,.78) rgba(8,7,13,.25) !important;
+  }
+  .videos-projection-canvas.is-book-mode::-webkit-scrollbar,
+  .videos-projection-canvas.is-archive-mode::-webkit-scrollbar { width: 7px !important; }
+  .videos-projection-canvas.is-book-mode::-webkit-scrollbar-thumb,
+  .videos-projection-canvas.is-archive-mode::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(240,211,157,.9), rgba(169,127,65,.85)) !important;
+    border-radius: 8px !important;
+  }
+  .videos-projection-canvas.is-book-mode .videos-book-shelf {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-auto-rows: clamp(250px, 31vh, 330px) !important;
+    gap: 14px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 0 18px !important;
+    padding: 3px 2px 12px !important;
+  }
+  .videos-projection-canvas.is-book-mode .videos-book-cover {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    padding: 0 12px 14px !important;
+  }
+  .videos-projection-canvas.is-book-mode .videos-book-cover img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  .videos-projection-canvas.is-book-mode .videos-cinema-layout {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: clamp(390px, 52vh, 590px) !important;
+    min-height: 390px !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  .videos-projection-canvas.is-archive-mode .videos-all-archive { flex: 0 0 auto !important; }
+}
+@media (min-width: 951px) and (max-width: 1199px) {
+  .videos-projection-canvas.is-book-mode .videos-book-shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    grid-auto-rows: clamp(205px, 27vh, 270px) !important;
+  }
+}
+@media (max-width: 950px) {
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .videos-projection-canvas.is-book-mode .videos-book-shelf {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(210px, auto) !important;
+  }
+}
+
+/* Světlo projektoru – viditelné nad průsvitným plátnem, měkké a bez hran. */
+.videos-projector-beam,
+.videos-projector-dust {
+  z-index: 3 !important;
+  left: clamp(54px, 6.2vw, 112px) !important;
+  bottom: clamp(38px, 7.5vh, 100px) !important;
+  width: min(82vw, 1380px) !important;
+  height: min(70vh, 790px) !important;
+  clip-path: none !important;
+  transform-origin: 0% 92% !important;
+  pointer-events: none !important;
+}
+.videos-projector-beam {
+  opacity: 0 !important;
+  background:
+    radial-gradient(ellipse 105% 88% at 0% 94%, rgba(255,238,195,.34) 0%, rgba(255,221,157,.20) 20%, rgba(247,195,119,.095) 48%, rgba(238,180,104,.035) 68%, transparent 88%),
+    linear-gradient(12deg, rgba(255,235,185,.11), rgba(255,210,145,.055) 44%, transparent 88%) !important;
+  filter: blur(44px) brightness(1.22) saturate(.9) !important;
+  mix-blend-mode: screen !important;
+  -webkit-mask-image: radial-gradient(ellipse 118% 92% at 0% 94%, #000 0%, rgba(0,0,0,.82) 32%, rgba(0,0,0,.34) 66%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 118% 92% at 0% 94%, #000 0%, rgba(0,0,0,.82) 32%, rgba(0,0,0,.34) 66%, transparent 100%) !important;
+}
+.videos-projector-beam::before,
+.videos-projector-beam::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  clip-path: none !important;
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse at 0% 94%, rgba(255,245,215,.12), rgba(255,219,157,.045) 42%, transparent 90%) !important;
+  filter: blur(42px) !important;
+  opacity: .8 !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity: .82 !important;
+  animation: projectorBeamFlicker 5.4s ease-in-out infinite, projectorBeamDrift 15s ease-in-out infinite alternate !important;
+}
+.videos-cinema-page.is-projector-paused .videos-projector-beam {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.videos-projector-dust {
+  opacity: 0 !important;
+  overflow: visible !important;
+  -webkit-mask-image: radial-gradient(ellipse 112% 90% at 0% 94%, #000 0%, rgba(0,0,0,.9) 38%, rgba(0,0,0,.3) 72%, transparent 100%) !important;
+  mask-image: radial-gradient(ellipse 112% 90% at 0% 94%, #000 0%, rgba(0,0,0,.9) 38%, rgba(0,0,0,.3) 72%, transparent 100%) !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-dust {
+  opacity: .78 !important;
+  animation: projectorDustGlow 4.8s ease-in-out infinite !important;
+}
+.videos-cinema-page.is-projector-paused .videos-projector-dust {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.videos-projector-dust i {
+  background: #ffe8b7 !important;
+  box-shadow: 0 0 4px rgba(255,225,164,.75), 0 0 10px rgba(230,164,68,.38), 0 0 18px rgba(255,219,145,.18) !important;
+}
+@media (max-width: 950px) {
+  .videos-projector-beam,
+  .videos-projector-dust {
+    z-index: 1 !important;
+    left: 44px !important;
+    bottom: 8vh !important;
+    width: 88vw !important;
+    height: 58vh !important;
+  }
+}
+
+/* Kompaktní výsledky filtrování podle žánru a nálady – vizuálně navazují na levý archiv. */
+.videos-tag-results {
+  display: grid !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  margin: 18px 0 20px !important;
+  padding: 16px !important;
+  border: 1px solid rgba(198, 158, 94, .42) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, rgba(28, 17, 27, .78), rgba(8, 7, 13, .72)) !important;
+  box-shadow: inset 0 0 22px rgba(215, 184, 121, .035), 0 8px 24px rgba(0, 0, 0, .16) !important;
+}
+.videos-tag-results-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+}
+.videos-tag-results-heading > div { min-width: 0 !important; }
+.videos-tag-results-heading .videos-eyebrow {
+  display: block !important;
+  margin: 0 0 5px !important;
+  color: #bda477 !important;
+  font: 9px/1.3 Arial, sans-serif !important;
+  letter-spacing: 1.7px !important;
+}
+.videos-tag-results-heading h3 {
+  margin: 0 !important;
+  color: #f0dfbd !important;
+  font: 500 clamp(17px, 1.5vw, 22px)/1.2 "Bodoni Moda", "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-tag-results-heading > button {
+  flex: 0 0 auto !important;
+  min-height: 30px !important;
+  padding: 6px 11px !important;
+  border: 1px solid rgba(215, 184, 121, .48) !important;
+  border-radius: 999px !important;
+  color: #ead7b4 !important;
+  background: rgba(15, 11, 17, .72) !important;
+  font: 9px/1.2 Arial, sans-serif !important;
+  letter-spacing: .8px !important;
+  cursor: pointer !important;
+}
+.videos-tag-results-heading > button:hover {
+  border-color: #e9c77f !important;
+  box-shadow: 0 0 12px rgba(232, 190, 111, .2) !important;
+}
+.videos-tag-result-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+.videos-tag-result-list > button {
+  display: grid !important;
+  grid-template-columns: 112px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 11px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 76px !important;
+  padding: 7px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(164, 132, 82, .42) !important;
+  border-radius: 9px !important;
+  color: #f0e5d3 !important;
+  text-align: left !important;
+  background: linear-gradient(135deg, rgba(43, 29, 38, .94), rgba(9, 8, 14, .94)) !important;
+  box-shadow: inset 0 0 13px rgba(215, 184, 121, .035) !important;
+  cursor: pointer !important;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease, background .2s ease !important;
+}
+.videos-tag-result-list > button:hover,
+.videos-tag-result-list > button.active {
+  border-color: rgba(231, 195, 126, .88) !important;
+  background: linear-gradient(135deg, rgba(75, 49, 48, .94), rgba(18, 12, 21, .96)) !important;
+  box-shadow: 0 0 15px rgba(218, 174, 98, .16), inset 0 0 14px rgba(215, 184, 121, .06) !important;
+  transform: translateY(-1px) !important;
+}
+.videos-tag-result-thumb {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 112px !important;
+  height: 62px !important;
+  min-width: 112px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(215, 184, 121, .42) !important;
+  border-radius: 5px !important;
+  color: #e7c783 !important;
+  background: radial-gradient(ellipse at center, rgba(125, 88, 42, .24), #08080d 78%) !important;
+  font-size: 19px !important;
+}
+.videos-tag-result-thumb img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.videos-tag-result-list > button > span:last-child {
+  display: grid !important;
+  align-content: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+.videos-tag-result-list > button b {
+  display: block !important;
+  overflow: hidden !important;
+  color: #f2e5cf !important;
+  font: 500 16px/1.15 "Cormorant Garamond", Georgia, serif !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.videos-tag-result-list > button small {
+  display: block !important;
+  overflow: hidden !important;
+  color: #b9a98e !important;
+  font: 10px/1.3 Arial, sans-serif !important;
+  letter-spacing: .35px !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 620px) {
+  .videos-tag-results { padding: 10px !important; gap: 10px !important; }
+  .videos-tag-result-list { grid-template-columns: minmax(0, 1fr) !important; }
+  .videos-tag-result-list > button { grid-template-columns: 96px minmax(0, 1fr) !important; min-height: 68px !important; }
+  .videos-tag-result-thumb { width: 96px !important; min-width: 96px !important; height: 54px !important; }
+  .videos-tag-results-heading { align-items: flex-start !important; }
+  .videos-tag-results-heading > button { font-size: 8px !important; }
+}
+
+
+/* POSLEDNÍ DOLADĚNÍ – výraznější odkazy, jemný neon a znovu čitelný kužel projektoru. */
+.videos-universe-links a { min-height:118px !important; gap:9px !important; padding:15px 10px !important; }
+.videos-universe-links a span { font-size:clamp(31px,2.3vw,39px) !important; line-height:1 !important; text-shadow:0 0 8px rgba(225,190,119,.34),0 0 16px rgba(225,190,119,.16) !important; }
+.videos-universe-links a b { font-size:clamp(11px,.9vw,13px) !important; letter-spacing:1.35px !important; }
+.videos-universe-links a small { font-size:clamp(9px,.72vw,10px) !important; letter-spacing:.75px !important; }
+@media(max-width:600px) {
+  .videos-universe-links a { min-height:104px !important; padding:12px 7px !important; }
+  .videos-universe-links a span { font-size:30px !important; }
+  .videos-universe-links a b { font-size:11px !important; }
+  .videos-universe-links a small { font-size:9px !important; }
+}
+
+/* Jemné nepravidelné poblikávání pouze zlaté záře poznámky. */
+.videos-featured-content > .videos-author-comment p {
+  animation:authorNoteGoldNeon 5.2s ease-in-out infinite !important;
+  will-change:text-shadow;
+}
+@keyframes authorNoteGoldNeon {
+  0%,100% { text-shadow:0 0 3px rgba(255,226,164,.78),0 0 8px rgba(255,205,105,.58),0 0 16px rgba(230,169,65,.38),0 0 27px rgba(215,157,57,.22) !important; }
+  21% { text-shadow:0 0 4px rgba(255,235,190,.94),0 0 12px rgba(255,210,116,.78),0 0 22px rgba(230,169,65,.55),0 0 34px rgba(215,157,57,.32) !important; }
+  24% { text-shadow:0 0 2px rgba(255,226,164,.58),0 0 5px rgba(255,205,105,.36),0 0 11px rgba(230,169,65,.24) !important; }
+  28%,64% { text-shadow:0 0 4px rgba(255,235,190,.9),0 0 11px rgba(255,210,116,.7),0 0 20px rgba(230,169,65,.48),0 0 31px rgba(215,157,57,.28) !important; }
+  67% { text-shadow:0 0 2px rgba(255,226,164,.62),0 0 6px rgba(255,205,105,.4),0 0 12px rgba(230,169,65,.26) !important; }
+  72% { text-shadow:0 0 4px rgba(255,235,190,.96),0 0 13px rgba(255,210,116,.8),0 0 24px rgba(230,169,65,.58),0 0 36px rgba(215,157,57,.34) !important; }
+}
+
+/* Trojúhelníkový kužel světla od kamery s rozostřeným okrajem. */
+.videos-projector-beam {
+  z-index:3 !important;
+  left:clamp(48px,5.8vw,104px) !important;
+  bottom:clamp(34px,7vh,92px) !important;
+  width:min(84vw,1420px) !important;
+  height:min(69vh,780px) !important;
+  border-radius:0 !important;
+  clip-path:polygon(0 91%,100% 5%,100% 100%) !important;
+  transform-origin:0% 91% !important;
+  background:
+    radial-gradient(ellipse 115% 100% at 0% 91%,rgba(255,241,205,.28) 0%,rgba(255,224,169,.20) 22%,rgba(255,207,139,.12) 48%,rgba(246,190,117,.055) 72%,transparent 100%),
+    linear-gradient(155deg,rgba(255,236,190,.15) 0%,rgba(255,216,151,.085) 42%,rgba(255,201,130,.025) 78%,transparent 100%) !important;
+  filter:blur(35px) brightness(1.16) saturate(.94) !important;
+  mix-blend-mode:screen !important;
+  -webkit-mask-image:linear-gradient(155deg,transparent 0%,#000 16%,#000 80%,transparent 100%) !important;
+  mask-image:linear-gradient(155deg,transparent 0%,#000 16%,#000 80%,transparent 100%) !important;
+  opacity:0 !important;
+}
+.videos-projector-beam::before,.videos-projector-beam::after {
+  content:"" !important; position:absolute !important; inset:-5% !important;
+  border-radius:0 !important; clip-path:polygon(0 91%,100% 5%,100% 100%) !important;
+  background:linear-gradient(155deg,rgba(255,245,218,.14) 0%,rgba(255,224,166,.085) 45%,rgba(255,206,135,.025) 82%,transparent 100%) !important;
+  filter:blur(42px) !important; opacity:.8 !important;
+}
+.videos-cinema-page.is-projector-active .videos-projector-beam {
+  opacity:.76 !important;
+  animation:projectorBeamFlicker 5.4s ease-in-out infinite,projectorBeamDrift 15s ease-in-out infinite alternate !important;
+}
+.videos-cinema-page.is-projector-paused .videos-projector-beam { opacity:0 !important; animation:none !important; }
+.videos-projector-dust { z-index:4 !important; opacity:0 !important; }
+.videos-cinema-page.is-projector-active .videos-projector-dust { opacity:.78 !important; }
+@media(max-width:950px) {
+  .videos-projector-beam { left:42px !important; bottom:7vh !important; width:90vw !important; height:56vh !important; filter:blur(27px) brightness(1.12) saturate(.94) !important; }
+}
+
+
+/* FINÁLNÍ SJEDNOCENÍ OBÁLEK: pevná mřížka, stejné rozměry všech karet.
+   Pravidlo je záměrně obecné, aby fungovalo i při změně vnořeného režimu stránky. */
+.videos-book-shelf {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  grid-auto-rows: 360px !important;
+  align-items: stretch !important;
+  justify-items: stretch !important;
+  width: 100% !important;
+  max-width: 1800px !important;
+  min-width: 0 !important;
+}
+.videos-book-shelf > .videos-book-cover {
+  display: flex !important;
+  box-sizing: border-box !important;
+  grid-column: auto / span 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+}
+.videos-book-shelf > .videos-book-cover img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+@media (min-width: 651px) and (max-width: 1100px) {
+  .videos-book-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: 310px !important;
+  }
+}
+@media (max-width: 650px) {
+  .videos-book-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 250px !important;
+  }
+}
+
+
+/* OPRAVA OŘEZÁVÁNÍ: plátno i stránka mohou vyrůst podle skutečné výšky obsahu.
+   Zachovává vnitřní rozložení a vzhled; pouze ruší pevné oříznutí spodní části. */
+.videos-cinema-page {
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  padding-bottom: clamp(24px, 4vh, 48px) !important;
+}
+
+.videos-projection-canvas {
+  height: auto !important;
+  min-height: min(75svh, 790px) !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  flex: 0 0 auto !important;
+  padding-bottom: 18px !important;
+}
+
+.videos-cinema-layout {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-items: start !important;
+}
+
+.videos-screen-column {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.videos-featured-card {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.videos-cinema-footer {
+  flex: 0 0 auto !important;
+  margin-bottom: 8px !important;
+}
+
+/* =========================================================
+   FINÁLNÍ SJEDNOCENÍ FILMOTÉKY
+   Desktop: jednotná šířka plátna 82vw (max. 1540px).
+   Mobil: samostatné skládání obsahu bez pevné výšky a ořezávání.
+   Tento blok je záměrně poslední, aby nepřebíjely nové styly starší
+   experimentální media queries výše v souboru.
+========================================================= */
+
+/* Společné rozměry vnitřních částí – vždy vyplní dostupnou šířku plátna. */
+.videos-cinema-header,
+.videos-main-nav,
+.videos-book-filters,
+.videos-cinema-layout,
+.videos-book-shelf,
+.videos-all-archive {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.videos-cinema-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr) !important;
+  gap: clamp(12px, 1.5vw, 22px) !important;
+}
+
+.videos-book-shelf {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: clamp(8px, 1vw, 14px) !important;
+}
+
+/* DESKTOP */
+@media (min-width: 951px) {
+  .videos-cinema-page {
+    width: 100% !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 0 34px !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
+
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: min(82vw, 1540px) !important;
+    max-width: 1540px !important;
+    min-width: 0 !important;
+    margin: clamp(96px, 12.5vh, 126px) auto 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .videos-cinema-layout {
+    grid-template-columns: minmax(205px, 25%) minmax(0, 1fr) !important;
+    grid-template-areas: "library screen" "comment comment" !important;
+    align-items: start !important;
+  }
+
+  .videos-film-library,
+  .videos-screen-column,
+  .videos-featured-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .videos-book-shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+
+/* TABLET A MOBIL – žádný pevný viewport, žádné vnořené ořezávání. */
+@media (max-width: 950px) {
+  .videos-cinema-page {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 16px 12px 38px !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    background-attachment: scroll !important;
+  }
+
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 14px 12px 20px !important;
+    overflow: visible !important;
+    border-radius: 12px !important;
+  }
+
+  .videos-cinema-header {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 8px !important;
+    margin: 0 auto 14px !important;
+  }
+
+  .videos-title-block {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .videos-title-block h1 {
+    font-size: clamp(23px, 6vw, 34px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: .12em !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-intro {
+    margin-top: 6px !important;
+    font-size: 9px !important;
+    line-height: 1.5 !important;
+    letter-spacing: .06em !important;
+  }
+
+  .videos-back {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+  }
+
+  .videos-header-mark {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+  }
+
+  .videos-main-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 7px !important;
+    margin: 0 auto 12px !important;
+  }
+
+  .videos-main-nav button {
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 8px 6px !important;
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+    letter-spacing: .6px !important;
+    white-space: normal !important;
+  }
+
+  .videos-book-filters {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 6px !important;
+    margin: 0 auto 12px !important;
+  }
+
+  .videos-book-filters button {
+    min-height: 34px !important;
+    padding: 7px 10px !important;
+    font-size: 9px !important;
+  }
+
+  .videos-book-shelf {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    grid-auto-rows: clamp(205px, 31vw, 285px) !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 0 14px !important;
+    padding: 2px 1px 10px !important;
+    overflow: visible !important;
+  }
+
+  .videos-book-shelf > .videos-book-cover {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .videos-cinema-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "screen" "library" "comment" !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 14px !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .videos-screen-column {
+    grid-area: screen !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .videos-film-library {
+    grid-area: library !important;
+    order: initial !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 13px 11px !important;
+  }
+
+  .videos-library-list {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: 330px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    animation: none !important;
+    transform: none !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+  }
+
+  .videos-library-item {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: 24px minmax(0, 1fr) 16px !important;
+    gap: 7px !important;
+    padding: 10px 6px !important;
+  }
+
+  .videos-library-item-copy strong {
+    font-size: 14px !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-library-item-copy small {
+    font-size: 9px !important;
+    white-space: normal !important;
+  }
+
+  .videos-screen-frame {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+  }
+
+  .videos-screen-frame video,
+  .videos-screen-frame > .universe-video-player {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 58vh !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+
+  .videos-featured-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+
+  .videos-featured-content {
+    min-width: 0 !important;
+    padding: 14px 12px !important;
+  }
+
+  .videos-featured-content h2 {
+    font-size: clamp(21px, 5vw, 29px) !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-description {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    padding: 12px 0 !important;
+  }
+
+  .videos-meta-section,
+  .videos-meta-section li {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-universe-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .videos-universe-links a {
+    min-width: 0 !important;
+    min-height: 88px !important;
+    padding: 10px 6px !important;
+  }
+
+  .videos-universe-links a b {
+    font-size: 9px !important;
+    letter-spacing: .6px !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-author-comment {
+    grid-area: comment !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 13px 12px !important;
+  }
+
+  .videos-comment-mark { font-size: 38px !important; }
+  .videos-author-comment p { font-size: 13px !important; line-height: 1.5 !important; overflow-wrap: anywhere !important; }
+
+  .videos-cinema-footer,
+  .videos-state {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 16px auto 0 !important;
+    padding: 0 4px !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .videos-projector-beam,
+  .videos-projector-dust {
+    pointer-events: none !important;
+    max-width: 100vw !important;
+  }
+}
+
+/* MENŠÍ TELEFONY */
+@media (max-width: 600px) {
+  .videos-cinema-page { padding: 12px 8px 30px !important; }
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    padding: 12px 9px 16px !important;
+    border-radius: 9px !important;
+  }
+  .videos-book-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: clamp(205px, 66vw, 270px) !important;
+    gap: 9px !important;
+  }
+  .videos-cinema-layout { gap: 11px !important; }
+  .videos-meta-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+  .videos-featured-content { padding: 12px 10px !important; }
+  .videos-featured-content h2 { font-size: 22px !important; }
+  .videos-screen-frame video,
+  .videos-screen-frame > .universe-video-player { max-height: 42vh !important; }
+  .videos-main-nav button { min-height: 38px !important; font-size: 8px !important; }
+  .videos-library-heading h2 { font-size: 20px !important; }
+  .videos-library-count { font-size: 10px !important; }
+  .videos-author-comment { grid-template-columns: minmax(0, 1fr) !important; }
+  .videos-comment-mark { display: none !important; }
+}
+
+@media (max-width: 360px) {
+  .videos-main-nav { grid-template-columns: minmax(0, 1fr) !important; }
+  .videos-book-shelf { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: 290px !important; }
+  .videos-universe-links { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Drobné vazby na skutečnou strukturu komponenty VideosPage.jsx. */
+@media (max-width: 950px) {
+  .videos-stage-header {
+    position: relative !important;
+    inset: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-height: 66px !important;
+    margin: 0 auto 12px !important;
+    padding: 2px 8px 0 !important;
+    text-align: center !important;
+    pointer-events: none !important;
+  }
+  .videos-stage-header .videos-title-block {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+  .videos-stage-header .videos-title-block h1 {
+    font-size: clamp(34px, 8vw, 52px) !important;
+    line-height: 1 !important;
+    letter-spacing: -.02em !important;
+    overflow-wrap: anywhere !important;
+  }
+  .videos-stage-header .videos-back {
+    position: absolute !important;
+    top: 4px !important;
+    left: 8px !important;
+    margin: 0 !important;
+    font-size: 10px !important;
+    pointer-events: auto !important;
+  }
+  .videos-stage-header .videos-back span { font-size: 28px !important; }
+
+  .videos-library-track {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .videos-library-loop-group {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 7px !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .videos-library-loop-group[aria-hidden="true"] { display: none !important; }
+  .videos-library-poster {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 58px !important;
+    overflow: hidden !important;
+  }
+  .videos-library-poster img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  .videos-all-archive {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 8px auto 16px !important;
+    padding: 12px !important;
+  }
+  .videos-all-archive-heading {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .videos-archive-sort {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .videos-all-archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .videos-all-archive-card { min-width: 0 !important; }
+  .videos-all-archive-card-copy strong { overflow-wrap: anywhere !important; }
+}
+
+
+/* =========================================================
+   FILMOTÉKA – FINÁLNÍ MOBILNÍ KOMPOZICE A SJEDNOCENÝ SCROLLER
+   Knihovna zůstává vlevo, promítací plocha a rozbalovací detail vpravo.
+========================================================= */
+
+/* Pozadí má vyplnit celý viewport, ne se zvětšovat podle pevné výšky obrázku. */
+@media (max-width: 950px) {
+  .videos-cinema-page {
+    min-height: 100svh !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px clamp(8px, 2vw, 16px) 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    background-attachment: scroll !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .videos-stage-header {
+    width: 100% !important;
+    margin: 0 auto 8px !important;
+    min-height: 54px !important;
+    padding: 0 6px !important;
+  }
+
+  .videos-stage-header .videos-title-block h1 {
+    font-size: clamp(29px, 6vw, 43px) !important;
+    letter-spacing: .04em !important;
+  }
+
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: clamp(8px, 1.5vw, 14px) !important;
+    overflow: visible !important;
+  }
+
+  /* Tři navigační volby vedle sebe, bez přetékání do dalšího řádku. */
+  .videos-main-nav {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 6px !important;
+    margin: 0 auto 10px !important;
+  }
+
+  .videos-main-nav button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 6px 3px !important;
+    font-size: clamp(7px, 1.25vw, 9px) !important;
+    letter-spacing: .45px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Zachování původního dvousloupcového filmového rozložení i na mobilu. */
+  .videos-cinema-layout {
+    display: grid !important;
+    grid-template-columns: minmax(118px, 32%) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, auto) auto !important;
+    grid-template-areas: "library screen" "comment comment" !important;
+    align-items: start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .videos-film-library {
+    grid-area: library !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 9px 7px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(226, 187, 119, .55) !important;
+    border-radius: 10px !important;
+    background: linear-gradient(145deg, rgba(28, 17, 43, .72), rgba(9, 8, 20, .64)) !important;
+    box-shadow: inset 0 0 24px rgba(207, 159, 255, .055), 0 0 15px rgba(222, 174, 94, .08) !important;
+    backdrop-filter: blur(7px) saturate(1.12) !important;
+    -webkit-backdrop-filter: blur(7px) saturate(1.12) !important;
+  }
+
+  .videos-library-heading {
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+    margin: 0 2px 7px !important;
+  }
+
+  .videos-library-heading h2 { font-size: clamp(15px, 2.2vw, 21px) !important; }
+  .videos-library-heading p { font-size: 7px !important; letter-spacing: 1px !important; }
+  .videos-library-count { font-size: 9px !important; }
+
+  .videos-library-list {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100px !important;
+    height: auto !important;
+    max-height: min(58svh, 430px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 2px 4px 2px 0 !important;
+    animation: none !important;
+    transform: none !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+    background: transparent !important;
+  }
+
+  .videos-library-track,
+  .videos-library-loop-group {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    gap: 6px !important;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .videos-library-loop-group[aria-hidden="true"] { display: none !important; }
+
+  .videos-library-item {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    padding: 6px 4px !important;
+    border-radius: 6px !important;
+  }
+
+  .videos-library-item-copy { min-width: 0 !important; gap: 3px !important; }
+  .videos-library-item-copy strong { font-size: clamp(10px, 1.35vw, 13px) !important; line-height: 1.2 !important; }
+  .videos-library-item-copy small { font-size: 8px !important; line-height: 1.2 !important; }
+  .videos-library-poster { width: 34px !important; min-width: 34px !important; height: 48px !important; }
+  .videos-library-poster img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+  .videos-library-footer { margin: 7px 2px 0 !important; padding-top: 6px !important; font-size: 7px !important; }
+
+  .videos-screen-column {
+    grid-area: screen !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .videos-featured-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    border: 1px solid rgba(226, 187, 119, .58) !important;
+    border-radius: 10px !important;
+    background: linear-gradient(145deg, rgba(28, 17, 43, .72), rgba(9, 8, 20, .68)) !important;
+    box-shadow: 0 0 16px rgba(222, 174, 94, .08), inset 0 0 24px rgba(207, 159, 255, .045) !important;
+    backdrop-filter: blur(6px) saturate(1.08) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(1.08) !important;
+  }
+
+  .videos-screen-frame {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9 !important;
+    background: rgba(5, 4, 12, .9) !important;
+  }
+
+  .videos-screen-frame > .universe-video-player,
+  .videos-screen-frame video {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 55svh !important;
+    aspect-ratio: 16 / 9 !important;
+    object-fit: contain !important;
+  }
+
+  .videos-featured-content {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: clamp(8px, 1.5vw, 13px) !important;
+    background: rgba(20, 13, 31, .45) !important;
+  }
+
+  .videos-featured-summary { width: 100% !important; min-width: 0 !important; }
+  .videos-featured-summary strong,
+  .videos-featured-content h2 { font-size: clamp(15px, 2.3vw, 23px) !important; overflow-wrap: anywhere !important; }
+  .videos-info-foldout { margin-top: 7px !important; }
+  .videos-info-foldout > summary { padding: 8px 9px !important; font-size: 8px !important; }
+  .videos-info-foldout-content { padding: 0 9px 8px !important; }
+  .videos-meta-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; padding: 8px 0 !important; }
+  .videos-meta-section h3 { font-size: 8px !important; margin-bottom: 4px !important; }
+  .videos-meta-section li { font-size: 11px !important; overflow-wrap: anywhere !important; }
+  .videos-universe-links { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }
+  .videos-universe-links a { min-height: 55px !important; padding: 5px 3px !important; }
+  .videos-universe-links a span { font-size: 15px !important; }
+  .videos-universe-links a b { font-size: 7px !important; letter-spacing: .3px !important; }
+  .videos-universe-links a small { font-size: 6px !important; }
+
+  .videos-author-comment {
+    grid-area: comment !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 0 !important;
+    padding: 10px !important;
+    background: linear-gradient(145deg, rgba(28, 17, 43, .68), rgba(9, 8, 20, .62)) !important;
+    border-color: rgba(226, 187, 119, .48) !important;
+  }
+}
+
+/* Úzký portrét: ponecháme oba panely vedle sebe, jen úspornější. */
+@media (max-width: 600px) {
+  .videos-cinema-page {
+    padding: 8px 6px 20px !important;
+    background-size: cover !important;
+    background-position: center center !important;
+  }
+  .videos-projection-canvas { padding: 7px 6px !important; }
+  .videos-main-nav { gap: 4px !important; }
+  .videos-main-nav button { min-height: 34px !important; padding: 5px 2px !important; font-size: 7px !important; letter-spacing: .15px !important; }
+  .videos-cinema-layout { grid-template-columns: minmax(108px, 34%) minmax(0, 1fr) !important; gap: 6px !important; }
+  .videos-film-library { padding: 7px 5px !important; }
+  .videos-library-item { grid-template-columns: 29px minmax(0, 1fr) !important; gap: 4px !important; padding: 5px 3px !important; }
+  .videos-library-poster { width: 29px !important; min-width: 29px !important; height: 42px !important; }
+  .videos-library-item-copy strong { font-size: 10px !important; }
+  .videos-library-item-copy small { font-size: 7px !important; }
+  .videos-featured-content { padding: 7px !important; }
+  .videos-screen-frame > .universe-video-player,
+  .videos-screen-frame video { max-height: 42svh !important; }
+}
+
+/* Jednotný scrollbar – temná švestková stopa, jemný fialovo-zlatý jezdec. */
+.videos-cinema-page,
+.videos-projection-canvas,
+.videos-library-list,
+.videos-screen-column,
+.videos-book-shelf,
+.videos-all-archive,
+.videos-all-archive-grid {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(220, 184, 125, .82) rgba(39, 25, 55, .62) !important;
+}
+
+.videos-cinema-page::-webkit-scrollbar,
+.videos-projection-canvas::-webkit-scrollbar,
+.videos-library-list::-webkit-scrollbar,
+.videos-screen-column::-webkit-scrollbar,
+.videos-book-shelf::-webkit-scrollbar,
+.videos-all-archive::-webkit-scrollbar,
+.videos-all-archive-grid::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+.videos-cinema-page::-webkit-scrollbar-track,
+.videos-projection-canvas::-webkit-scrollbar-track,
+.videos-library-list::-webkit-scrollbar-track,
+.videos-screen-column::-webkit-scrollbar-track,
+.videos-book-shelf::-webkit-scrollbar-track,
+.videos-all-archive::-webkit-scrollbar-track,
+.videos-all-archive-grid::-webkit-scrollbar-track {
+  border: 1px solid rgba(208, 170, 115, .12) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, rgba(39, 25, 55, .76), rgba(15, 12, 27, .7)) !important;
+  box-shadow: inset 0 0 8px rgba(160, 112, 205, .12) !important;
+}
+
+.videos-cinema-page::-webkit-scrollbar-thumb,
+.videos-projection-canvas::-webkit-scrollbar-thumb,
+.videos-library-list::-webkit-scrollbar-thumb,
+.videos-screen-column::-webkit-scrollbar-thumb,
+.videos-book-shelf::-webkit-scrollbar-thumb,
+.videos-all-archive::-webkit-scrollbar-thumb,
+.videos-all-archive-grid::-webkit-scrollbar-thumb {
+  min-height: 30px !important;
+  border: 2px solid rgba(31, 20, 43, .88) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #ead6a4 0%, #bd9bd9 48%, #9a744e 100%) !important;
+  box-shadow: 0 0 7px rgba(215, 184, 121, .32), inset 0 0 3px rgba(255, 246, 220, .45) !important;
+}
+
+.videos-cinema-page::-webkit-scrollbar-thumb:hover,
+.videos-projection-canvas::-webkit-scrollbar-thumb:hover,
+.videos-library-list::-webkit-scrollbar-thumb:hover,
+.videos-screen-column::-webkit-scrollbar-thumb:hover,
+.videos-book-shelf::-webkit-scrollbar-thumb:hover,
+.videos-all-archive::-webkit-scrollbar-thumb:hover,
+.videos-all-archive-grid::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #fff0c8 0%, #d7b5ee 48%, #c49a68 100%) !important;
+}
+
+/* FINÁLNÍ MOBILNÍ DOLADĚNÍ – celý motiv pozadí a pevná kamera. */
+@media (max-width: 950px) {
+  .videos-cinema-page {
+    background-color: #080611 !important;
+    background-image:
+      linear-gradient(180deg, rgba(5, 5, 12, .10), rgba(5, 5, 12, .18)),
+      url("../assets/backgrounds/filmoteka.webp") !important;
+    /* contain zobrazí celý obrázek; nic z něj se neořezává ani nepřibližuje. */
+    background-size: 100% auto !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+  }
+
+  .videos-projector-camera {
+    position: fixed !important;
+    z-index: 30 !important;
+    left: auto !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    width: clamp(68px, 11vw, 104px) !important;
+    height: auto !important;
+    max-height: 17svh !important;
+    margin: 0 !important;
+    transform: none !important;
+    opacity: 1 !important;
+    object-fit: contain !important;
+  }
+
+  /* Dekorativní projekční efekty zůstávají na místě; nehýbe se pozadí ani kamera. */
+  .videos-projector-beam,
+  .videos-projector-dust,
+  .videos-projector-dust i {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .videos-cinema-page {
+    background-size: 100% auto !important;
+    background-position: center center !important;
+  }
+
+  .videos-projector-camera {
+    width: 76px !important;
+    max-height: 15svh !important;
+  }
+}
+
+/* MOBILNÍ FINÁLNÍ OPRAVA – kamera vlevo a kontejner přesně kolem promítací plochy. */
+@media (max-width: 950px) {
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    position: relative !important;
+    width: calc(100% - 12px) !important;
+    max-width: calc(100% - 12px) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: clamp(8px, 1.5vw, 14px) !important;
+    border: 1px solid rgba(238, 199, 125, .72) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg, rgba(20, 12, 31, .24), rgba(7, 7, 17, .18)) !important;
+    box-shadow: 0 0 18px rgba(221, 174, 98, .13), inset 0 0 24px rgba(226, 187, 119, .045) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Kamera je dekorace v levém dolním rohu displeje, viditelná hned po načtení. */
+  .videos-projector-camera {
+    position: fixed !important;
+    z-index: 40 !important;
+    left: max(7px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: max(7px, env(safe-area-inset-bottom)) !important;
+    width: clamp(66px, 9vw, 92px) !important;
+    height: auto !important;
+    max-height: 16svh !important;
+    margin: 0 !important;
+    transform: none !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: calc(100% - 8px) !important;
+    max-width: calc(100% - 8px) !important;
+  }
+
+  .videos-projector-camera {
+    width: 68px !important;
+    max-height: 14svh !important;
+  }
+}
+
+/* POSLEDNÍ MOBILNÍ DOLADĚNÍ – větší kamera a plátno bez zlatého rámečku. */
+@media (max-width: 950px) {
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+    margin-inline: auto !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .videos-projector-camera {
+    left: max(8px, env(safe-area-inset-left)) !important;
+    right: auto !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    width: clamp(100px, 16vw, 148px) !important;
+    max-width: 22vw !important;
+    max-height: 23svh !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .videos-projection-canvas,
+  .videos-projection-canvas.is-book-mode,
+  .videos-projection-canvas.is-archive-mode {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+  }
+
+  .videos-projector-camera {
+    width: clamp(92px, 25vw, 124px) !important;
+    max-width: 29vw !important;
+    max-height: 21svh !important;
+  }
+}
+
+
+/* FILMOTÉKA – komentáře celé sekce a jednotlivých projekcí */
+.videos-stage-header .videos-header-comments {
+  grid-column: 3;
+  justify-self: end;
+  align-self: start;
+  margin-top: 2px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 8;
+}
+.videos-section-comments-trigger,
+.videos-video-comments-trigger {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.videos-section-comments-trigger {
+  width: clamp(48px, 5.2vw, 72px) !important;
+  height: clamp(48px, 5.2vw, 72px) !important;
+}
+.videos-section-comments-trigger .iu-comment-trigger-custom-content,
+.videos-video-comments-trigger .iu-comment-trigger-custom-content {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.videos-section-comments-trigger img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 8px rgba(8,5,20,.72));
+  transition: transform .22s ease, filter .22s ease;
+}
+.videos-section-comments-trigger:hover img,
+.videos-video-comments-trigger:hover img {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 0 9px rgba(221,183,116,.55));
+}
+.videos-section-comments-trigger .iu-comment-trigger-count,
+.videos-video-comments-trigger .iu-comment-trigger-count {
+  position: absolute !important;
+  top: -3px !important;
+  right: -4px !important;
+  z-index: 3 !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 4px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(244,211,151,.72) !important;
+  border-radius: 20px !important;
+  color: #fff0ce !important;
+  background: rgba(48,27,64,.94) !important;
+  font: 10px/1 Arial,sans-serif !important;
+  box-shadow: 0 0 9px rgba(202,157,91,.3) !important;
+}
+.videos-featured-content { position: relative; }
+.videos-featured-summary-wrap {
+  position: relative;
+  min-width: 0;
+}
+.videos-video-comments {
+  position: absolute;
+  z-index: 5;
+  right: 17px;
+  bottom: 10px;
+  width: 62px;
+  height: 62px;
+}
+.videos-video-comments-trigger {
+  width: 62px !important;
+  height: 62px !important;
+}
+.videos-video-comments-trigger img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 7px rgba(0,0,0,.7));
+  transition: transform .22s ease, filter .22s ease;
+}
+.videos-featured-summary { padding-right: 88px !important; }
+
+.videos-comments-drawer {
+  --iu-comment-accent: #d7b879 !important;
+  color: #eee5f2 !important;
+  border: 1px solid rgba(216,184,121,.58) !important;
+  border-right: 0 !important;
+  border-radius: 19px 0 0 19px !important;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(119,72,151,.28), transparent 42%),
+    linear-gradient(155deg, rgba(28,17,43,.97), rgba(8,8,19,.98) 72%) !important;
+  box-shadow: -16px 0 55px rgba(5,3,14,.55), inset 0 0 35px rgba(218,178,111,.055) !important;
+  backdrop-filter: blur(18px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(115%) !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-comments-drawer .iu-comment-header {
+  border-bottom-color: rgba(215,184,121,.28) !important;
+  background: linear-gradient(100deg, rgba(83,48,105,.34), rgba(15,10,26,.42)) !important;
+}
+.videos-comments-drawer .iu-comment-eyebrow {
+  color: #c6a9d8 !important;
+  font: 600 9px/1.2 Arial,sans-serif !important;
+  letter-spacing: 2.2px !important;
+}
+.videos-comments-drawer .iu-comment-header h2 {
+  color: #f0dfc2 !important;
+  font: 400 29px/1.1 "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-comments-drawer .iu-comment-header h2 span {
+  color: #f4d99f !important;
+  background: rgba(196,151,91,.18) !important;
+}
+.videos-comments-drawer .iu-comment-close {
+  border-color: rgba(215,184,121,.42) !important;
+  color: #f0d8a8 !important;
+  background: rgba(58,38,72,.72) !important;
+}
+.videos-comments-drawer .iu-comment-list {
+  scrollbar-color: rgba(192,151,204,.65) rgba(9,7,17,.2) !important;
+}
+.videos-comments-drawer .iu-comment-main {
+  border-color: rgba(188,151,207,.24) !important;
+  background: linear-gradient(135deg, rgba(63,43,78,.65), rgba(19,15,31,.82)) !important;
+  color: #f0e7f2 !important;
+  box-shadow: inset 0 0 16px rgba(213,176,112,.035) !important;
+}
+.videos-comments-drawer .iu-comment-name,
+.videos-comments-drawer .iu-comment-body,
+.videos-comments-drawer .iu-comment-action-link {
+  color: #eee3f1 !important;
+}
+.videos-comments-drawer .iu-comment-time,
+.videos-comments-drawer .iu-comment-empty,
+.videos-comments-drawer .iu-comment-empty small {
+  color: #bcaac8 !important;
+}
+.videos-comments-drawer .iu-comment-editor,
+.videos-comments-drawer .iu-comment-editor textarea,
+.videos-comments-drawer .iu-comment-editor input {
+  color: #f4eaf5 !important;
+  border-color: rgba(215,184,121,.32) !important;
+  background: rgba(13,10,23,.82) !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-comments-drawer .iu-comment-editor textarea::placeholder {
+  color: #aa99b7 !important;
+}
+.videos-comments-drawer .iu-comment-editor button {
+  color: #24172d !important;
+  border-color: rgba(236,202,139,.75) !important;
+  background: linear-gradient(135deg, #efd49b, #b99560) !important;
+}
+@media (max-width: 950px) {
+  .videos-stage-header .videos-header-comments {
+    margin-top: 0;
+  }
+  .videos-section-comments-trigger {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .videos-video-comments {
+    right: 10px;
+    bottom: 7px;
+    width: 54px;
+    height: 54px;
+  }
+  .videos-video-comments-trigger {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  .videos-featured-summary { padding-right: 72px !important; }
+  .videos-comments-drawer {
+    width: min(540px, 94vw) !important;
+    min-width: 0 !important;
+    border-radius: 17px 0 0 17px !important;
+  }
+}
+@media (max-width: 600px) {
+  .videos-stage-header .videos-header-comments {
+    margin-right: 2px;
+  }
+  .videos-section-comments-trigger {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .videos-video-comments {
+    right: 7px;
+    bottom: 6px;
+    width: 48px;
+    height: 48px;
+  }
+  .videos-video-comments-trigger {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+.videos-comments-drawer .iu-comment-editor {
+  border-top-color: rgba(215,184,121,.28) !important;
+  background: rgba(12,9,22,.86) !important;
+}
+.videos-comments-drawer .iu-comment-editor textarea,
+.videos-comments-drawer .iu-comment-editor input {
+  color: #f4eaf5 !important;
+  border-color: rgba(188,151,207,.34) !important;
+  background: rgba(27,18,39,.88) !important;
+  font: 15px/1.5 "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-comments-drawer .iu-comment-composer-footer small {
+  color: #bbaac6 !important;
+}
+.videos-comments-drawer .iu-comment-composer-footer button {
+  color: #24172d !important;
+  border-color: rgba(236,202,139,.75) !important;
+  background: linear-gradient(135deg, #efd49b, #b99560) !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+}
+.videos-comments-drawer .iu-comment-main,
+.videos-comments-drawer .iu-comment-main * {
+  color: #eee3f1;
+}
+.videos-comments-drawer .iu-comment-main {
+  border-color: rgba(188,151,207,.24) !important;
+  background: linear-gradient(135deg, rgba(63,43,78,.65), rgba(19,15,31,.82)) !important;
+}
+.videos-comments-drawer .iu-comment-action-link {
+  color: #d8bd8b !important;
+}
+
+
+/* FILMOTÉKA – čisté ikonky bez podkladových kapslí a zlatorůžová typografie komentářů */
+.videos-stage-header .videos-header-comments .videos-section-comments-trigger,
+.videos-featured-content .videos-video-comments-trigger {
+  width: 54px !important;
+  min-width: 54px !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  overflow: visible !important;
+}
+.videos-stage-header .videos-header-comments .videos-section-comments-trigger:hover,
+.videos-featured-content .videos-video-comments-trigger:hover,
+.videos-stage-header .videos-header-comments .videos-section-comments-trigger:focus-visible,
+.videos-featured-content .videos-video-comments-trigger:focus-visible {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 8px rgba(225, 183, 119, .34));
+}
+.videos-section-comments-trigger .iu-comment-trigger-custom-content,
+.videos-video-comments-trigger .iu-comment-trigger-custom-content {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.videos-section-comments-trigger img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 5px rgba(5, 3, 14, .55)) !important;
+}
+.videos-video-comments-trigger img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 5px rgba(5, 3, 14, .55)) !important;
+}
+.videos-section-comments-trigger .iu-comment-trigger-count,
+.videos-video-comments-trigger .iu-comment-trigger-count {
+  top: -2px !important;
+  right: -3px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 4px !important;
+  border: 1px solid rgba(235, 198, 126, .92) !important;
+  border-radius: 50% !important;
+  background: rgba(18, 11, 27, .88) !important;
+  color: #f0d69b !important;
+  -webkit-text-fill-color: #f0d69b !important;
+  font: 600 10px/1 Arial, sans-serif !important;
+  box-shadow: 0 0 7px rgba(224, 178, 105, .28) !important;
+}
+.videos-featured-content .videos-video-comments {
+  right: 12px !important;
+  bottom: 8px !important;
+  width: 43px !important;
+  height: 43px !important;
+}
+.videos-featured-summary { padding-right: 60px !important; }
+
+/* Písmo komentářového panelu: šampaňské zlato přechází do starorůžové. */
+.videos-comments-drawer .iu-comment-eyebrow,
+.videos-comments-drawer .iu-comment-header h2,
+.videos-comments-drawer .iu-comment-empty,
+.videos-comments-drawer .iu-comment-empty p,
+.videos-comments-drawer .iu-comment-empty small,
+.videos-comments-drawer .iu-comment-meta strong,
+.videos-comments-drawer .iu-comment-body,
+.videos-comments-drawer .iu-comment-action-link,
+.videos-comments-drawer .iu-comment-composer-footer small,
+.videos-comments-drawer .iu-comment-edited {
+  background-image: linear-gradient(105deg, #f0d89c 0%, #dfb5a7 48%, #bd8297 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: 0 0 5px rgba(230, 190, 133, .22), 0 0 9px rgba(181, 111, 143, .18) !important;
+}
+.videos-comments-drawer .iu-comment-header h2 span {
+  border: 1px solid rgba(235, 198, 126, .9) !important;
+  border-radius: 50% !important;
+  background: rgba(20, 12, 29, .72) !important;
+  color: #f0d69b !important;
+  -webkit-text-fill-color: #f0d69b !important;
+  box-shadow: 0 0 8px rgba(224, 178, 105, .22) !important;
+}
+.videos-comments-drawer .iu-comment-meta time,
+.videos-comments-drawer .iu-comment-time,
+.videos-comments-drawer .iu-comment-reaction span {
+  color: #d7b8b8 !important;
+  -webkit-text-fill-color: #d7b8b8 !important;
+}
+.videos-comments-drawer .iu-comment-main {
+  color: #f0d9d4 !important;
+}
+@media (max-width: 950px) {
+  .videos-stage-header .videos-header-comments .videos-section-comments-trigger {
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+  .videos-featured-content .videos-video-comments {
+    right: 8px !important;
+    bottom: 7px !important;
+    width: 39px !important;
+    height: 39px !important;
+  }
+  .videos-featured-content .videos-video-comments-trigger {
+    width: 39px !important;
+    min-width: 39px !important;
+    height: 39px !important;
+    min-height: 39px !important;
+  }
+  .videos-featured-summary { padding-right: 54px !important; }
+}
+@media (max-width: 600px) {
+  .videos-stage-header .videos-header-comments .videos-section-comments-trigger {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+  .videos-featured-content .videos-video-comments {
+    right: 6px !important;
+    bottom: 6px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .videos-featured-content .videos-video-comments-trigger {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+}
+
+/* FINÁLNÍ DOLADĚNÍ IKON KOMENTÁŘŮ – pouze samotné obrázky, bez podkladových ploch. */
+.videos-stage-header .videos-header-comments,
+.videos-featured-content .videos-video-comments {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.videos-stage-header .videos-header-comments::before,
+.videos-stage-header .videos-header-comments::after,
+.videos-featured-content .videos-video-comments::before,
+.videos-featured-content .videos-video-comments::after,
+.videos-section-comments-trigger::before,
+.videos-section-comments-trigger::after,
+.videos-video-comments-trigger::before,
+.videos-video-comments-trigger::after,
+.videos-section-comments-trigger .iu-comment-trigger-custom-content::before,
+.videos-section-comments-trigger .iu-comment-trigger-custom-content::after,
+.videos-video-comments-trigger .iu-comment-trigger-custom-content::before,
+.videos-video-comments-trigger .iu-comment-trigger-custom-content::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.videos-section-comments-trigger,
+.videos-video-comments-trigger,
+.videos-section-comments-trigger .iu-comment-trigger-custom-content,
+.videos-video-comments-trigger .iu-comment-trigger-custom-content,
+.videos-section-comments-trigger img,
+.videos-video-comments-trigger img {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.videos-section-comments-trigger img,
+.videos-video-comments-trigger img {
+  object-fit: contain !important;
+  mix-blend-mode: normal !important;
+}
+/* Klapka: o kousek níž a doleva. */
+.videos-stage-header .videos-header-comments {
+  transform: translate(-16px, 12px) !important;
+}
+/* Popcorn: o kousek výš a doleva. */
+.videos-featured-content .videos-video-comments {
+  right: 27px !important;
+  bottom: 22px !important;
+}
+
+@media (max-width: 950px) {
+  .videos-stage-header .videos-header-comments {
+    transform: translate(-12px, 9px) !important;
+  }
+  .videos-featured-content .videos-video-comments {
+    right: 20px !important;
+    bottom: 17px !important;
+  }
+}
+@media (max-width: 600px) {
+  .videos-stage-header .videos-header-comments {
+    transform: translate(-10px, 8px) !important;
+  }
+  .videos-featured-content .videos-video-comments {
+    right: 17px !important;
+    bottom: 15px !important;
+  }
+}
+
+/* OPRAVA KOMENTÁŘOVÝCH IKON – odstranění všech podkladů z vnořených wrapperů. */
+.videos-stage-header .videos-header-comments,
+.videos-stage-header .videos-header-comments *,
+.videos-featured-content .videos-video-comments,
+.videos-featured-content .videos-video-comments * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+.videos-stage-header .videos-header-comments,
+.videos-featured-content .videos-video-comments {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.videos-stage-header .videos-header-comments::before,
+.videos-stage-header .videos-header-comments::after,
+.videos-stage-header .videos-header-comments *::before,
+.videos-stage-header .videos-header-comments *::after,
+.videos-featured-content .videos-video-comments::before,
+.videos-featured-content .videos-video-comments::after,
+.videos-featured-content .videos-video-comments *::before,
+.videos-featured-content .videos-video-comments *::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Počítadlo je jediný prvek, který si ponechává zlatý kruhový rámeček. */
+.videos-section-comments-trigger .iu-comment-trigger-count,
+.videos-video-comments-trigger .iu-comment-trigger-count {
+  background: rgba(18, 11, 27, .92) !important;
+  border: 1px solid rgba(235, 198, 126, .92) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 7px rgba(224, 178, 105, .28) !important;
+}
+/* Klapka vlevo od pravého scrolleru. */
+.videos-stage-header .videos-header-comments {
+  transform: translate(-58px, 8px) !important;
+}
+@media (max-width: 950px) {
+  .videos-stage-header .videos-header-comments {
+    transform: translate(-50px, 8px) !important;
+  }
+}
+@media (max-width: 600px) {
+  .videos-stage-header .videos-header-comments {
+    transform: translate(-46px, 7px) !important;
+  }
+}
+
+
+/* DEFINITIVNÍ OPRAVA – Filmotéka: pouze průhledné obrázky, bez tlačítkových podkladů.
+   Vyšší specificita než obecné styly .iu-comment-trigger z CommentPanelu. */
+.videos-cinema-page header.videos-stage-header
+.videos-header-comments > button.iu-comment-trigger.videos-section-comments-trigger,
+.videos-cinema-page .videos-featured-content
+.videos-video-comments > button.iu-comment-trigger.videos-video-comments-trigger {
+  display: grid !important;
+  place-items: center !important;
+  width: 58px !important; min-width: 58px !important; max-width: 58px !important;
+  height: 58px !important; min-height: 58px !important; max-height: 58px !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 none transparent !important; border-radius: 0 !important; outline: 0 !important;
+  background: transparent none !important; background-color: transparent !important; background-image: none !important;
+  box-shadow: none !important; filter: none !important;
+  -webkit-appearance: none !important; appearance: none !important;
+  overflow: visible !important; line-height: 0 !important;
+}
+.videos-cinema-page .videos-header-comments .iu-comment-trigger-custom-content,
+.videos-cinema-page .videos-video-comments .iu-comment-trigger-custom-content {
+  position: relative !important; display: grid !important; place-items: center !important;
+  width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent none !important; background-color: transparent !important; background-image: none !important;
+  box-shadow: none !important; overflow: visible !important;
+}
+.videos-cinema-page .videos-header-comments .iu-comment-trigger-custom-content > img,
+.videos-cinema-page .videos-video-comments .iu-comment-trigger-custom-content > img {
+  display: block !important; width: 100% !important; height: 100% !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent none !important; background-color: transparent !important; background-image: none !important;
+  box-shadow: none !important; object-fit: contain !important;
+  filter: drop-shadow(0 2px 5px rgba(8, 5, 18, .42)) !important;
+}
+/* Jediným viditelným podkladem zůstává zlatý kroužek počtu komentářů. */
+.videos-cinema-page .videos-header-comments .iu-comment-trigger-count,
+.videos-cinema-page .videos-video-comments .iu-comment-trigger-count {
+  position: absolute !important; top: -3px !important; right: -3px !important; z-index: 5 !important;
+  display: grid !important; place-items: center !important;
+  min-width: 19px !important; width: 19px !important; height: 19px !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 1px solid rgba(235, 198, 126, .96) !important; border-radius: 50% !important;
+  background: rgba(18, 11, 27, .94) !important; color: #f0d69b !important;
+  -webkit-text-fill-color: #f0d69b !important; font: 600 10px/1 Arial, sans-serif !important;
+  box-shadow: 0 0 7px rgba(224, 178, 105, .28) !important;
+}
+/* Klapka vlevo od pravého scrolleru. */
+.videos-cinema-page header.videos-stage-header .videos-header-comments {
+  position: absolute !important; top: 10px !important; right: clamp(76px, 6vw, 112px) !important;
+  z-index: 30 !important; display: block !important; width: 58px !important; height: 58px !important;
+  margin: 0 !important; padding: 0 !important; transform: none !important;
+  background: transparent none !important; border: 0 !important; box-shadow: none !important;
+}
+/* Popcorn u pravého dolního okraje panelu Právě promítáme. */
+.videos-cinema-page .videos-featured-content .videos-video-comments {
+  position: absolute !important; right: 22px !important; bottom: 18px !important; z-index: 20 !important;
+  display: block !important; width: 52px !important; height: 52px !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent none !important; border: 0 !important; box-shadow: none !important;
+}
+@media (max-width: 950px) {
+  .videos-cinema-page header.videos-stage-header .videos-header-comments {
+    top: 7px !important; right: max(58px, calc(env(safe-area-inset-right) + 52px)) !important;
+    width: 50px !important; height: 50px !important;
+  }
+  .videos-cinema-page header.videos-stage-header
+  .videos-header-comments > button.iu-comment-trigger.videos-section-comments-trigger {
+    width: 50px !important; min-width: 50px !important; max-width: 50px !important;
+    height: 50px !important; min-height: 50px !important; max-height: 50px !important;
+  }
+  .videos-cinema-page .videos-featured-content .videos-video-comments {
+    right: 18px !important; bottom: 14px !important; width: 46px !important; height: 46px !important;
+  }
+  .videos-cinema-page .videos-featured-content
+  .videos-video-comments > button.iu-comment-trigger.videos-video-comments-trigger {
+    width: 46px !important; min-width: 46px !important; max-width: 46px !important;
+    height: 46px !important; min-height: 46px !important; max-height: 46px !important;
+  }
+}
+@media (max-width: 600px) {
+  .videos-cinema-page header.videos-stage-header .videos-header-comments {
+    top: 6px !important; right: max(50px, calc(env(safe-area-inset-right) + 46px)) !important;
+    width: 44px !important; height: 44px !important;
+  }
+  .videos-cinema-page header.videos-stage-header
+  .videos-header-comments > button.iu-comment-trigger.videos-section-comments-trigger {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    height: 44px !important; min-height: 44px !important; max-height: 44px !important;
+  }
+  .videos-cinema-page .videos-featured-content .videos-video-comments {
+    right: 14px !important; bottom: 12px !important; width: 42px !important; height: 42px !important;
+  }
+  .videos-cinema-page .videos-featured-content
+  .videos-video-comments > button.iu-comment-trigger.videos-video-comments-trigger {
+    width: 42px !important; min-width: 42px !important; max-width: 42px !important;
+    height: 42px !important; min-height: 42px !important; max-height: 42px !important;
+  }
+}
+
+
+/* Filmotéka – jednotný ořez samostatného obalu ve všech seznamech. */
+.videos-library-poster img,
+.videos-all-archive-poster img,
+.videos-tag-result-thumb img {
+  object-position: var(--video-cover-position, center) !important;
+  transform: scale(var(--video-cover-scale, 1));
+  transform-origin: center;
+}
+.videos-library-item:hover .videos-library-poster img,
+.videos-library-item.active .videos-library-poster img {
+  transform: scale(calc(var(--video-cover-scale, 1) + .035));
+}
+
+.videos-rich-text{overflow-wrap:anywhere;white-space:normal}
+.videos-rich-text .iu-comment-inline-emoji{display:inline-block;width:1.45em;height:1.45em;object-fit:contain;vertical-align:-.35em}
+.videos-author-rich-text{color:#d3c7b5;font-size:17px;line-height:1.7}
+.videos-author-rich-text br:last-child{display:none}
+
+
+/* Poznámka autorky používá RichTextEditor; pravidla byla dříve navázaná jen na <p>. */
+.videos-author-rich-text {
+  margin: 0 !important;
+  color: #f3dfb0 !important;
+  font-family: "Caveat", cursive;
+  font-size: clamp(29px, 2.4vw, 37px) !important;
+  line-height: 1.25 !important;
+  text-shadow: 0 0 3px rgba(255,226,164,.85), 0 0 8px rgba(255,205,105,.68), 0 0 16px rgba(230,169,65,.48), 0 0 28px rgba(215,157,57,.28) !important;
+}
+.videos-featured-content > .videos-author-comment .videos-author-rich-text {
+  animation: authorNoteGoldNeon 5.2s ease-in-out infinite !important;
+  will-change: text-shadow;
+}
+.videos-author-rich-text br:last-child { display: none; }
+
+
+/* FILMOTÉKA – finální funkční scroller. Automatický pohyb běží přes scrollTop,
+   takže je vidět i skutečný scrollbar a lze jej kdykoli ovládat ručně. */
+.videos-cinema-page .videos-library-list {
+  position: relative !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(232, 197, 132, .9) rgba(25, 17, 34, .78) !important;
+  overscroll-behavior-y: contain !important;
+  scroll-behavior: auto !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+.videos-cinema-page .videos-library-list::-webkit-scrollbar {
+  display: block !important; width: 7px !important;
+}
+.videos-cinema-page .videos-library-list::-webkit-scrollbar-track {
+  background: rgba(25, 17, 34, .78) !important; border-radius: 8px !important;
+}
+.videos-cinema-page .videos-library-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f0d39d, #a97f41) !important;
+  border: 1px solid rgba(8, 7, 13, .55) !important; border-radius: 8px !important;
+}
+.videos-cinema-page .videos-library-track {
+  display: flex !important; flex-direction: column !important; gap: 0 !important;
+  height: max-content !important; min-height: 0 !important;
+  transform: none !important; animation: none !important;
+  will-change: auto !important;
+}
+.videos-cinema-page .videos-library-loop-group {
+  display: flex !important; flex: 0 0 auto !important;
+  flex-direction: column !important; gap: 12px !important;
+  width: 100% !important; height: auto !important;
+}
+@media (min-width: 951px) {
+  .videos-cinema-page .videos-film-library {
+    display: flex !important; flex-direction: column !important;
+    min-height: 0 !important; overflow: hidden !important;
+  }
+  .videos-cinema-page .videos-library-list {
+    display: block !important; flex: 1 1 0 !important;
+    height: 0 !important; min-height: 220px !important;
+    max-height: none !important; padding-right: 4px !important;
+  }
+}
+@media (max-width: 950px) {
+  .videos-cinema-page .videos-library-list {
+    display: block !important; height: min(58vh, 560px) !important;
+    min-height: 260px !important; max-height: 560px !important;
+    overflow-y: auto !important; touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .videos-cinema-page .videos-library-loop-group[aria-hidden="true"] { display: none !important; }
+  .videos-cinema-page .videos-library-track { animation: none !important; transform: none !important; }
+}
+@media (max-width: 600px) {
+  .videos-cinema-page .videos-library-list {
+    height: min(54vh, 480px) !important; min-height: 220px !important;
+  }
+}
+
+
+/* FILMOTÉKA – stabilní výška levého panelu a automatický desktopový scroller. */
+@media (min-width: 951px) {
+  .videos-cinema-page .videos-film-library {
+    display: flex !important;
+    flex-direction: column !important;
+    height: min(72vh, 820px) !important;
+    min-height: 420px !important;
+    max-height: 820px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .videos-cinema-page .videos-library-list {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(232, 197, 132, .9) rgba(25, 17, 34, .78) !important;
+  }
+}
+
+/* OBÁLKY FILMOTÉKY – vyšší náhledy a zobrazení celé obálky bez ořezu. */
+.videos-cinema-page .videos-library-poster {
+  height: clamp(165px, 24vh, 230px) !important;
+  min-height: 145px !important;
+  background: linear-gradient(145deg, rgba(28, 20, 35, .92), rgba(5, 7, 12, .98)) !important;
+}
+.videos-cinema-page .videos-library-poster img,
+.videos-cinema-page .videos-all-archive-poster img,
+.videos-cinema-page .videos-tag-result-thumb img {
+  object-fit: contain !important;
+}
+.videos-cinema-page .videos-all-archive-poster {
+  aspect-ratio: 4 / 3 !important;
+  min-height: 150px !important;
+  background: linear-gradient(145deg, rgba(28, 20, 35, .92), rgba(5, 7, 12, .98)) !important;
+}
+.videos-cinema-page .videos-tag-result-thumb {
+  height: 88px !important;
+  min-height: 88px !important;
+  background: linear-gradient(145deg, rgba(28, 20, 35, .92), rgba(5, 7, 12, .98)) !important;
+}
+@media (max-width: 950px) {
+  .videos-cinema-page .videos-library-poster {
+    height: clamp(145px, 21vh, 190px) !important;
+    min-height: 130px !important;
+  }
+  .videos-cinema-page .videos-all-archive-poster {
+    min-height: 130px !important;
+  }
+}
+@media (max-width: 600px) {
+  .videos-cinema-page .videos-library-poster {
+    height: clamp(125px, 19vh, 165px) !important;
+    min-height: 115px !important;
+  }
+  .videos-cinema-page .videos-all-archive-poster {
+    min-height: 115px !important;
+  }
+  .videos-cinema-page .videos-tag-result-thumb {
+    height: 78px !important;
+    min-height: 78px !important;
   }
 }

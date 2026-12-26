@@ -2904,3 +2904,40 @@
   color:#b9dce9 !important;
   -webkit-text-fill-color:#b9dce9 !important;
 }
+
+
+/* Filmotéka: tlačítka komentářů používají pouze vlastní průhledné obrázky.
+   Výjimka je záměrně omezena na tyto dvě instance, ostatní stránky zůstávají beze změny. */
+button.iu-comment-trigger.videos-section-comments-trigger,
+button.iu-comment-trigger.videos-video-comments-trigger,
+button.iu-comment-trigger.videos-section-comments-trigger:hover,
+button.iu-comment-trigger.videos-video-comments-trigger:hover,
+button.iu-comment-trigger.videos-section-comments-trigger:focus,
+button.iu-comment-trigger.videos-video-comments-trigger:focus,
+button.iu-comment-trigger.videos-section-comments-trigger:focus-visible,
+button.iu-comment-trigger.videos-video-comments-trigger:focus-visible {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+button.iu-comment-trigger.videos-section-comments-trigger .iu-comment-trigger-custom-content,
+button.iu-comment-trigger.videos-video-comments-trigger .iu-comment-trigger-custom-content,
+button.iu-comment-trigger.videos-section-comments-trigger .iu-comment-trigger-custom-content > img,
+button.iu-comment-trigger.videos-video-comments-trigger .iu-comment-trigger-custom-content > img {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}

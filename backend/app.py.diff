@@ -1,0 +1,21 @@
+--- a/backend/app.py
++++ b/backend/app.py
+@@ -21,5 +21,6 @@
+ from routes.access_control import access_control_bp
+ from routes.badge_discovery import badge_discovery_bp
+ from routes.hvezdny_sum import hvezdny_sum_bp
++from routes.hvezdny_sum_chat import hvezdny_sum_chat_bp
+ from routes.authorization import has_permission, user_roles
+ from services.site_settings_service import (
+@@ -214,4 +215,5 @@
+             or request.path.startswith("/api/notifications")
+             or request.path.startswith("/api/comments")
++            or request.path.startswith("/api/community/hvezdny-sum/chat")
+             or request.path.startswith("/api/moderation/private-message-reports")
+             or is_public_survey_response):
+@@ -302,3 +304,4 @@
+ app.register_blueprint(access_control_bp)
+ app.register_blueprint(badge_discovery_bp)
+ app.register_blueprint(hvezdny_sum_bp)
++app.register_blueprint(hvezdny_sum_chat_bp)
+*** End Patch

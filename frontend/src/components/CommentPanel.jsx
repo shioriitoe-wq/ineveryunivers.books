@@ -459,6 +459,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
   const endpoint = useMemo(() => {
     if (targetType === "books_home") return "/comments/books-home";
     if (targetType === "soundtrack_home") return "/comments/soundtrack-home";
+    if (targetType === "videos_home") return "/comments/videos-home";
     if (targetType === "newsletter_article" && Number.isInteger(Number(targetId)) && Number(targetId) > 0) {
       return `/comments/newsletter-article/${Number(targetId)}`;
     }
@@ -468,6 +469,7 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
     if (targetType === "chapter") return `/comments/chapter/${Number(targetId)}`;
     if (targetType === "book") return `/comments/book/${Number(targetId)}`;
     if (targetType === "track") return `/comments/track/${Number(targetId)}`;
+    if (targetType === "video") return `/comments/video/${Number(targetId)}`;
     if (targetType === "character") return `/comments/character/${Number(targetId)}`;
     if (targetType === "vespera_character") return `/comments/vespera-character/${Number(targetId)}`;
     if (targetType === "aeil_map") return "/comments/aeil-map";
@@ -766,6 +768,8 @@ export default function CommentPanel({ targetType = "chapter", targetId, theme =
           role="dialog"
           aria-label={
             targetType === "soundtrack_home" ? "Komentáře k celé sekci Soundtrack"
+              : targetType === "videos_home" ? "Komentáře k celé Filmotéce"
+              : targetType === "video" ? `Komentáře k videu ${title || targetId}`
               : targetType === "books_home" ? "Komentáře k hlavní stránce knih"
               : targetType === "book" ? "Komentáře ke knize"
               : targetType === "track" ? "Komentáře ke skladbě"

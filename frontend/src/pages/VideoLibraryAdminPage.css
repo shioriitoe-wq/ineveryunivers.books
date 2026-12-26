@@ -93,3 +93,82 @@
   color: #e9dfca !important;
   border-color: rgba(215, 182, 110, .42) !important;
 }
+
+
+/* Samostatný obal videa – široký náhled odpovídající kartám ve výběru Filmotéky. */
+.video-admin-cover-preview-frame {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 16 / 9;
+  height: auto;
+  overflow: hidden;
+  border: 1px solid rgba(208, 169, 99, .45);
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 35%, rgba(180, 132, 56, .2), #07090e 76%);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .4), inset 0 0 25px rgba(215, 184, 121, .06);
+}
+.video-admin-cover-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  transition: object-position .08s linear, transform .08s linear;
+}
+.video-admin-cover-controls {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 440px);
+  margin: 14px 0;
+}
+.video-admin-cover-controls label {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: #c9b99f;
+  font-size: 13px;
+}
+.video-admin-cover-controls input[type="range"] {
+  width: 100%;
+  accent-color: #c1a477;
+}
+.video-admin-cover-reset {
+  justify-self: start;
+  padding: 8px 12px;
+  border: 1px solid rgba(215, 182, 110, .42);
+  border-radius: 6px;
+  color: #e9dfca;
+  background: rgba(17, 36, 62, .9);
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .video-admin-cover-controls label { grid-template-columns: 1fr; gap: 4px; }
+}
+
+.video-admin-cover-preview-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgba(245, 218, 169, .13);
+  box-shadow: inset 0 0 35px rgba(0, 0, 0, .22);
+}
+
+.video-admin-editor .video-admin-cover-controls input[type="range"] {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.video-admin-cover-preview-frame .video-admin-poster-empty {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.video-admin-rich-field{display:grid;gap:8px;min-width:0;margin:12px 0 18px;color:inherit;font:inherit}
+.video-admin-rich-field>span{font-size:13px;font-weight:600;letter-spacing:.02em}
+.video-admin-rich-field .rich-text-editor{width:100%;max-width:100%}
+.video-admin-rich-field .rich-text-editor__content{min-height:150px;max-height:420px;overflow-y:auto}
+.video-admin-rich-field.video-admin-comment .rich-text-editor__content{min-height:180px}

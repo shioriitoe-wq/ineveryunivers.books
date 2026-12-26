@@ -158,6 +158,15 @@ def _resource_is_accessible(cursor, resource_type, resource_id, user_id):
         return int(resource_id) == 1
     if resource_type == "soundtrack_home":
         return int(resource_id) == 1 and resource_is_accessible(cursor, "section:soundtrack", user_id)
+    if resource_type == "videos_home":
+        return int(resource_id) == 1 and resource_is_accessible(cursor, "section:filmoteka", user_id)
+    if resource_type == "video":
+        cursor.execute("SELECT id, published FROM media_videos WHERE id = ?", (resource_id,))
+        video = cursor.fetchone()
+        if not video or not video["published"] or not resource_is_accessible(cursor, f"video:{int(resource_id)}", user_id):
+            return False
+        from routes.videos import _video_contexts_accessible
+        return _video_contexts_accessible(cursor, int(resource_id), user_id)
     if resource_type == "newsletter_article":
         cursor.execute(
             "SELECT id FROM newsletter_articles WHERE id = ? AND status = 'published'",
@@ -265,7 +274,7 @@ def _comment_and_resource(cursor, comment_id, user_id):
     )
     comment = cursor.fetchone()
     if not comment or comment["resource_type"] not in {
-        "chapter", "book", "track", "books_home", "soundtrack_home", "character", "vespera_character",
+        "chapter", "book", "track", "video", "books_home", "soundtrack_home", "videos_home", "character", "vespera_character",
         "aeil_map", "aeil_dictionary", "aeil_races", "newsletter_article", "community_thread", "calendar_event"
     }:
         return None
@@ -358,6 +367,8 @@ def _create_resource_comment(resource_type, resource_id):
                 target_url = "/books"
             elif resource_type == "soundtrack_home":
                 target_url = "/soundtracks"
+            elif resource_type in {"videos_home", "video"}:
+                target_url = "/videos"
             elif resource_type == "newsletter_article":
                 target_url = "/community/newsletter"
             elif resource_type == "calendar_event":
@@ -446,6 +457,46 @@ def list_soundtrack_home_comments():
 @require_user
 def create_soundtrack_home_comment():
     return _create_resource_comment("soundtrack_home", 1)
+
+
+@comments_bp.get("/api/comments/videos-home")
+@require_user
+def list_videos_home_comments():
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _resource_is_accessible(cursor, "videos_home", 1, request.user_id):
+            return jsonify({"message": "K Filmotéce nemáš přístup."}), 403
+        comments = _comment_payloads(cursor, "videos_home", 1, request.user_id)
+        return jsonify({"comments": comments, "count": len(comments)})
+    finally:
+        connection.close()
+
+
+@comments_bp.post("/api/comments/videos-home")
+@require_user
+def create_videos_home_comment():
+    return _create_resource_comment("videos_home", 1)
+
+
+@comments_bp.get("/api/comments/video/<int:video_id>")
+@require_user
+def list_video_comments(video_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        if not _resource_is_accessible(cursor, "video", video_id, request.user_id):
+            return jsonify({"message": "K tomuto videu nemáš přístup."}), 403
+        comments = _comment_payloads(cursor, "video", video_id, request.user_id)
+        return jsonify({"comments": comments, "count": len(comments)})
+    finally:
+        connection.close()
+
+
+@comments_bp.post("/api/comments/video/<int:video_id>")
+@require_user
+def create_video_comment(video_id):
+    return _create_resource_comment("video", video_id)
 
 
 @comments_bp.get("/api/comments/track/<int:track_id>")

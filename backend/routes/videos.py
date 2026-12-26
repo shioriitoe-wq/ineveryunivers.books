@@ -84,9 +84,11 @@ def create_upload_url():
 
 
 
-@videos_bp.route("/api/admin/videos/poster-upload-url", methods=["POST"])
+@videos_bp.route("/api/admin/videos/cover-upload-url", methods=["POST"])
+@videos_bp.route("/api/admin/videos/poster-upload-url", methods=["POST"])  # legacy endpoint
+
 @require_permission("content.manage")
-def create_poster_upload_url():
+def create_cover_upload_url():
     data = request.get_json(silent=True) or {}
     filename = Path(str(data.get("filename", ""))).name
     ext = Path(filename).suffix.lower()
@@ -99,7 +101,7 @@ def create_poster_upload_url():
         return jsonify({"message": "Obrázek může mít maximálně 5 MB."}), 413
     try:
         supabase_url, apikey, service_role_key = _storage()
-        path = f"video-posters/{uuid.uuid4().hex}{ext}"
+        path = f"video-covers/{uuid.uuid4().hex}{ext}"
         endpoint = f"{supabase_url}/storage/v1/object/upload/sign/{BUCKET}/{path}"
         response = requests.post(endpoint, headers={**storage_headers(apikey, service_role_key), "Content-Type": "application/json"}, json={"upsert": False}, timeout=30)
         if not response.ok:
@@ -125,7 +127,8 @@ def admin_list_videos():
         cur.execute("""
             SELECT v.id, v.title, v.description, v.storage_path, v.public_url, v.mime_type,
                    v.file_size, v.duration_seconds, v.published, v.allow_download, v.sort_order, v.created_at,
-                   v.author_comment, v.poster_url, v.genre_tags, v.mood_tags,
+                   v.author_comment, v.poster_url, v.cover_url, v.cover_position_x, v.cover_position_y, v.cover_scale,
+                   v.genre_tags, v.mood_tags,
                    COALESCE((SELECT json_agg(json_build_object('id', t.id, 'title', t.title, 'role', a.role))
                      FROM media_video_tracks a JOIN music_tracks t ON t.id=a.track_id WHERE a.video_id=v.id), '[]'::json) AS tracks,
                    COALESCE((SELECT json_agg(json_build_object('id', b.id, 'title', b.title, 'volume_id', a.volume_id, 'volume_title', vol.title, 'volume_number', vol.number))
@@ -171,8 +174,21 @@ def update_video(video_id):
     conn = get_connection()
     try:
         cur = conn.cursor()
-        cur.execute("UPDATE media_videos SET title=?, description=?, author_comment=?, poster_url=?, genre_tags=?, mood_tags=?, duration_seconds=?, published=?, allow_download=?, sort_order=?, updated_at=NOW() WHERE id=?",
-          (str(data.get("title", "")).strip(), str(data.get("description", "")), str(data.get("author_comment", "")), str(data.get("poster_url", "")), json.dumps(data.get("genre_tags", []) or [], ensure_ascii=False), json.dumps(data.get("mood_tags", []) or [], ensure_ascii=False), int(data.get("duration_seconds", 0) or 0), bool(data.get("published", False)), bool(data.get("allow_download", False)), int(data.get("sort_order", 0) or 0), video_id))
+        cur.execute("""UPDATE media_videos SET
+            title=?, description=?, author_comment=?, cover_url=?,
+            cover_position_x=?, cover_position_y=?, cover_scale=?,
+            genre_tags=?, mood_tags=?, duration_seconds=?, published=?,
+            allow_download=?, sort_order=?, updated_at=NOW()
+            WHERE id=?""",
+          (str(data.get("title", "")).strip(), str(data.get("description", "")),
+           str(data.get("author_comment", "")), str(data.get("cover_url", "")),
+           max(0, min(100, float(data.get("cover_position_x", 50) or 50))),
+           max(0, min(100, float(data.get("cover_position_y", 50) or 50))),
+           max(1, min(3, float(data.get("cover_scale", 1) or 1))),
+           json.dumps(data.get("genre_tags", []) or [], ensure_ascii=False),
+           json.dumps(data.get("mood_tags", []) or [], ensure_ascii=False),
+           int(data.get("duration_seconds", 0) or 0), bool(data.get("published", False)),
+           bool(data.get("allow_download", False)), int(data.get("sort_order", 0) or 0), video_id))
         if cur.rowcount == 0:
             return jsonify({"message": "Video nebylo nalezeno."}), 404
         conn.commit(); return jsonify({"message": "Video bylo upraveno."})

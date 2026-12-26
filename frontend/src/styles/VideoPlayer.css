@@ -1,0 +1,201 @@
+.universe-video-player {
+  --video-gold: #e8c477;
+  --video-gold-bright: #ffe2a0;
+  --video-progress: 0%;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(232, 196, 119, .88);
+  border-radius: 17px;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(232, 196, 119, .12), 0 0 18px rgba(224, 172, 82, .18), inset 0 0 24px rgba(224, 172, 82, .05);
+  color: #fff3d7;
+}
+.universe-video-player::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgba(0,0,0,.42), inset 0 0 1px 1px rgba(255,226,160,.24);
+}
+.universe-video-player__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  cursor: pointer;
+}
+.universe-video-player__shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.34), transparent 22%, transparent 60%, rgba(0,0,0,.78));
+  opacity: .9;
+  transition: opacity .25s ease;
+}
+.universe-video-player[data-playing="true"] .universe-video-player__shade { opacity: .62; }
+.universe-video-player__center-play {
+  position: absolute;
+  z-index: 4;
+  left: 50%; top: 50%;
+  width: clamp(58px, 8vw, 88px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 4px;
+  border: 1px solid var(--video-gold-bright);
+  border-radius: 50%;
+  color: #fff0c8;
+  background: rgba(15, 10, 13, .72);
+  box-shadow: 0 0 10px rgba(255, 211, 125, .72), 0 0 30px rgba(225, 169, 80, .24), inset 0 0 16px rgba(255, 220, 150, .1);
+  font-size: clamp(22px, 3vw, 34px);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.universe-video-player__center-play:hover { transform: translate(-50%, -50%) scale(1.07); background: rgba(55, 35, 29, .84); box-shadow: 0 0 14px rgba(255, 211, 125, .9), 0 0 38px rgba(225, 169, 80, .32); }
+.universe-video-player__topline {
+  position: absolute;
+  z-index: 3;
+  top: 0; left: 0; right: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  color: rgba(255, 237, 199, .92);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px #000;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.universe-video-player:hover .universe-video-player__topline,
+.universe-video-player:focus-within .universe-video-player__topline { opacity: 1; transform: translateY(0); }
+.universe-video-player__live-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--video-gold-bright); box-shadow: 0 0 8px var(--video-gold-bright); }
+.universe-video-player__top-actions { display: flex; gap: 8px; margin-left: auto; }
+.universe-video-player button { font: inherit; }
+.universe-video-player__top-actions button,
+.universe-video-player__buttons > button,
+.universe-video-player__volume button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  color: #f5d89d;
+  background: transparent;
+  font-size: 19px;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, text-shadow .18s ease;
+}
+.universe-video-player__top-actions button:hover,
+.universe-video-player__buttons > button:hover,
+.universe-video-player__volume button:hover { color: #fff3d1; background: rgba(232,196,119,.12); text-shadow: 0 0 9px rgba(255,220,150,.75); }
+.universe-video-player__controls {
+  position: absolute;
+  z-index: 3;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 16px 10px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.82) 35%);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .22s ease, transform .22s ease;
+}
+.universe-video-player:hover .universe-video-player__controls,
+.universe-video-player:focus-within .universe-video-player__controls,
+.universe-video-player[data-playing="false"] .universe-video-player__controls { opacity: 1; transform: translateY(0); }
+.universe-video-player__progress-row { display: flex; align-items: center; gap: 10px; color: #f4e3c2; font-size: 11px; font-variant-numeric: tabular-nums; }
+.universe-video-player__seek,
+.universe-video-player__volume input { appearance: none; -webkit-appearance: none; height: 3px; border-radius: 10px; outline: none; cursor: pointer; }
+.universe-video-player__seek { flex: 1; min-width: 20px; background: linear-gradient(90deg, #f8d58d var(--video-progress), rgba(255,255,255,.32) var(--video-progress)); }
+.universe-video-player__seek::-webkit-slider-thumb,
+.universe-video-player__volume input::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border: 1px solid #fff0c7; border-radius: 50%; background: #e8c477; box-shadow: 0 0 8px rgba(255,215,140,.9); }
+.universe-video-player__seek::-moz-range-thumb,
+.universe-video-player__volume input::-moz-range-thumb { width: 9px; height: 9px; border: 1px solid #fff0c7; border-radius: 50%; background: #e8c477; box-shadow: 0 0 8px rgba(255,215,140,.9); }
+.universe-video-player__buttons { display: flex; align-items: center; gap: 5px; padding-top: 5px; }
+.universe-video-player__buttons > button { position: relative; }
+.universe-video-player__buttons > button small { position: absolute; top: 11px; font-size: 8px; font-weight: 700; }
+.universe-video-player__buttons .universe-video-player__play { color: #ffe2a0; font-size: 20px; }
+.universe-video-player__spacer { flex: 1; }
+.universe-video-player__volume { display: flex; align-items: center; gap: 7px; }
+.universe-video-player__volume input { width: 76px; background: linear-gradient(90deg, #e8c477, #e8c477); }
+.universe-video-player__error { margin: 4px 0 0; color: #ffd1c9; font-size: 11px; text-shadow: 0 1px 4px #000; }
+@media (hover: none) {
+  .universe-video-player__topline, .universe-video-player__controls { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .universe-video-player { border-radius: 11px; }
+  .universe-video-player__controls { padding: 6px 9px 7px; }
+  .universe-video-player__buttons { gap: 1px; }
+  .universe-video-player__buttons > button, .universe-video-player__volume button { min-width: 29px; height: 29px; font-size: 16px; }
+  .universe-video-player__volume input { width: 54px; }
+  .universe-video-player__progress-row { gap: 6px; font-size: 10px; }
+}
+
+/* Hlasitost je stále viditelná jako jemná zlatá posuvná linka. */
+.universe-video-player__volume input {
+  display: block;
+  width: clamp(58px, 8vw, 94px);
+  height: 3px;
+  background: linear-gradient(90deg, #f8d58d var(--volume-level, 85%), rgba(255,255,255,.28) var(--volume-level, 85%));
+  box-shadow: 0 0 7px rgba(232,196,119,.18);
+}
+.universe-video-player__volume input:focus-visible {
+  outline: 1px solid rgba(255,226,160,.8);
+  outline-offset: 5px;
+}
+@media (max-width: 640px) {
+  .universe-video-player__volume input { width: 48px; }
+}
+
+
+/* Ovládání zůstává viditelné a používá zlaté neonové akcenty. */
+.universe-video-player__controls {
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 8, 13, .22) 18%, rgba(12, 8, 13, .78) 100%);
+}
+.universe-video-player__media { background: transparent !important; }
+.universe-video-player__seek,
+.universe-video-player__volume input {
+  accent-color: #e8c477;
+}
+.universe-video-player__top-actions button,
+.universe-video-player__buttons > button,
+.universe-video-player__volume button {
+  text-shadow: 0 0 8px rgba(232, 196, 119, .28);
+}
+
+/* Ovládací lišta musí být viditelná i bez najetí myší. */
+.universe-video-player__controls {
+  z-index: 12 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  padding: 10px 17px 12px !important;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 8, 13, .34) 18%, rgba(12, 8, 13, .9) 100%) !important;
+}
+.universe-video-player__buttons > button,
+.universe-video-player__volume button,
+.universe-video-player__top-actions button {
+  color: #ffe0a0 !important;
+  text-shadow: 0 0 9px rgba(255, 213, 135, .62) !important;
+}
+.universe-video-player__seek,
+.universe-video-player__volume input {
+  box-shadow: 0 0 8px rgba(238, 190, 105, .35) !important;
+}

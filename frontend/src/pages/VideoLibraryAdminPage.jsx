@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./VideoLibraryAdminPage.css";
+import RichTextEditor from "../components/RichTextEditor";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api" : "https://ineveryunivers-books-api.onrender.com/api";
@@ -20,8 +21,11 @@ export default function VideoLibraryAdminPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [authorComment, setAuthorComment] = useState("");
-  const [posterUrl, setPosterUrl] = useState("");
-  const [posterUploading, setPosterUploading] = useState(false);
+  const [coverUrl, setCoverUrl] = useState("");
+  const [coverPositionX, setCoverPositionX] = useState(50);
+  const [coverPositionY, setCoverPositionY] = useState(50);
+  const [coverScale, setCoverScale] = useState(1);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [published, setPublished] = useState(false);
   const [allowDownload, setAllowDownload] = useState(false);
   const [trackAssignments, setTrackAssignments] = useState([]);
@@ -85,7 +89,10 @@ export default function VideoLibraryAdminPage() {
     setAuthorComment(video.author_comment || "");
     setGenreTags(Array.isArray(video.genre_tags) ? video.genre_tags : []);
     setMoodTags(Array.isArray(video.mood_tags) ? video.mood_tags : []);
-    setPosterUrl(video.poster_url || "");
+    setCoverUrl(video.cover_url || video.poster_url || "");
+    setCoverPositionX(Number(video.cover_position_x ?? 50));
+    setCoverPositionY(Number(video.cover_position_y ?? 50));
+    setCoverScale(Number(video.cover_scale ?? 1));
     setPublished(!!video.published);
     setAllowDownload(!!video.allow_download);
     setTrackAssignments((video.tracks || []).map(x => ({ id: x.id, role: x.role || "karaoke" })));
@@ -112,7 +119,7 @@ export default function VideoLibraryAdminPage() {
     finally { setUploading(false); }
   }
 
-  async function uploadPoster(file) {
+  async function uploadCover(file) {
     if (!file) return;
     setError(""); setMessage("");
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -121,15 +128,15 @@ export default function VideoLibraryAdminPage() {
     if (file.size > 5 * 1024 * 1024) {
       setError("Obrázek může mít maximálně 5 MB."); return;
     }
-    setPosterUploading(true);
+    setCoverUploading(true);
     try {
-      const prep = await api("/admin/videos/poster-upload-url", { method: "POST", body: JSON.stringify({ filename: file.name, mime_type: file.type, size: file.size }) });
+      const prep = await api("/admin/videos/cover-upload-url", { method: "POST", body: JSON.stringify({ filename: file.name, mime_type: file.type, size: file.size }) });
       const uploaded = await fetch(prep.upload_url, { method: "PUT", headers: { "Content-Type": prep.mime_type, "x-upsert": "false" }, body: file });
       if (!uploaded.ok) throw new Error(`Nahrání obrázku selhalo (${uploaded.status}).`);
-      setPosterUrl(prep.public_url);
+      setCoverUrl(prep.public_url);
       setMessage("Obrázek videa byl nahrán. Nezapomeň uložit změny.");
     } catch (e) { setError(e.message); }
-    finally { setPosterUploading(false); }
+    finally { setCoverUploading(false); }
   }
 
   function toggleTrack(id) {
@@ -162,7 +169,7 @@ export default function VideoLibraryAdminPage() {
     if (!selected) return;
     setSaving(true); setError(""); setMessage("");
     try {
-      await api(`/admin/videos/${selected.id}`, { method: "PUT", body: JSON.stringify({ title, description, author_comment: authorComment, poster_url: posterUrl, genre_tags: genreTags, mood_tags: moodTags, published, allow_download: allowDownload }) });
+      await api(`/admin/videos/${selected.id}`, { method: "PUT", body: JSON.stringify({ title, description, author_comment: authorComment, cover_url: coverUrl, cover_position_x: coverPositionX, cover_position_y: coverPositionY, cover_scale: coverScale, genre_tags: genreTags, mood_tags: moodTags, published, allow_download: allowDownload }) });
       await api(`/admin/videos/${selected.id}/assignments`, { method: "PUT", body: JSON.stringify({ tracks: trackAssignments, books: bookAssignments, characters: characterAssignments.map(id => ({ id })) }) });
       await load();
       const fresh = (await api("/admin/videos")).find(v => v.id === selected.id);
@@ -185,18 +192,27 @@ export default function VideoLibraryAdminPage() {
     {message && <div className="video-admin-message success">{message}</div>}{error && <div className="video-admin-message error">{error}</div>}
     <section className="video-admin-upload"><div><strong>Nahrát nové video</strong><span>MP4, WebM, MOV, AVI nebo MKV · maximálně 50 MB</span></div><label className="video-admin-upload-button">{uploading ? "Nahrávám…" : "＋ Vybrat video"}<input type="file" accept=".mp4,.webm,.mov,.avi,.mkv,video/*" disabled={uploading} onChange={e => { upload(e.target.files?.[0]); e.target.value = ""; }} /></label></section>
     <div className="video-admin-layout"><section className="video-admin-library"><h2>Všechna videa <span>{videos.length}</span></h2>{videos.length === 0 ? <p className="video-admin-empty">Zatím tu nejsou žádná videa.</p> : videos.map(v => <button key={v.id} className={`video-admin-item ${selected?.id === v.id ? "active" : ""}`} onClick={() => choose(v)}><span className="video-admin-play">▶</span><span className="video-admin-item-text"><strong>{v.title}</strong><small>{fmt(v.file_size)} · {(v.tracks?.length || 0) + (v.books?.length || 0) + (v.characters?.length || 0)} přiřazení</small></span><span className={`video-admin-status ${v.published ? "on" : ""}`}>{v.published ? "Publikováno" : "Koncept"}</span></button>)}</section>
-    {selected ? <section className="video-admin-editor"><div className="video-admin-preview"><video src={selected.public_url} poster={posterUrl || undefined} controls preload="metadata" /></div>
+    {selected ? <section className="video-admin-editor"><div className="video-admin-preview"><video src={selected.public_url} controls preload="metadata" /></div>
       <div className="video-admin-poster-editor">
-        <h3>Úvodní obrázek videa</h3>
-        {posterUrl ? <img className="video-admin-poster-preview" src={posterUrl} alt="Náhled úvodního obrázku videa" /> : <div className="video-admin-poster-empty">Zatím není vybraný obrázek</div>}
-        <div className="video-admin-poster-actions">
-          <label className="video-admin-poster-button">{posterUploading ? "Nahrávám obrázek…" : "＋ Vybrat obrázek"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={posterUploading} onChange={e => { uploadPoster(e.target.files?.[0]); e.target.value = ""; }} /></label>
-          {posterUrl && <button type="button" className="video-admin-poster-remove" onClick={() => setPosterUrl("")}>Odebrat obrázek</button>}
+        <h3>Obal videa pro Filmotéku</h3>
+        <p className="video-admin-hint">Tento obrázek se zobrazuje pouze v levém panelu a seznamech. Samotné video si ponechá vlastní úvodní snímek.</p>
+        <div className="video-admin-cover-preview-frame">
+          {coverUrl ? <img className="video-admin-cover-preview" src={coverUrl} alt="Náhled obalu videa" style={{ objectPosition: `${coverPositionX}% ${coverPositionY}%`, transform: `scale(${coverScale})` }} /> : <div className="video-admin-poster-empty">Zatím není vybraný obal</div>}
         </div>
-        <small className="video-admin-hint">JPG, PNG nebo WebP · maximálně 5 MB. Obrázek se zobrazí jako náhled videa.</small>
+        <div className="video-admin-poster-actions">
+          <label className="video-admin-poster-button">{coverUploading ? "Nahrávám obrázek…" : "＋ Vybrat obal"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverUploading} onChange={e => { uploadCover(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          {coverUrl && <button type="button" className="video-admin-poster-remove" onClick={() => setCoverUrl("")}>Odebrat obal</button>}
+        </div>
+        {coverUrl && <div className="video-admin-cover-controls">
+          <label>Vodorovné umístění <input type="range" min="0" max="100" value={coverPositionX} onChange={e => setCoverPositionX(Number(e.target.value))} /></label>
+          <label>Svislé umístění <input type="range" min="0" max="100" value={coverPositionY} onChange={e => setCoverPositionY(Number(e.target.value))} /></label>
+          <label>Přiblížení <input type="range" min="1" max="2.5" step="0.05" value={coverScale} onChange={e => setCoverScale(Number(e.target.value))} /></label>
+          <button type="button" className="video-admin-cover-reset" onClick={() => { setCoverPositionX(50); setCoverPositionY(50); setCoverScale(1); }}>Obnovit ořez</button>
+        </div>}
+        <small className="video-admin-hint">JPG, PNG nebo WebP · maximálně 5 MB. Náhled odpovídá širokému obalu ve výběru filmů a seznamech Filmotéky.</small>
       </div>
       <label>Název videa<input value={title} onChange={e => setTitle(e.target.value)} /></label>
-      <label>Popis<textarea value={description} onChange={e => setDescription(e.target.value)} rows="3" /></label>
+      <div className="video-admin-rich-field"><span>Popis</span><RichTextEditor value={description} onChange={setDescription} placeholder="Popiš video…" minHeight={150} ariaLabel="Popis videa" /></div>
       <h3>Přiřadit ke skladbám</h3><p className="video-admin-hint">U každé skladby určíš, zda jde o karaoke video se synchronizovaným textem, nebo videostory.</p><div className="video-admin-checks">{tracks.map(t => { const a = trackAssignments.find(x => x.id === t.id); return <div className="video-admin-checkrow" key={t.id}><label><input type="checkbox" checked={!!a} onChange={() => toggleTrack(t.id)} />{t.title}</label>{a && <select value={a.role} onChange={e => setTrackRole(t.id, e.target.value)}><option value="karaoke">Karaoke video</option><option value="story">Videostory</option></select>}</div>; })}</div>
       <h3>Přiřadit ke knize a svazku</h3>
       <p className="video-admin-hint">Vyber knihu. Pokud má svazky, můžeš určit konkrétní svazek; bez výběru svazku bude video přiřazené celé knize.</p>
@@ -208,7 +224,7 @@ export default function VideoLibraryAdminPage() {
       <h3>Žánr</h3><p className="video-admin-hint">Můžeš vybrat více žánrů.</p><div className="video-admin-tag-grid">{GENRE_OPTIONS.map(tag => <label key={tag} className={`video-admin-tag ${genreTags.includes(tag) ? "selected" : ""}`}><input type="checkbox" checked={genreTags.includes(tag)} onChange={() => toggleTag(setGenreTags, tag)} />{tag}</label>)}</div>
       <h3>Nálada</h3><p className="video-admin-hint">Můžeš vybrat více nálad.</p><div className="video-admin-tag-grid">{MOOD_OPTIONS.map(tag => <label key={tag} className={`video-admin-tag ${moodTags.includes(tag) ? "selected" : ""}`}><input type="checkbox" checked={moodTags.includes(tag)} onChange={() => toggleTag(setMoodTags, tag)} />{tag}</label>)}</div>
       <h3>Přiřadit postavy</h3><p className="video-admin-hint">Zobrazí se postavy z knih, které jsou přiřazené k tomuto videu.</p><div className="video-admin-checks">{availableCharacters.length ? availableCharacters.map(c => <div className="video-admin-checkrow" key={c.id}><label><input type="checkbox" checked={selectedCharacterIds.has(c.id)} onChange={() => toggleCharacter(c.id)} />{c.name}</label><small className="video-admin-character-book">{books.find(b => b.id === c.book_id)?.title || "Kniha"}</small></div>) : <p className="video-admin-empty">Nejprve přiřaď alespoň jednu knihu s postavami.</p>}</div>
-      <label className="video-admin-comment">Poznámka autorky<textarea value={authorComment} onChange={e => setAuthorComment(e.target.value)} rows="4" placeholder="Osobní komentář k videu…" /></label>
+      <div className="video-admin-rich-field video-admin-comment"><span>Poznámka autorky</span><RichTextEditor value={authorComment} onChange={setAuthorComment} placeholder="Osobní komentář k videu…" minHeight={180} ariaLabel="Poznámka autorky" /></div>
       <label className="video-admin-publish"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Zveřejnit video</label>
       <label className="video-admin-publish"><input type="checkbox" checked={allowDownload} onChange={e => setAllowDownload(e.target.checked)} /> Povolit stažení videa (podle centrálních přístupových práv)</label><div className="video-admin-actions"><button onClick={save} disabled={saving}>{saving ? "Ukládám…" : "Uložit změny"}</button><button className="danger" onClick={remove}>Smazat video</button></div><small className="video-admin-storage">Soubor: {selected.storage_path} · {fmt(selected.file_size)}</small>
     </section> : <section className="video-admin-editor video-admin-placeholder">Vyber video z knihovny nebo nahraj nové.</section>}</div>
