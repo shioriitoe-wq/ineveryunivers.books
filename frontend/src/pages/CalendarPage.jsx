@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import CommentPanel from "../components/CommentPanel";
+import VideoPlayer from "../components/VideoPlayer";
 import "./CalendarPage.css";
 
 import dayBackground from "../assets/images/calenderday.webp";
@@ -354,7 +355,7 @@ function CalendarPage() {
                   {event.body_html && <div className="calendar-detail-body" dangerouslySetInnerHTML={{ __html: event.body_html }} />}
                   {event.video_url && (
                     <div className="calendar-detail-media">
-                      <video controls preload="metadata" src={event.video_url}>Váš prohlížeč nepodporuje přehrávání videa.</video>
+                      <VideoPlayer src={event.video_url} title={event.title || "Video z kalendáře"} />
                     </div>
                   )}
                   {event.audio_url && (

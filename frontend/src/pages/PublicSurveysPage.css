@@ -3007,3 +3007,8 @@ box-shadow: none !important;
     margin-top: 3px !important;
   }
 }
+
+
+/* Keep the shared player dimensions independent from legacy native-video rules. */
+.public-survey-video-preview .universe-video-player { width: 100%; max-width: 100%; }
+.public-survey-video-preview .universe-video-player__media { min-height: 0 !important; max-height: none !important; height: 100% !important; aspect-ratio: auto !important; }

@@ -3403,3 +3403,7 @@ body:has(.soundtracks-page) {
     max-height: min(52svh, 270px) !important;
   }
 }
+
+
+.soundtracks-media-video .universe-video-player { width: 100%; max-width: 100%; }
+.soundtracks-media-video .universe-video-player__media { min-height: 0 !important; max-height: none !important; height: 100% !important; }

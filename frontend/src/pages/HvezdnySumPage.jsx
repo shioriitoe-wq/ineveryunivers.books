@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import RichTextEditor from "../components/RichTextEditor";
 import CommentPanel from "../components/CommentPanel";
+import VideoPlayer from "../components/VideoPlayer";
 import DragonflyLoader from "../components/DragonflyLoader";
 import nightBackground from "../assets/images/night.webp";
 import dayBackground from "../assets/images/day.webp";
@@ -505,7 +506,7 @@ function ThreadDetail({ thread, onClose, onEdit, onDelete, onToggleHeart }) {
       <section className="hs-thread-detail hs-topic-modal" role="dialog" aria-modal="true" aria-labelledby="hs-thread-detail-title">
         <div className="hs-modal-heading"><div><span className="hs-eyebrow">{CATEGORIES.find((x) => x.id === thread.category)?.label || thread.category}</span><h2 id="hs-thread-detail-title">{renderHsTextWithEmojis(thread.title, `thread-title-${thread.id}`)}</h2><p>{thread.username}{thread.book_title ? ` · ${thread.book_title}` : ""}{thread.volume_title ? ` · ${thread.volume_title}` : ""}</p></div><button type="button" className="hs-icon-button" onClick={onClose} aria-label="Zavřít"><Icon name="close"/></button></div>
         {thread.image_url && <img className="hs-thread-detail-image" src={thread.image_url} alt="Obrázek tématu"/>}
-        {!!thread.attachments?.length && <div className="hs-thread-attachments">{thread.attachments.map((file, i) => <div className="hs-thread-attachment" key={`${file.url}-${i}`}>{file.mime_type?.startsWith("audio/") ? <audio controls src={file.url}/> : file.mime_type?.startsWith("video/") ? <video controls preload="metadata" src={file.url}/> : <a href={file.url} target="_blank" rel="noreferrer">↗ {file.name}</a>}<small>{file.name}</small></div>)}</div>}
+        {!!thread.attachments?.length && <div className="hs-thread-attachments">{thread.attachments.map((file, i) => <div className="hs-thread-attachment" key={`${file.url}-${i}`}>{file.mime_type?.startsWith("audio/") ? <audio controls src={file.url}/> : file.mime_type?.startsWith("video/") ? <VideoPlayer src={file.url} title={file.name || "Video"}/> : <a href={file.url} target="_blank" rel="noreferrer">↗ {file.name}</a>}<small>{file.name}</small></div>)}</div>}
         <div className="hs-thread-detail-actions"><HeartButton thread={thread} onToggle={onToggleHeart}/></div>
         <div className="hs-thread-detail-body" dangerouslySetInnerHTML={{ __html: safeThreadHtml(thread.body || "") }}/>
         <ThreadPoll threadId={thread.id}/>

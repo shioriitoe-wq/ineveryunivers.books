@@ -12,6 +12,7 @@ import vesperaBookCover from "../assets/images/Vespera/vespera.webp";
 import aeilBookCover from "../assets/images/AEIL/aeil.png";
 import DragonflyLoader from "../components/DragonflyLoader";
 import CommentPanel from "../components/CommentPanel";
+import VideoPlayer from "../components/VideoPlayer";
 // Ikony komentářů načítáme podle názvu souboru bez předpokladu přípony.
  // Díky tomu fungují PNG, WEBP i JPG a Vite nehavaruje na chybné příponě.
 const soundtrackCommentIconAssets = import.meta.glob("../assets/images/comments*", {
@@ -1180,7 +1181,7 @@ export default function SoundtracksPage() {
               <div className="soundtracks-media-video-list">
                 {lyricsVideos.map((video) => (
                   <div className="soundtracks-media-video" key={video.id}>
-                    <video controls playsInline preload="metadata" src={video.public_url} onPlay={() => { if (player.isPlaying) player.togglePlay(); }} />
+                    <VideoPlayer src={video.public_url} title={video.title || (video.role === "karaoke" ? "Video s lyrics" : "Videostory")} onPlay={() => { if (player.isPlaying) player.togglePlay(); }} />
                   </div>
                 ))}
               </div>
@@ -1197,7 +1198,7 @@ export default function SoundtracksPage() {
               <div className="soundtracks-media-video-list">
                 {storyVideos.map((video) => (
                   <div className="soundtracks-media-video" key={video.id}>
-                    <video controls playsInline preload="metadata" src={video.public_url} onPlay={() => { if (player.isPlaying) player.togglePlay(); }} />
+                    <VideoPlayer src={video.public_url} title={video.title || (video.role === "karaoke" ? "Video s lyrics" : "Videostory")} onPlay={() => { if (player.isPlaying) player.togglePlay(); }} />
                   </div>
                 ))}
               </div>

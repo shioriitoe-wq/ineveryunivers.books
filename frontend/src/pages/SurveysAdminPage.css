@@ -93,3 +93,7 @@
 .iu-survey-individual-answer b{color:#d9c89f;font-size:11px}
 .iu-survey-individual-answer span{color:#e1e6ed;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.iu-survey-results{padding:13px}.iu-survey-results-head{flex-direction:column}.iu-survey-results-tabs{display:grid;grid-template-columns:1fr 1fr}.iu-survey-results-tabs button{min-width:0;padding:9px}.iu-survey-response-answers{padding-left:14px}.iu-survey-individual-answer{grid-template-columns:1fr;gap:4px}.iu-survey-result-options,.iu-survey-result-stat,.iu-survey-result-texts,.iu-survey-question-all-answers{margin-left:0;padding-left:0}}
+
+
+.iu-survey-media-preview .universe-video-player { width: min(360px, 100%); }
+.iu-survey-media-preview .universe-video-player__media { max-height: none; }

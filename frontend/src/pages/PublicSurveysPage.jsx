@@ -5,6 +5,7 @@ import surveyBackdrop from "../assets/images/q&a.png";
 import surveyFrame from "../assets/frames/frame-q&a.png";
 import surveyFrameBack from "../assets/frames/frame-q&aback.webp";
 import libraryLogo from "../assets/images/library-logo.png";
+import VideoPlayer from "../components/VideoPlayer";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -199,7 +200,7 @@ function SurveyMedia({ media, label }) {
             loading="lazy"
           />
         ) : directVideoUrl ? (
-          <video controls playsInline preload="metadata" src={src || media.external_url} />
+          <VideoPlayer src={src || media.external_url} title={media.title || `Video – ${label}`} />
         ) : (
           <a
             className="public-survey-video-external-link"

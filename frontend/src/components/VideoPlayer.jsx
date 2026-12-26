@@ -6,7 +6,7 @@ function formatTime(value = 0) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export default function VideoPlayer({ src, poster, title = "Video", onEnded }) {
+export default function VideoPlayer({ src, poster, title = "Video", onPlay, onEnded }) {
   const videoRef = useRef(null);
   const frameRef = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -115,7 +115,7 @@ export default function VideoPlayer({ src, poster, title = "Video", onEnded }) {
           if (video.videoWidth > 0 && video.videoHeight > 0) setMediaAspect(video.videoWidth / video.videoHeight);
         }}
         onDurationChange={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-        onPlay={() => setPlaying(true)}
+        onPlay={() => { setPlaying(true); onPlay?.(); }}
         onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); onEnded?.(); }}
         onError={() => { setPlaying(false); setError("Video se nepodařilo načíst."); }}

@@ -1439,3 +1439,7 @@
     line-height: 1;
   }
 }
+
+
+.hs-thread-attachment .universe-video-player { width: 100%; max-width: 100%; }
+.hs-thread-attachment .universe-video-player__media { max-height: none; }
