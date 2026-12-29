@@ -32,6 +32,7 @@ from routes.hvezdny_sum import hvezdny_sum_bp
 from routes.hvezdny_sum_chat import hvezdny_sum_chat_bp
 from routes.calendar import calendar_bp
 from routes.beta_center import beta_center_bp
+from routes.visitor_counter import visitor_counter_bp
 from routes.authorization import has_permission, user_roles
 from services.site_settings_service import (
     get_runtime_site_settings, get_section_runtime_setting, is_feature_enabled,
@@ -329,6 +330,7 @@ app.register_blueprint(hvezdny_sum_bp)
 app.register_blueprint(hvezdny_sum_chat_bp)
 app.register_blueprint(calendar_bp)
 app.register_blueprint(beta_center_bp)
+app.register_blueprint(visitor_counter_bp)
 
 
 @app.route("/")

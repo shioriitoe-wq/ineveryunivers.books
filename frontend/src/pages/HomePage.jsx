@@ -11,6 +11,7 @@ import Dragonfly from "../components/Dragonfly";
 import PanelGrid from "../components/PanelGrid";
 import ShootingStar from "../components/ShootingStar";
 import LaunchCountdown from "../components/LaunchCountdown";
+import VisitorCounter from "../components/VisitorCounter";
 
 function HomePage({ launchMode = null }) {
 
@@ -40,6 +41,8 @@ function HomePage({ launchMode = null }) {
             />
 
             <Logo />
+
+            <VisitorCounter />
 
             {launchMode && (
                 <LaunchCountdown
