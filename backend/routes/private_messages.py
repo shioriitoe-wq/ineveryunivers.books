@@ -17,6 +17,7 @@ def _json_user(row, include_join_date=True):
         "display_name": row["display_name"] or row["username"],
         "avatar_url": row["avatar_url"] or "",
         "bio": row.get("bio", "") or "",
+        "profile_motto": row.get("profile_motto", "") or "",
         "favorite_books": row.get("favorite_books", []) or [],
         "badges": row.get("badges", []) or [],
     }
@@ -97,7 +98,7 @@ def get_member_profile(target_id):
             return jsonify({"message": "Profil není dostupný."}), 404
         cursor.execute(
             """SELECT u.id,u.username,u.display_name,u.avatar_url,u.created_at,
-                      COALESCE(p.bio,'') AS bio, COALESCE(p.favorite_books,ARRAY[]::TEXT[]) AS favorite_books,
+                      COALESCE(p.bio,'') AS bio, COALESCE(p.profile_motto,'') AS profile_motto, COALESCE(p.favorite_books,ARRAY[]::TEXT[]) AS favorite_books,
                       COALESCE(p.show_badges,TRUE) AS show_badges, COALESCE(p.show_join_date,TRUE) AS show_join_date
                FROM app_users u LEFT JOIN app_user_profiles p ON p.user_id=u.id
                WHERE u.id=? AND u.account_status='active'""",
@@ -260,8 +261,8 @@ def send_message(conversation_id):
         return jsonify({"message": "Odesílání soukromých zpráv je momentálně vypnuté."}), 403
     data = request.get_json(silent=True) or {}
     body = data.get("body", "")
-    if not isinstance(body, str) or not body.strip() or len(body.strip()) > 5000:
-        return jsonify({"message": "Zpráva musí obsahovat 1 až 5 000 znaků."}), 400
+    if not isinstance(body, str) or not body.strip() or len(body) > 20000:
+        return jsonify({"message": "Zpráva musí obsahovat text a nesmí překročit povolenou délku."}), 400
     connection = get_connection()
     try:
         cursor = connection.cursor()
@@ -280,7 +281,7 @@ def send_message(conversation_id):
         sender_name = cursor.fetchone()["display_name"]
         create_notification(cursor, other_id, "private_message", "Nová soukromá zpráva", f"{sender_name} ti poslal/a novou zprávu.", "/account?tab=messages", {"conversation_id": conversation_id})
         from services.badge_awards import record_badge_event
-        record_badge_event(cursor, request.user_id, "private_message", reference_key=message["id"])
+        record_badge_event(cursor, request.user_id, "private_message", reference_key=f"message:{message['id']}", subject_key=other_id, event_data={"recipient_id": other_id})
         connection.commit()
         return jsonify({"message": {"id": message["id"], "sender_id": request.user_id, "body": body.strip(), "created_at": message["created_at"].isoformat()}}), 201
     except Exception:

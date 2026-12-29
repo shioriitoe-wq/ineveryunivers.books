@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import dragonflyAccount from "../assets/images/dragonfly-account.png";
 import badgeGameDecor from "../assets/images/game.webm";
@@ -8,7 +9,10 @@ import "./CommunityPage.css";
 import "./CommunityFansPage.css";
 import DragonflyLoader from "../components/DragonflyLoader";
 import { resolveCharacterAsset } from "../utils/characterAssetPaths";
+import { sanitizeRichText } from "../utils/sanitizeRichText";
 
+import SecretSymbol from "../components/SecretSymbol";
+import VideoPlayer from "../components/VideoPlayer";
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api" : "https://ineveryunivers-books-api.onrender.com/api";
 const membershipLabels = { owner: "Vlastník", admin: "Administrátor", moderator: "Moderátor", beta_tester: "Beta tester", member: "Člen" };
@@ -151,7 +155,22 @@ export default function CommunityFansPage() {
   const [error, setError] = useState("");
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [brainVideoOpen, setBrainVideoOpen] = useState(false);
   const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer();
+
+  useEffect(() => {
+    if (!brainVideoOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setBrainVideoOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [brainVideoOpen]);
 
   async function loadMembers(reset = false) {
     const nextOffset = reset ? 0 : offset;
@@ -252,6 +271,8 @@ export default function CommunityFansPage() {
   }
 
   return <main className="community-page-v2 community-fans-page">
+    <SecretSymbol eggKey="users_brain" image="/odznaky/Interakce/seznamuzivatelu.webp" alt="Mozek mezi členy komunity" className="iu-secret-symbol-brain" onActivate={() => setBrainVideoOpen(true)} />
+
     <img className="community-fans-page-background" src={communityBackground} alt="" aria-hidden="true" />
     <div className="community-fans-ambient" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     <header className="community-v2-topbar"><Link to="/community" className="community-v2-back"><span>‹</span> ZPĚT NA KOMUNITU</Link></header>
@@ -268,7 +289,7 @@ export default function CommunityFansPage() {
           {String(selectedId) === String(member.id) && <section className="community-fans-expanded">
             <button className="community-fans-close" onClick={() => { setSelectedId(null); setProfile(null); }} aria-label="Zavřít profil">×</button>
             {profileLoading ? <div className="community-fans-loading"><DragonflyLoader size={58} /></div> : error ? <p className="community-fans-error">{error}</p> : profile && <>
-              <div className="community-fans-profile-intro"><div className="community-fans-profile-avatar">{profile.avatar_url ? <img src={profile.avatar_url} alt=""/> : initials(member)}</div><div><h2>{profile.display_name}</h2><span>{roleLabel(member)}</span>{profile.bio && <p>{profile.bio}</p>}{profile.created_at && <small>Členem od {new Date(profile.created_at).toLocaleDateString("cs-CZ")}</small>}</div><div className="community-fans-profile-actions">{!member.is_self && <Link to={`/account?tab=messages&messageTo=${member.id}`}>Napsat zprávu</Link>}</div></div>
+              <div className="community-fans-profile-intro"><div className="community-fans-profile-avatar">{profile.avatar_url ? <img src={profile.avatar_url} alt=""/> : initials(member)}</div><div><h2>{profile.display_name}</h2><span>{roleLabel(member)}</span>{profile.bio && <div className="community-fans-profile-bio" dangerouslySetInnerHTML={{ __html: sanitizeRichText(profile.bio) }} />}{profile.created_at && <small>Členem od {new Date(profile.created_at).toLocaleDateString("cs-CZ")}</small>}</div><div className="community-fans-profile-actions">{!member.is_self && <Link to={`/account?tab=messages&messageTo=${member.id}`}>Napsat zprávu</Link>}</div></div>
               <div className="community-fans-profile-content">
                 <div className="community-fans-profile-categories">
                   <button className={expandedSection === "playlists" ? "active" : ""} onClick={() => setExpandedSection(expandedSection === "playlists" ? null : "playlists")}><span className="community-fans-category-icon" aria-hidden="true">♫</span><strong>Ticho? Neznám.</strong><small>{profile.playlists?.length || 0} playlistů</small></button>
@@ -521,7 +542,7 @@ export default function CommunityFansPage() {
                   ) : <p className="community-fans-no-items">Zatím tu nejsou žádné veřejné odznaky.</p>}
                 </section>}
                 {expandedSection === "activity" && <section className="community-fans-accordion community-fans-activity-accordion"><h3>Historie mých (zlo)činů</h3>{profile.activity?.length ? <div className="community-fans-activity">{profile.activity.map((item) => <article key={item.id}><span>{new Date(item.created_at).toLocaleDateString("cs-CZ")}</span><p>{item.description}</p></article>)}</div> : <p className="community-fans-no-items">Zatím tu není žádná sdílená aktivita.</p>}</section>}
-                {(profile.motto || profile.profile_motto) && <blockquote className="community-fans-motto">„{profile.motto || profile.profile_motto}“</blockquote>}
+                {(profile.motto || profile.profile_motto) && <blockquote className="community-fans-motto" dangerouslySetInnerHTML={{ __html: sanitizeRichText(profile.motto || profile.profile_motto) }} />}
               </div>
             </>}
           </section>}
@@ -530,5 +551,18 @@ export default function CommunityFansPage() {
       {!loading && !members.length && <p className="community-fans-empty">Nenašli jsme žádné členy odpovídající hledání.</p>}
       {hasMore && members.length > 0 && <button className="community-fans-more" onClick={() => loadMembers(false)} disabled={loading}>{loading ? "Načítám…" : "Načíst další členy"}</button>}
     </section>
+    {brainVideoOpen && createPortal(
+      <div className="community-brain-video-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setBrainVideoOpen(false); }}>
+        <section className="community-brain-video-modal" role="dialog" aria-modal="true" aria-label="Tajné video mozkových buněk">
+          <button type="button" className="community-brain-video-close" onClick={() => setBrainVideoOpen(false)} aria-label="Zavřít video">×</button>
+          <div className="community-brain-video-heading">
+            <span>TAJNÝ OBJEV</span>
+            <h2>Signál z mozkových buněk</h2>
+          </div>
+          <VideoPlayer src="/odznaky/Interakce/buňky.mp4" title="Mozkové buňky" />
+        </section>
+      </div>,
+      document.body
+    )}
   </main>;
 }

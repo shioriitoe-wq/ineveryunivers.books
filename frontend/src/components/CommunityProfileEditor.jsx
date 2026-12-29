@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./CommunityProfileEditor.css";
 import DragonflyLoader from "./DragonflyLoader";
+import RichTextEditor from "./RichTextEditor";
 import { resolveCharacterAsset } from "../utils/characterAssetPaths";
 
 const sections = [
@@ -181,8 +182,10 @@ export default function CommunityProfileEditor({ request }) {
     {error && <p className="iu-account-error">{error}</p>}{notice && <p className="iu-account-success">{notice}</p>}
 
     {section === "profile" && <form className="iu-community-editor-form" onSubmit={saveProfile}>
-      <label>Krátké představení<textarea maxLength={1000} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Představ se ostatním členům…" /></label>
-      <label>Vlastní citát nebo motto<textarea className="iu-community-motto" maxLength={180} value={profile.profile_motto} onChange={(e) => setProfile({ ...profile, profile_motto: e.target.value })} placeholder="Věta, která tě vystihuje…" /></label>
+      <label>Krátké představení</label>
+      <RichTextEditor value={profile.bio} onChange={(bio) => setProfile((current) => ({ ...current, bio }))} placeholder="Představ se ostatním členům…" minHeight={150} className="iu-community-profile-rich-editor" ariaLabel="Krátké představení" />
+      <label>Vlastní citát nebo motto</label>
+      <RichTextEditor value={profile.profile_motto} onChange={(profile_motto) => setProfile((current) => ({ ...current, profile_motto }))} placeholder="Věta, která tě vystihuje…" minHeight={110} className="iu-community-profile-rich-editor iu-community-profile-rich-editor--motto" ariaLabel="Vlastní citát nebo motto" />
       <p className="iu-community-editor-hint">Tvoje motto se na veřejném profilu zobrazí v uvozovkách písmem Biro.</p>
       <button className="iu-account-primary" disabled={saving}>{saving ? "Ukládám…" : "Uložit představení"}</button>
     </form>}

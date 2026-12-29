@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./PrivateMessagesPanel.css";
 import DragonflyLoader from "../components/DragonflyLoader";
+import RichTextEditor from "../components/RichTextEditor";
+import { sanitizeRichText, richTextPlainLength } from "../utils/sanitizeRichText";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -134,11 +136,11 @@ export default function PrivateMessagesPanel({ userId, initialRecipientId = null
 
   async function sendMessage(event) {
     event.preventDefault();
-    if (!draft.trim() || !selectedId || sending) return;
+    if (!richTextPlainLength(draft) || !selectedId || sending) return;
     setSending(true); setError("");
     try {
       const data = await request(`/messages/conversations/${selectedId}/messages`, {
-        method: "POST", body: JSON.stringify({ body: draft.trim() }),
+        method: "POST", body: JSON.stringify({ body: draft }),
       });
       setMessages(current => [...current, data.message]);
       setDraft("");
@@ -207,10 +209,10 @@ export default function PrivateMessagesPanel({ userId, initialRecipientId = null
           <header className="iu-pm-chat-header"><div><Avatar user={otherUser} /><span><strong>{otherUser?.display_name || otherUser?.username || "Konverzace"}</strong><small>Soukromá konverzace 1 : 1</small></span></div><div className="iu-pm-chat-actions"><button onClick={blockUser}>Zablokovat</button><button onClick={archiveConversation}>Archivovat</button></div></header>
           <div className="iu-pm-message-list">
             {chatLoading ? <div className="iu-pm-loading-state iu-pm-loading-state--messages"><DragonflyLoader size={58} /></div> : messages.length ? messages.map(item => <article key={item.id} className={`iu-pm-message${item.sender_id === Number(userId) ? " mine" : ""}`}>
-              <div>{item.body}</div><small>{formatDate(item.created_at)}{item.edited_at ? " · upraveno" : ""}</small>{item.sender_id !== Number(userId) && <button className="iu-pm-report" onClick={() => reportMessage(item)}>Nahlásit</button>}
+              <div className="iu-pm-message-rich-content" dangerouslySetInnerHTML={{ __html: sanitizeRichText(item.body) }} /><small>{formatDate(item.created_at)}{item.edited_at ? " · upraveno" : ""}</small>{item.sender_id !== Number(userId) && <button className="iu-pm-report" onClick={() => reportMessage(item)}>Nahlásit</button>}
             </article>) : <div className="iu-pm-empty"><span>✧</span><strong>Začni konverzaci</strong><p>Tahle schránka zatím neobsahuje žádné zprávy.</p></div>}
           </div>
-          <form className="iu-pm-compose" onSubmit={sendMessage}><textarea value={draft} onChange={event => setDraft(event.target.value)} maxLength={5000} rows={2} placeholder="Napiš zprávu…" /><button className="iu-pm-gold-button" disabled={!draft.trim() || sending}>{sending ? "Odesílám…" : "Odeslat"}</button><small>{draft.length}/5000</small></form>
+          <form className="iu-pm-compose" onSubmit={sendMessage}><RichTextEditor value={draft} onChange={setDraft} placeholder="Napiš zprávu…" minHeight={110} className="iu-pm-rich-editor" ariaLabel="Text soukromé zprávy" /><button className="iu-pm-gold-button" disabled={!richTextPlainLength(draft) || sending}>{sending ? "Odesílám…" : "Odeslat"}</button><small>{richTextPlainLength(draft)}/5000</small></form>
         </> : <div className="iu-pm-empty iu-pm-chat-placeholder"><span>✉</span><strong>Vyber konverzaci</strong><p>Otevři některou ze svých zpráv, nebo začni novou konverzaci.</p></div>}
       </section>
     </div>}

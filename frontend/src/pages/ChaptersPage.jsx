@@ -219,7 +219,7 @@ function ChaptersPageContent() {
   if (loading) {
     return (
       <main className="chapters-page">
-        <div className="chapters-loading"><DragonflyLoader size={58} /></div>
+        <DragonflyLoader variant="fullscreen" size={76} />
       </main>
     );
   }

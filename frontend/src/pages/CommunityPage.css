@@ -1693,3 +1693,25 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
     flex: 0 0 auto !important;
   }
 }
+
+
+/* CITÁT DNE – scrollbar se zobrazí pouze při skutečném přetečení textu. */
+.community-v2-quote-card .community-v2-quote-card-text:not(.is-loading) {
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+}
+
+.community-v2-quote-card .community-v2-quote-card-text:not(.is-loading).has-overflow {
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(181, 151, 105, .72) transparent;
+}
+
+.community-v2-quote-card .community-v2-quote-card-text:not(.is-loading):not(.has-overflow)::-webkit-scrollbar {
+  display: none;
+}
+
+.community-v2-quote-card .community-v2-quote-card-text:not(.is-loading).has-overflow::-webkit-scrollbar {
+  display: block;
+  width: 4px;
+}

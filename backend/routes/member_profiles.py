@@ -647,10 +647,10 @@ def save_my_community_profile():
         "show_playlists": True, "show_activity": False, "show_badges": True,
         "show_join_date": True,
     }.items()}
-    if not isinstance(bio, str) or len(bio.strip()) > 1000:
-        return jsonify({"message": "Představení může mít nejvýše 1 000 znaků."}), 400
-    if not isinstance(motto, str) or len(motto.strip()) > 180:
-        return jsonify({"message": "Citát nebo motto může mít nejvýše 180 znaků."}), 400
+    if not isinstance(bio, str) or len(bio.strip()) > 12000:
+        return jsonify({"message": "Představení je příliš dlouhé (maximálně 12 000 znaků formátovaného obsahu)."}), 400
+    if not isinstance(motto, str) or len(motto.strip()) > 2400:
+        return jsonify({"message": "Citát nebo motto je příliš dlouhé (maximálně 2 400 znaků formátovaného obsahu)."}), 400
     if not isinstance(favorites, list) or len(favorites) > MAX_FAVORITES:
         return jsonify({"message": "Vyber nejvýše 50 oblíbených položek."}), 400
     if visibility not in ("public", "members", "private") or allow_messages not in ("everyone", "members", "none") or not all(isinstance(v, bool) for v in flags.values()):

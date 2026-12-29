@@ -19,3 +19,30 @@
   min-height: 0;
   padding: 12px;
 }
+
+
+/* Rich-text private message composer and safe rendered message content */
+.iu-pm-rich-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.iu-pm-rich-editor .rich-text-editor__content {
+  min-height: 110px;
+}
+.iu-pm-message-rich-content {
+  overflow-wrap: anywhere;
+}
+.iu-pm-message-rich-content p:first-child,
+.community-fans-profile-bio p:first-child {
+  margin-top: 0;
+}
+.iu-pm-message-rich-content p:last-child,
+.community-fans-profile-bio p:last-child {
+  margin-bottom: 0;
+}
+.iu-pm-message-rich-content img {
+  width: 1.35em;
+  height: 1.35em;
+  object-fit: contain;
+  vertical-align: middle;
+}

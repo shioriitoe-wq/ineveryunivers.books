@@ -1,5 +1,5 @@
 import "./CommunityPage.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
@@ -45,6 +45,28 @@ function CommunityPage() {
   const [quoteError, setQuoteError] = useState("");
   const [favoriteBusy, setFavoriteBusy] = useState(false);
   const [quoteHoverColor, setQuoteHoverColor] = useState("#e9a1b5");
+  const quoteTextRef = useRef(null);
+  const [quoteOverflows, setQuoteOverflows] = useState(false);
+
+  useEffect(() => {
+    const element = quoteTextRef.current;
+    if (!element || !dailyQuote?.text) {
+      setQuoteOverflows(false);
+      return undefined;
+    }
+
+    const checkOverflow = () => {
+      setQuoteOverflows(element.scrollHeight > element.clientHeight + 1);
+    };
+
+    checkOverflow();
+    const observer = new ResizeObserver(checkOverflow);
+    observer.observe(element);
+    if (element.parentElement) observer.observe(element.parentElement);
+
+    return () => observer.disconnect();
+  }, [dailyQuote?.text]);
+
 
   const quoteHoverPalette = ["#f0a5bd", "#c5a2e8", "#9fc9e8", "#a4d5c4", "#efc28f", "#d9a6d8"];
   const handleQuoteCardEnter = () => {
@@ -145,7 +167,10 @@ function CommunityPage() {
             ) : dailyQuote ? (
               <>
                 <Link to={bookPath(dailyQuote.book_id)} className="community-v2-quote-card-link" title="Otevřít knihu a poznat příběh">
-                  <span className="community-v2-quote-card-text">„{dailyQuote.text}“</span>
+                  <span
+                    ref={quoteTextRef}
+                    className={`community-v2-quote-card-text${quoteOverflows ? " has-overflow" : ""}`}
+                  >„{dailyQuote.text}“</span>
                   <span className="community-v2-quote-card-author">— {dailyQuote.author || dailyQuote.character_name}</span>
                   <span className="community-v2-quote-card-book">{dailyQuote.book_title}</span>
                 </Link>

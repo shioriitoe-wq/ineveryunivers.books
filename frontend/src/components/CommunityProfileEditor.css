@@ -131,3 +131,17 @@
   .iu-community-quote-filters label,
   .iu-community-quote-filters select { width: 100%; min-width: 0; }
 }
+
+
+/* Rich-text fields in the community profile editor */
+.iu-community-profile-rich-editor {
+  margin: 8px 0 22px;
+  width: 100%;
+}
+.iu-community-profile-rich-editor .rich-text-editor__content {
+  min-height: 150px;
+}
+.iu-community-profile-rich-editor--motto .rich-text-editor__content {
+  min-height: 110px;
+  font-family: 'Biro Script Plus', 'Segoe Print', cursive;
+}
