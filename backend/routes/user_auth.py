@@ -220,7 +220,11 @@ def register():
         connection.commit()
         user = _load_user(cursor, user_id)
         from services.email_service import send_email
-        send_email(email, "Vítej v ineveryunivers.books", f"Ahoj {display_name or username},\n\nVítej v ineveryunivers.books! Tvůj účet byl úspěšně vytvořen.\n\nPo přihlášení si můžeš upravit profil, prohlížet komunitu a komunikovat s ostatními členy.\n\nTým ineveryunivers.books")
+        send_email(
+            email,
+            "Vítej v InEveryUniverse!",
+            f"Ahoj milá buňko,\n\nvítej v našem malém vesmíru! Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat! Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným. Už jsi v tom s námi, gratulujeme!\n\nBára & Lucka, dvě mozkové buňky\n\nineveryuniverse.cz",
+        )
         return jsonify({"user": _public_user(user), "token": token, "expires_in_days": SESSION_DAYS}), 201
     except Exception as error:
         connection.rollback()
@@ -532,3 +536,37 @@ def acknowledge_badge_awards():
     finally:
         connection.close()
 
+
+
+@user_auth_bp.route("/api/admin/email-test/welcome", methods=["POST"])
+@require_user
+def send_welcome_email_test():
+    """One-off owner-only delivery check; safe to use during prelaunch."""
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT 1 FROM app_user_roles ur JOIN app_roles r ON r.id=ur.role_id "
+            "WHERE ur.user_id=? AND r.role_key='owner' LIMIT 1",
+            (request.user_id,),
+        )
+        if not cursor.fetchone():
+            return jsonify({"message": "K odeslání testovacího e-mailu nemáš oprávnění."}), 403
+    finally:
+        connection.close()
+
+    from services.email_service import send_email
+
+    recipient = "aoiaoiaoi@seznam.cz"
+    subject = "Vítej v InEveryUniverse!"
+    body = (
+        "Ahoj milá buňko,\n\n"
+        "vítej v našem malém vesmíru! Tvůj účet byl úspěšně vytvořen, "
+        "takže se můžeš přihlásit a začít objevovat! Některá zákoutí webu "
+        "jsou koneckonců přístupná pouze přihlášeným. Už jsi v tom s námi, gratulujeme!\n\n"
+        "Bára & Lucka, dvě mozkové buňky\n\n"
+        "https://ineveryuniverse.cz"
+    )
+    if not send_email(recipient, subject, body):
+        return jsonify({"message": "Odeslání se nezdařilo. Zkontroluj konfiguraci Resend a logy backendu."}), 502
+    return jsonify({"message": "Kontrolní uvítací e-mail byl odeslán.", "recipient": recipient})
