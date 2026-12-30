@@ -31,21 +31,19 @@ def _welcome_email_html():
       <img src="https://ineveryuniverse.cz/emoji/81.webp" width="42" height="42" alt="vážka"
            style="display:inline-block;vertical-align:middle;margin-left:8px;border:0;">
     </p>
+    <p style="margin:0 0 16px;font-size:16px;line-height:1.7;">vítej v našem malém vesmíru!</p>
     <p style="margin:0 0 16px;font-size:16px;line-height:1.7;">
-      vítej v našem malém vesmíru! Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat!
+      Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat! Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným.
     </p>
-    <p style="margin:0 0 22px;font-size:16px;line-height:1.7;">
-      Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným. Už jsi v tom s námi, gratulujeme!
+    <p style="margin:0 0 22px;font-size:16px;line-height:1.7;">Už jsi v tom s námi, gratulujeme!</p>
+    <p style="margin:0 0 20px;font-size:16px;line-height:1.6;">Bára &amp; Lucka, dvě mozkové buňky</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;text-align:center;">
+      <a href="https://ineveryuniverse.cz" style="color:#c66b37;text-decoration:none;">https://ineveryuniverse.cz</a>
     </p>
-    <p style="margin:0 0 8px;font-size:16px;line-height:1.6;">Bára &amp; Lucka, dvě mozkové buňky</p>
-    <p style="margin:0 0 20px;font-size:16px;line-height:1.6;">A všechny věci jsou InEveryUniverse!</p>
-    <div style="text-align:center;margin:24px 0 18px;">
+    <div style="text-align:center;margin:24px 0 0;">
       <img src="https://ineveryuniverse.cz/emoji/holky.webp" width="280" alt="Bára a Lucka"
            style="display:inline-block;width:100%;max-width:280px;height:auto;border:0;">
     </div>
-    <p style="margin:0;font-size:14px;line-height:1.5;text-align:center;">
-      <a href="https://ineveryuniverse.cz" style="color:#c66b37;text-decoration:none;">ineveryuniverse.cz</a>
-    </p>
   </div>
 </body>
 </html>"""
@@ -255,7 +253,13 @@ def register():
         send_email(
             email,
             "Vítej v InEveryUniverse!",
-            f"Ahoj milá buňko,\n\nvítej v našem malém vesmíru! Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat!\n\nNěkterá zákoutí webu jsou koneckonců přístupná pouze přihlášeným. Už jsi v tom s námi, gratulujeme!\n\nBára & Lucka, dvě mozkové buňky\n\nA všechny věci jsou InEveryUniverse!\n\nhttps://ineveryuniverse.cz",
+            "Ahoj milá buňko,\n\n"
+            "vítej v našem malém vesmíru!\n\n"
+            "Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat! "
+            "Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným.\n\n"
+            "Už jsi v tom s námi, gratulujeme!\n\n"
+            "Bára & Lucka, dvě mozkové buňky\n\n"
+            "https://ineveryuniverse.cz",
             html_body=_welcome_email_html(),
         )
         return jsonify({"user": _public_user(user), "token": token, "expires_in_days": SESSION_DAYS}), 201
@@ -594,11 +598,11 @@ def send_welcome_email_test():
     subject = "Vítej v InEveryUniverse!"
     body = (
         "Ahoj milá buňko,\n\n"
-        "vítej v našem malém vesmíru! Tvůj účet byl úspěšně vytvořen, "
-        "takže se můžeš přihlásit a začít objevovat! Některá zákoutí webu "
-        "jsou koneckonců přístupná pouze přihlášeným. Už jsi v tom s námi, gratulujeme!\n\n"
+        "vítej v našem malém vesmíru!\n\n"
+        "Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat! "
+        "Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným.\n\n"
+        "Už jsi v tom s námi, gratulujeme!\n\n"
         "Bára & Lucka, dvě mozkové buňky\n\n"
-        "A všechny věci jsou InEveryUniverse!\n\n"
         "https://ineveryuniverse.cz"
     )
     if not send_email(recipient, subject, body, html_body=_welcome_email_html()):
