@@ -14,6 +14,7 @@ const API_BASE = (
 function isAdminPath(pathname) {
   return pathname === '/sprahnikone141614' ||
     pathname.startsWith('/sprahnikone141614/') ||
+    pathname === '/account' ||
     pathname === '/moderation'
 }
 
