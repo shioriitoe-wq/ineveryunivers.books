@@ -27,6 +27,7 @@ import characterAllBackground from "../assets/images/Nezacalo-to/characterall.pn
 import aeilCharacterBackground from "../assets/images/AEIL/aeil-character-back.png";
 import DragonflyLoader from "../components/DragonflyLoader";
 import CommentPanel from "../components/CommentPanel";
+import TimedSecretLink from "../components/TimedSecretLink";
 import commentsImage from "../assets/images/comments3.png";
 
 
@@ -469,6 +470,7 @@ function CharacterPage() {
         )}
 
 
+
         {/* =================================================
             HLAVNÍ VIDEO
         ================================================= */}
@@ -496,6 +498,18 @@ function CharacterPage() {
 
       </div>
 
+
+      {Number(bookId) === 1 && Number(characterId) === 15 && (
+        <TimedSecretLink
+          eggKey="secret_key"
+          to="/tajne/klic"
+          image="/odznaky/Interakce/klíč.webp"
+          alt="Tajný objev"
+          className="timed-secret-key-placement"
+          startMinute={21 * 60}
+          endMinute={23 * 60}
+        />
+      )}
 
       {/* =====================================================
           PRAVĂ ÄŚĂST

@@ -14,6 +14,7 @@ import AshkarScroll from "../assets/images/AEIL/word/Ashkar-svitek.webp";
 import Obscyr from "../assets/images/AEIL/word/Obscyr.png";
 import ObscyrScroll from "../assets/images/AEIL/word/Obscyr-svitek.webp";
 import CommentPanel from "../components/CommentPanel";
+import SecretSymbol from "../components/SecretSymbol";
 import comments4Image from "../assets/images/comments4.png";
 
 
@@ -131,6 +132,12 @@ export default function AEILWord() {
             }}
         >
 
+            <SecretSymbol
+                eggKey="dragonfly_aeil"
+                image="/odznaky/Interakce/vazkaaeil.webp"
+                alt="Skrytá vážka AEIL"
+                className="iu-secret-symbol-aeil-word"
+            />
 
             {/* =====================================================
                 ZPĚT

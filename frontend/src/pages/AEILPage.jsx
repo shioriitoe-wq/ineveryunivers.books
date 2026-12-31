@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BackButton from "../components/BackButton";
 import CommentPanel from "../components/CommentPanel";
 import { Link } from "react-router-dom";
@@ -44,6 +44,8 @@ const renderAccessLock = (locked) => locked ? (
     </>
 ) : null;
 
+const API_BASE = (import.meta.env.VITE_API_URL || (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "http://localhost:5000" : "https://ineveryunivers-books-api.onrender.com")).replace(/\/$/, "");
+
 export default function AeilPage() {
 
     const BOOK_ID = 2;
@@ -68,6 +70,8 @@ export default function AeilPage() {
     const [gifActive, setGifActive] = useState(false);
     const [gifKey, setGifKey] = useState(0);
     const [activeTouchPanel, setActiveTouchPanel] = useState(null);
+    const [coverSecretMessage, setCoverSecretMessage] = useState("");
+    const coverSecretRecorded = useRef(false);
 
     const handlePanelTouchEnd = (key, event) => {
         // První dotyk pouze aktivuje efekt (i u zamčeného panelu).
@@ -94,10 +98,51 @@ export default function AeilPage() {
 
     };
 
+    const handleCoverSecret = async () => {
+        // Kliknutí má vždy viditelnou odezvu a zároveň spustí animaci obálky.
+        startGif();
+        if (coverSecretRecorded.current) {
+            setCoverSecretMessage("Tajemství AEIL už máš objevené.");
+            return;
+        }
+
+        const token = sessionStorage.getItem("userToken");
+        if (!token) {
+            setCoverSecretMessage("Tajemství se probudilo. Přihlas se, aby se objev uložil do tvých odznaků.");
+            return;
+        }
+
+        setCoverSecretMessage("AEIL se probouzí…");
+        try {
+            const response = await fetch(`${API_BASE}/api/badge-events`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    event: "secret_found",
+                    subject_key: "aeil_castle",
+                    reference_key: "aeil_castle",
+                    event_data: { egg_key: "aeil_castle", source: "aeil_cover_circle", page_path: "/books/aeil" }
+                })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                setCoverSecretMessage(data?.message || "Objev se nepodařilo uložit. Zkus to prosím znovu.");
+                return;
+            }
+            coverSecretRecorded.current = true;
+            setCoverSecretMessage("Tajemství AEIL objeveno!");
+            window.dispatchEvent(new Event("iu-auth-changed"));
+        } catch (error) {
+            console.error("Nepodařilo se uložit tajný objev AEIL:", error);
+            setCoverSecretMessage("Tajemství se probudilo, ale nepodařilo se ho uložit. Zkus to znovu.");
+        }
+    };
+
 
     return (
 
         <main className="aeil-page">
+
 
 
             {/* =====================================================
@@ -164,7 +209,16 @@ export default function AeilPage() {
                         onMouseLeave={() => {
                             if (!window.matchMedia("(pointer: coarse)").matches) stopGif();
                         }}
-                        onTouchEnd={() => startGif()}
+                        onClick={handleCoverSecret}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                handleCoverSecret();
+                            }
+                        }}
+                        aria-label="Objevit tajemství AEIL"
                     >
 
                         <div className="aeil-cover-circle">
@@ -216,6 +270,12 @@ export default function AeilPage() {
                         />
 
                     </div>
+
+                    {coverSecretMessage && (
+                        <div className="aeil-cover-secret-hint" role="status" aria-live="polite">
+                            {coverSecretMessage}
+                        </div>
+                    )}
 
                 </div>
 

@@ -5,6 +5,8 @@ import newsletterBackground from "../assets/images/newsletters.png";
 import commentsIcon from "../assets/images/comments7.webp";
 import CommentPanel from "../components/CommentPanel";
 
+import SecretSymbol from "../components/SecretSymbol";
+
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
   : "https://ineveryunivers-books-api.onrender.com/api";
@@ -136,6 +138,7 @@ function NewsletterPage() {
           <div className="newsletter-title-wrap">
             <h1 className="newsletter-title">Zápisky z vesmíru</h1>
             <p className="newsletter-subtitle">Všechno, co stojí za sdílení.</p>
+            <SecretSymbol eggKey="dragonfly_notes" image="/odznaky/Interakce/vazkyzapisky.webp" alt="Skrytá vážka v Zápiscích z vesmíru" className="iu-secret-symbol-newsletter-title" />
           </div>
           <div className="newsletter-toolbar">
             <nav className="newsletter-categories" aria-label="Rubriky článků">

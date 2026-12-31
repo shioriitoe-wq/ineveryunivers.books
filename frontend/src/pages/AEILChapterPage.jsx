@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { getChapters, recordChapterRead } from "../services/booksService";
+import { getChapters, recordChapterRead, completeChapterRead } from "../services/booksService";
 import { getChapterNarrator } from "../services/aeilService";
 
 import aeilLace from "../assets/images/AEIL/aeil-lace.png";
@@ -76,6 +76,31 @@ function AEILChapterPageContent() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const recordedReadIds = useRef(new Set());
+
+    const completedReadIds = useRef(new Set());
+    useEffect(() => {
+        if (!chapter || chapter.status !== "published" || chapter.access_status === "locked") return undefined;
+        let activeSeconds = 0;
+        let submitted = false;
+        const progress = () => {
+            const root = document.documentElement;
+            const max = Math.max(0, root.scrollHeight - window.innerHeight);
+            return max <= 0 ? 100 : Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+        };
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === "visible") activeSeconds += 1;
+            if (!submitted && activeSeconds >= 30 && progress() >= 80) {
+                submitted = true;
+                const key = `${BOOK_ID}:${chapter.id}`;
+                if (!completedReadIds.current.has(key)) {
+                    completedReadIds.current.add(key);
+                    completeChapterRead(BOOK_ID, chapter.id, { active_seconds: activeSeconds, scroll_percent: progress() })
+                        .catch((error) => { completedReadIds.current.delete(key); console.warn("Nepodařilo se potvrdit dočtení kapitoly:", error); });
+                }
+            }
+        }, 1000);
+        return () => window.clearInterval(timer);
+    }, [chapter]);
 
     useEffect(() => {
         let cancelled = false;

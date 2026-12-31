@@ -8,6 +8,30 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+def _record_request_metric(name, elapsed_ms):
+    """Accumulate database timings on the active Flask request, when present."""
+    try:
+        from flask import g, has_request_context
+        if not has_request_context():
+            return
+        metrics = getattr(g, "_db_perf_metrics", None)
+        if metrics is None:
+            metrics = {"sql_count": 0, "sql_ms": 0.0, "fetch_count": 0,
+                       "fetch_ms": 0.0, "checkout_ms": 0.0, "transaction_ms": 0.0}
+            g._db_perf_metrics = metrics
+        if name == "sql":
+            metrics["sql_count"] += 1
+            metrics["sql_ms"] += elapsed_ms
+        elif name == "fetch":
+            metrics["fetch_count"] += 1
+            metrics["fetch_ms"] += elapsed_ms
+        elif name in metrics:
+            metrics[name] += elapsed_ms
+    except Exception:
+        # Diagnostics must never affect application requests.
+        return
+
+
 # =========================================================
 # ENVIRONMENT
 # =========================================================
@@ -75,6 +99,7 @@ class PostgresCursor:
                 self._cursor.execute(sql, params)
 
             elapsed_ms = (time.perf_counter() - started_at) * 1000
+            _record_request_metric("sql", elapsed_ms)
             if elapsed_ms >= 100:
                 compact_sql = " ".join(original_sql.split())
                 if len(compact_sql) > 260:
@@ -383,8 +408,9 @@ class PostgresCursor:
         return self
 
     def fetchone(self):
-
+        started_at = time.perf_counter()
         row = self._cursor.fetchone()
+        _record_request_metric("fetch", (time.perf_counter() - started_at) * 1000)
 
         if row is None:
             return None
@@ -397,8 +423,9 @@ class PostgresCursor:
         return Row(columns, row)
 
     def fetchall(self):
-
+        started_at = time.perf_counter()
         rows = self._cursor.fetchall()
+        _record_request_metric("fetch", (time.perf_counter() - started_at) * 1000)
 
         if not rows:
             return []
@@ -443,10 +470,14 @@ class PostgresConnection:
         )
 
     def commit(self):
+        started_at = time.perf_counter()
         self._connection.commit()
+        _record_request_metric("transaction_ms", (time.perf_counter() - started_at) * 1000)
 
     def rollback(self):
+        started_at = time.perf_counter()
         self._connection.rollback()
+        _record_request_metric("transaction_ms", (time.perf_counter() - started_at) * 1000)
 
     def close(self):
         if self._returned:
@@ -557,6 +588,7 @@ def get_connection():
             ) from error
 
         elapsed_ms = (time.perf_counter() - started) * 1000
+        _record_request_metric("checkout_ms", elapsed_ms)
         print(f"[DB-PERF] PostgreSQL pool checkout {elapsed_ms:.1f} ms")
         if connection.closed:
             try:

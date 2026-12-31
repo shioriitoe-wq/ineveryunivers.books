@@ -283,6 +283,13 @@ def create_thread():
         if "poll" in data and data.get("poll") is not None:
             try: _save_poll(cursor, thread_id, data.get("poll"))
             except ValueError as error: return jsonify({"message": str(error)}), 400
+        from services.badge_awards import record_badge_event
+        event_type = "theory_created" if category == "theories" else "post_created"
+        record_badge_event(
+            cursor, request.user_id, event_type,
+            reference_key=f"hvezdny-thread:{thread_id}", subject_key=thread_id,
+            event_data={"category": category, "thread_id": thread_id, "title": title.strip(), "body": body.strip()},
+        )
         connection.commit()
         cursor.execute(_thread_select("WHERE t.id = ?"), (thread_id,))
         created = cursor.fetchone()
@@ -430,6 +437,17 @@ def toggle_thread_heart(thread_id):
         else:
             cursor.execute("INSERT INTO hvezdny_sum_thread_likes (thread_id, user_id) VALUES (?, ?) ON CONFLICT (thread_id, user_id) DO NOTHING", (thread_id, request.user_id))
             liked = True
+            cursor.execute("SELECT user_id FROM hvezdny_sum_threads WHERE id = ?", (thread_id,))
+            owner = cursor.fetchone()
+            owner_id = int(owner["user_id"]) if owner else None
+            if owner_id and owner_id != int(request.user_id):
+                from services.badge_awards import record_badge_event
+                record_badge_event(
+                    cursor, owner_id, "reaction_received",
+                    reference_key=f"thread-heart:{thread_id}:{request.user_id}",
+                    subject_key=request.user_id,
+                    event_data={"thread_id": thread_id, "category": "hvezdny_sum"},
+                )
         cursor.execute("SELECT COUNT(*) AS total FROM hvezdny_sum_thread_likes WHERE thread_id = ?", (thread_id,))
         count = int(cursor.fetchone()["total"])
         connection.commit()

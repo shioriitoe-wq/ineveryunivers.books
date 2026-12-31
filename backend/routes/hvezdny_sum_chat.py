@@ -95,6 +95,12 @@ def send_chat_message():
             (request.user_id, body),
         )
         saved = cursor.fetchone()
+        from services.badge_awards import record_badge_event
+        record_badge_event(
+            cursor, request.user_id, "community_chat_message",
+            reference_key=f"hvezdny-sum-chat:{saved['id']}", subject_key="hvezdny_sum_chat",
+            event_data={"text": body},
+        )
         connection.commit()
         cursor.execute(
             """

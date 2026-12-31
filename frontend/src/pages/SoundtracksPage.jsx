@@ -13,6 +13,7 @@ import aeilBookCover from "../assets/images/AEIL/aeil.png";
 import DragonflyLoader from "../components/DragonflyLoader";
 import CommentPanel from "../components/CommentPanel";
 import VideoPlayer from "../components/VideoPlayer";
+import SecretSymbol from "../components/SecretSymbol";
 // Ikony komentářů načítáme podle názvu souboru bez předpokladu přípony.
  // Díky tomu fungují PNG, WEBP i JPG a Vite nehavaruje na chybné příponě.
 const soundtrackCommentIconAssets = import.meta.glob("../assets/images/comments*", {
@@ -866,6 +867,8 @@ export default function SoundtracksPage() {
 
     <main className={`soundtracks-page ${isDetail ? "soundtracks-page-detail" : ""} ${activeThemeClass}`}>
 
+
+
       <div className="soundtracks-background-glow" aria-hidden="true" /><div className="soundtracks-sparkles" aria-hidden="true">{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ "--sparkle-x": `${(index * 37 + 9) % 100}%`, "--sparkle-y": `${(index * 23 + 7) % 100}%`, "--sparkle-delay": `${(index % 13) * -0.7}s`, "--sparkle-duration": `${4 + (index % 6)}s` }} />)}</div>
 
       <header className="soundtracks-header">
@@ -913,26 +916,6 @@ export default function SoundtracksPage() {
                   {leftPlaylistTracks.map((track, index) => (
                     <TrackRow
                       key={`playlist-a-${track.id ?? track.slug ?? "track"}-${index}`}
-                      track={track}
-                      active={currentTrack && String(currentTrack.id) === String(track.id)}
-                      onSelect={(item) => chooseTrack(item, leftPlaylistTracks)}
-                    />
-                  ))}
-                </div>
-                <div className="soundtracks-floating-list-group" aria-label="Pokračování playlistu">
-                  {leftPlaylistTracks.map((track, index) => (
-                    <TrackRow
-                      key={`playlist-b-${track.id ?? track.slug ?? "track"}-${index}`}
-                      track={track}
-                      active={currentTrack && String(currentTrack.id) === String(track.id)}
-                      onSelect={(item) => chooseTrack(item, leftPlaylistTracks)}
-                    />
-                  ))}
-                </div>
-                <div className="soundtracks-floating-list-group" aria-hidden="true">
-                  {leftPlaylistTracks.map((track, index) => (
-                    <TrackRow
-                      key={`playlist-c-${track.id ?? track.slug ?? "track"}-${index}`}
                       track={track}
                       active={currentTrack && String(currentTrack.id) === String(track.id)}
                       onSelect={(item) => chooseTrack(item, leftPlaylistTracks)}
@@ -1286,6 +1269,18 @@ export default function SoundtracksPage() {
         </section>
 
       </div>
+
+      {currentTrack && normalizeLabel(currentTrack.title) === "not broken" && (
+        <div className="soundtracks-vinyl-discovery">
+          <SecretSymbol
+            eggKey="music_record"
+            image="/odznaky/Interakce/lp.webp"
+            alt="Otevřít soundtrack kluků na YouTube"
+            className="soundtracks-vinyl-symbol"
+            externalUrl="https://www.youtube.com/watch?v=OtB5UnzF-u4"
+          />
+        </div>
+      )}
 
       <footer className="soundtracks-footer"><span>INEVERYUNIVERS.BOOKS</span><span>EVERY STORY HAS ITS SOUNDTRACK</span><Link to="/sprahnikone141614">SPRÁVA HUDBY ↗</Link></footer>
 

@@ -1701,3 +1701,80 @@ filter: drop-shadow(0 0 5px rgba(166, 126, 65, .35));
         font-size: 9px;
     }
 }
+
+/* Zpětná vazba po kliknutí na tajný kruh AEIL */
+.aeil-cover-area {
+    position: relative;
+}
+
+.aeil-cover-secret-hint {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    bottom: auto;
+    z-index: 12;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(90%, 360px);
+    box-sizing: border-box;
+    padding: 9px 16px;
+    border: 1px solid rgba(220, 184, 112, 0.58);
+    border-radius: 999px;
+    background: rgba(25, 12, 12, 0.88);
+    color: #f3dfb6;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 15px;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 0 16px rgba(220, 174, 85, 0.24);
+    pointer-events: none;
+    animation: aeilSecretHintIn 0.28s ease both;
+}
+
+@keyframes aeilSecretHintIn {
+    from { opacity: 0; margin-top: 8px; }
+    to { opacity: 1; margin-top: 0; }
+}
+
+@media (max-width: 700px) {
+    .aeil-cover-secret-hint {
+        top: 0;
+        bottom: auto;
+        font-size: 12px;
+        padding: 7px 10px;
+    }
+}
+
+
+/* AEIL – mobil na šířku: menší a těsněji seskupené spodní panely.
+   Pero v panelu RASY se zmenší spolu s panelem. Desktop beze změny. */
+@media (max-width: 950px) and (max-height: 600px) and (orientation: landscape) {
+    .aeil-panels {
+        grid-template-columns: repeat(7, minmax(0, min(14svh, 8vw, 60px)));
+        justify-content: center;
+        column-gap: clamp(5px, 0.9vw, 9px);
+        row-gap: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .aeil-panel-wrapper {
+        width: 100%;
+        max-width: min(14svh, 8vw, 60px);
+        min-width: 0;
+    }
+}
+
+
+/* AEIL – jemné doladění mobilu na šířku: panely o něco větší a níže. */
+@media (max-width: 950px) and (max-height: 600px) and (orientation: landscape) {
+    .aeil-panels {
+        grid-template-columns: repeat(7, minmax(0, min(16svh, 9vw, 68px)));
+        column-gap: clamp(5px, 0.9vw, 9px);
+        transform: translateY(0);
+    }
+
+    .aeil-panel-wrapper {
+        max-width: min(16svh, 9vw, 68px);
+    }
+}

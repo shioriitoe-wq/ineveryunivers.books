@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import dragonflyAccount from "../assets/images/dragonfly-account.png";
 import badgeGameDecor from "../assets/images/game.webm";
 import communityBackground from "./community-background.png";
+import hallOfFameCup from "./pohar.webp";
 import { useMusicPlayer } from "../context/MusicPlayerContext";
 import "./CommunityPage.css";
 import "./CommunityFansPage.css";
@@ -140,6 +141,7 @@ function formatTime(value = 0) { const s = Math.max(0, Math.floor(Number(value) 
 export default function CommunityFansPage() {
   const [searchParams] = useSearchParams();
   const requestedUserId = searchParams.get("userId");
+  const requestedSection = searchParams.get("section");
   const [members, setMembers] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -241,6 +243,7 @@ export default function CommunityFansPage() {
           : [normalizedMember, ...current]);
         setSelectedId(String(normalizedMember.id));
         setProfile(normalizedMember);
+        setExpandedSection(requestedSection === "badges" ? "badges" : null);
       } catch (err) {
         if (!cancelled) setError(err.message || "Profil se nepodařilo načíst.");
       } finally {
@@ -250,7 +253,7 @@ export default function CommunityFansPage() {
 
     openRequestedProfile();
     return () => { cancelled = true; };
-  }, [requestedUserId]);
+  }, [requestedUserId, requestedSection]);
 
   async function openProfile(member) {
     if (String(selectedId) === String(member.id)) { setSelectedId(null); setProfile(null); return; }
@@ -275,7 +278,7 @@ export default function CommunityFansPage() {
 
     <img className="community-fans-page-background" src={communityBackground} alt="" aria-hidden="true" />
     <div className="community-fans-ambient" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
-    <header className="community-v2-topbar"><Link to="/community" className="community-v2-back"><span>‹</span> ZPĚT NA KOMUNITU</Link></header>
+    <header className="community-v2-topbar community-fans-topbar"><Link to="/community" className="community-v2-back"><span>‹</span> ZPĚT NA KOMUNITU</Link><Link to="/community/sin-slavy" className="community-fans-hall-link"><span>Síň slávy</span><img src={hallOfFameCup} alt="" /></Link></header>
     <div className="community-fans-heading"><div className="community-v2-title">FANS</div><p>...in every universe</p><span className="community-fans-dragonfly" aria-hidden="true"><img src={dragonflyAccount} alt="" /></span></div>
     <section className="community-fans-main">
       <div className="community-fans-tools"><div className="community-fans-filters">{[["all","Všichni fanoušci"],["new","Noví členové"],["active","Naposledy aktivní"],["beta","Beta testeři"],["authors","Správci webu"]].map(([key,label]) => <button key={key} className={filter === key ? "active" : ""} onClick={() => setFilter(key)}>{label}</button>)}</div><label className="community-fans-search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Hledat uživatele…" /></label></div>
@@ -525,7 +528,9 @@ export default function CommunityFansPage() {
                                           <span className="community-fans-badge-image-fallback" aria-hidden="true">✧</span>
                                         </div>
                                         {!isSecret && <>
-                                          <p className="community-fans-badge-condition">{badge.conditions || "Podmínka získání bude doplněna."}</p>
+                                          {category.category_key !== "omylem-legendarni" && (
+                                            <p className="community-fans-badge-condition">{badge.conditions || "Podmínka získání bude doplněna."}</p>
+                                          )}
                                           <p className={`community-fans-badge-comment ${badge.description ? "" : "is-empty"}`}>{badge.description || "\u00a0"}</p>
                                           <small>{isEarned ? `Získáno ${badge.awarded_at ? new Date(badge.awarded_at).toLocaleDateString("cs-CZ") : ""}` : "Zatím nezískáno"}</small>
                                         </>}

@@ -380,6 +380,15 @@ export function recordChapterRead(bookId, chapterId) {
   );
 }
 
+/** Potvrdí skutečné dočtení kapitoly po aktivním čase a dosažení 80 % textu. */
+export function completeChapterRead(bookId, chapterId, progress) {
+  return request(
+    `${API}/books/${bookId}/chapters/${chapterId}/complete`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(progress || {}) },
+    "Nepodařilo se potvrdit dočtení kapitoly."
+  );
+}
+
 
 export function addChapter(
   bookId,

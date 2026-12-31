@@ -1061,3 +1061,14 @@ object-position: center;
   background: rgba(120, 65, 55, 0.8);
   transform: scale(1.06);
 }
+
+
+/* Benjamin Fait – tajný klíč v levém dolním rohu celé stránky.
+   Odkaz je přímým potomkem .character-page, nikoli portrétu. */
+.character-page > .timed-secret-key-placement {
+  position: absolute !important;
+  left: clamp(16px, 2vw, 30px) !important;
+  bottom: clamp(16px, 2.5vh, 28px) !important;
+  right: auto !important;
+  z-index: 120 !important;
+}

@@ -551,6 +551,15 @@ def public_submit_response(survey_id):
                     (answer_id, qid, option_id),
                 )
 
+        if user_id is not None:
+            from services.badge_awards import record_badge_event
+            record_badge_event(
+                cursor, user_id, "questionnaire_completed",
+                reference_key=f"survey-response:{response_id}",
+                subject_key=str(survey_id),
+                event_data={"survey_id": survey_id, "response_id": response_id},
+            )
+
         connection.commit()
         return jsonify({"message": "Děkujeme za odpověď!", "response_id": response_id}), 201
     except Exception:

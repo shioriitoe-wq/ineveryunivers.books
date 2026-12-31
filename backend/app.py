@@ -45,7 +45,7 @@ app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024
 # All API mutations require an authenticated user and a server-side functional
 # permission. Dedicated user-administration endpoints enforce their own
 # permission decorators in routes/admin_users.py.
-from flask import jsonify, request
+from flask import jsonify, request, g
 from database.database import get_connection
 from routes.user_auth import _current_user_id
 
@@ -81,6 +81,22 @@ def _central_section_for_path(path):
     return None
 
 
+def _request_user_roles(user_id):
+    """Return roles from the request cache, querying PostgreSQL only on a miss."""
+    if user_id is None:
+        return []
+
+    cached = getattr(g, "_ineveryunivers_role_cache", None)
+    if isinstance(cached, dict) and user_id in cached:
+        return list(cached[user_id])
+
+    connection = get_connection()
+    try:
+        return user_roles(connection.cursor(), user_id)
+    finally:
+        connection.close()
+
+
 def _central_section_denial(section_key, user_id):
     """Use the shared short-lived section snapshot instead of another SELECT."""
     section = get_section_runtime_setting(section_key)
@@ -96,13 +112,7 @@ def _central_section_denial(section_key, user_id):
 
     # Role lookup is needed only for restricted sections. The session itself
     # has already been resolved and cached in Flask g for this request.
-    roles = []
-    if user_id is not None:
-        connection = get_connection()
-        try:
-            roles = user_roles(connection.cursor(), user_id)
-        finally:
-            connection.close()
+    roles = _request_user_roles(user_id)
 
     if "owner" in roles:
         return None
@@ -120,6 +130,13 @@ def _central_section_denial(section_key, user_id):
 @app.before_request
 def enforce_central_site_availability():
     """Enforce site status, section access, and implemented feature switches."""
+    if request.path.startswith("/api/"):
+        g._request_perf_started = time.perf_counter()
+        g._db_perf_metrics = {
+            "sql_count": 0, "sql_ms": 0.0, "fetch_count": 0,
+            "fetch_ms": 0.0, "checkout_ms": 0.0, "transaction_ms": 0.0,
+        }
+
     # CORS preflight requests contain no application data. They must be answered
     # by Flask-CORS without opening PostgreSQL connections or running access
     # checks; doing so used to add several remote DB round trips before every
@@ -149,13 +166,7 @@ def enforce_central_site_availability():
         if path == "/api/auth/login":
             return None
         user_id = _current_user_id()
-        roles = []
-        if user_id is not None:
-            connection = get_connection()
-            try:
-                roles = user_roles(connection.cursor(), user_id)
-            finally:
-                connection.close()
+        roles = _request_user_roles(user_id)
         if not (set(roles) & {"owner", "admin"}):
             return jsonify({
                 "message": "Web se připravuje na slavnostní spuštění.",
@@ -194,13 +205,7 @@ def enforce_central_site_availability():
 
     if status != "active":
         user_id = _current_user_id()
-        roles = []
-        if user_id is not None:
-            connection = get_connection()
-            try:
-                roles = user_roles(connection.cursor(), user_id)
-            finally:
-                connection.close()
+        roles = _request_user_roles(user_id)
         role_set = set(roles)
         allowed = (
             (runtime["allow_admin_access"] and bool({"owner", "admin"} & role_set))
@@ -253,6 +258,7 @@ def protect_api_mutations_by_permission():
             or request.path.startswith("/api/comments")
             or request.path.startswith("/api/moderation/private-message-reports")
             or request.path.startswith("/api/community/hvezdny-sum/chat")
+            or request.path == "/api/badge-events"
             or is_public_survey_response):
 
         # Survey-specific access is checked inside routes/surveys.py.
@@ -305,6 +311,32 @@ def ensure_api_cors_headers(response):
             "Access-Control-Allow-Headers", "Content-Type, Authorization, X-Survey-Respondent"
         )
         response.headers.setdefault("Access-Control-Max-Age", "86400")
+    return response
+
+
+@app.after_request
+def log_api_performance(response):
+    """Log per-request backend, SQL, fetch, and pool timings without changing responses."""
+    if not request.path.startswith("/api/"):
+        return response
+    try:
+        total_ms = (time.perf_counter() - getattr(g, "_request_perf_started", time.perf_counter())) * 1000
+        metrics = getattr(g, "_db_perf_metrics", {}) or {}
+        sql_count = int(metrics.get("sql_count", 0))
+        sql_ms = float(metrics.get("sql_ms", 0.0))
+        fetch_ms = float(metrics.get("fetch_ms", 0.0))
+        checkout_ms = float(metrics.get("checkout_ms", 0.0))
+        transaction_ms = float(metrics.get("transaction_ms", 0.0))
+        print(
+            f"[API-PERF] {request.method} {request.path} status={response.status_code} "
+            f"total={total_ms:.1f}ms sql={sql_count}/{sql_ms:.1f}ms "
+            f"fetch={fetch_ms:.1f}ms pool={checkout_ms:.1f}ms "
+            f"commit_rollback={transaction_ms:.1f}ms",
+            flush=True,
+        )
+    except Exception:
+        # Performance logging must never break a response.
+        pass
     return response
 
 

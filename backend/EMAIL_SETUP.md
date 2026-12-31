@@ -1,17 +1,32 @@
-# Transakční e-maily
+# Transakční e-maily přes Resend
 
-Backend používá vestavěné `smtplib`; není potřeba instalovat další balíček. Doručování se aktivuje až po nastavení proměnných prostředí v Renderu (a lokálně v backend/.env):
+V Renderu nastav na backendové službě tyto proměnné prostředí:
 
 ```env
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=uzivatel
-SMTP_PASSWORD=heslo_aplikace
-SMTP_USE_TLS=true
-SMTP_USE_SSL=false
-MAIL_FROM=InEveryUnivers <noreply@example.com>
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxx
+RESEND_FROM_EMAIL=InEveryUniverse <noreply@ineveryuniverse.cz>
+SYSTEM_MESSAGES_USER_ID=ID_DEDICOVANEHO_SYSTEMOVEHO_UCTU
 ```
 
-Pro SSL na portu 465 nastav `SMTP_USE_SSL=true` a `SMTP_USE_TLS=false`. Hesla ani API klíče neposílej do chatu ani do ZIPu; vlož je přímo do Render Environment. Bez SMTP nastavení aplikace normálně funguje a e-maily se pouze přeskočí.
+`RESEND_API_KEY` je tajný klíč: nepatří do frontendu, GitHubu ani do chatu.
+`RESEND_FROM_EMAIL` musí používat ověřenou doménu `ineveryuniverse.cz`.
 
-Aktuálně se posílá uvítací e-mail po registraci, potvrzení přijetí hlášení a e-mail při převzetí / vyřešení / zamítnutí hlášení. E-maily neobsahují text soukromých zpráv. Odpovídající interní upozornění se ukládají do účtu. Ověřování e-mailu při registraci zůstává vypnuté pro vývojové prostředí.
+## Soukromé systémové zprávy
+
+Aby potvrzení a výsledky hlášení chodily také do PM, vytvoř na webu samostatný
+aktivní účet určený výhradně pro systémové zprávy (např. zobrazované jméno
+„InEveryUniverse“, uživatelské jméno `ineveryunivers-system`). Do proměnné
+`SYSTEM_MESSAGES_USER_ID` vlož jeho číselné ID z databáze. Nepoužívej ID osobního
+admin účtu. Pokud tato proměnná není nastavená nebo účet není aktivní, systém
+nebude nikoho impersonovat; zůstane funkční interní upozornění a e-mail.
+
+## Co se odesílá
+
+- po registraci uvítací e-mail;
+- po přijetí hlášení potvrzovací e-mail;
+- při převzetí, vyřešení nebo zamítnutí hlášení informační e-mail;
+- stejná potvrzení a změny stavu hlášení se ukládají také jako soukromé zprávy
+  z vyhrazeného systémového účtu, pokud je nastaven jeho ID.
+
+E-maily ani systémové PM neobsahují text nahlášené soukromé zprávy. Ověřování
+e-mailu při registraci zůstává prozatím vypnuté.

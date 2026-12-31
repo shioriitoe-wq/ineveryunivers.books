@@ -4640,3 +4640,75 @@
     min-height: 78px !important;
   }
 }
+
+
+/* Klikací plocha projektoru – tlačítko spolehlivě zachytí klik i nad průhlednými částmi videa. */
+.videos-projector-camera-hitarea {
+  position: absolute;
+  z-index: 6;
+  left: clamp(-34px, -1.5vw, -12px);
+  bottom: clamp(-18px, -1.2vh, -6px);
+  display: block;
+  width: clamp(190px, 23vw, 390px);
+  max-height: 53vh;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  line-height: 0;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.videos-projector-camera-hitarea .videos-projector-camera {
+  position: static !important;
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 53vh !important;
+  height: auto;
+  pointer-events: none !important;
+}
+@media (max-width: 950px) {
+  .videos-projector-camera-hitarea {
+    position: fixed; z-index: 41; left: max(8px, env(safe-area-inset-left)); right: auto;
+    bottom: max(8px, env(safe-area-inset-bottom)); width: clamp(100px, 16vw, 148px); max-height: 23svh;
+  }
+  .videos-projector-camera-hitarea .videos-projector-camera { max-height: 23svh !important; }
+}
+@media (max-width: 600px) {
+  .videos-projector-camera-hitarea { width: clamp(92px, 25vw, 124px); max-width: 29vw; max-height: 21svh; }
+  .videos-projector-camera-hitarea .videos-projector-camera { max-height: 21svh !important; }
+}
+
+
+/* FILMOTÉKA – oprava mobilních obalů videí.
+   Zachová široký náhled jako na desktopu; ostatní rozložení se nemění. */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .videos-cinema-page .videos-library-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .videos-cinema-page .videos-library-poster {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  .videos-cinema-page .videos-library-poster img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+}

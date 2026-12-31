@@ -3407,3 +3407,97 @@ body:has(.soundtracks-page) {
 
 .soundtracks-media-video .universe-video-player { width: 100%; max-width: 100%; }
 .soundtracks-media-video .universe-video-player__media { min-height: 0 !important; max-height: none !important; height: 100% !important; }
+
+
+/* Tajná deska pouze u skladby Not Broken – stabilní umístění pod obsahem. */
+.soundtracks-page .soundtracks-vinyl-discovery {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 116px;
+  margin: 24px auto 8px;
+  width: 100%;
+  clear: both;
+}
+.soundtracks-page .soundtracks-vinyl-symbol {
+  position: relative !important;
+  inset: auto !important;
+  display: block;
+  width: clamp(76px, 9vw, 112px);
+  height: clamp(76px, 9vw, 112px);
+  opacity: .9;
+  filter: drop-shadow(0 0 8px rgba(245, 76, 185, .35));
+  transform: none;
+}
+.soundtracks-page .soundtracks-vinyl-symbol img {
+  animation: iuVinylSpin 5.5s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.soundtracks-page .soundtracks-vinyl-symbol:hover {
+  opacity: 1;
+  filter: drop-shadow(0 0 12px rgba(255, 91, 199, .75));
+  transform: scale(1.08);
+}
+@keyframes iuVinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Playlist už neposouvá obsah stránky: seznam je statický a má vlastní scroll. */
+.soundtracks-page .soundtracks-floating-list {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: min(68vh, 680px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  animation: none !important;
+}
+.soundtracks-page .soundtracks-floating-list-track {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+.soundtracks-page .soundtracks-floating-list-group {
+  display: contents;
+}
+@media (max-width: 950px) {
+  .soundtracks-page .soundtracks-floating-list {
+    max-height: 320px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundtracks-page .soundtracks-vinyl-symbol img { animation: none !important; }
+}
+
+
+/* SOUNDTRACK – mobil na šířku: oddělení hlasitosti od časové osy.
+   Desktopové rozložení zůstává beze změny. */
+@media (max-width: 950px) and (max-height: 650px) and (orientation: landscape) and (pointer: coarse) {
+  .soundtracks-page .soundtracks-player-card {
+    padding-bottom: 88px !important;
+  }
+
+  .soundtracks-page .soundtracks-volume-control {
+    position: relative !important;
+    z-index: 1 !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 10px 0 22px !important;
+    gap: 7px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .soundtracks-page .soundtracks-volume-control input {
+    width: clamp(72px, 13vw, 120px) !important;
+    min-width: 0 !important;
+  }
+
+  .soundtracks-page .soundtracks-timeline {
+    z-index: 2 !important;
+    left: 18px !important;
+    right: 18px !important;
+    bottom: 14px !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { getVolumes } from "../services/booksService";
 import BackButton from "../components/BackButton";
 import BookAccessGate from "../components/BookAccessGate";
@@ -21,6 +22,7 @@ import threeStars from "../assets/images/Nezacalo-to/threestars.png";
 import motto from "../assets/images/Nezacalo-to/motto.png";
 import DragonflyLoader from "../components/DragonflyLoader";
 
+import SecretSymbol from "../components/SecretSymbol";
 const VOLUME_PRESENTATION = {
   1: { title: "(Ne)začalo to létem", hover: "Tady začíná problém.", image: panelLetem, className: "panel-summer" },
   2: { title: "(Ne)začalo to správně", hover: "Odvážná volba.", image: panelSpravne, className: "panel-message" },
@@ -57,6 +59,11 @@ function BooksSeriesPageContent() {
   const [loadingVolumes, setLoadingVolumes] = useState(true);
   const [volumesError, setVolumesError] = useState("");
   const [activeTouchVolumeId, setActiveTouchVolumeId] = useState(null);
+  const [secretPanelOpen, setSecretPanelOpen] = useState(false);
+  const [secretImageIndex, setSecretImageIndex] = useState(0);
+  const [secretImageScale, setSecretImageScale] = useState(1);
+  const [secretImagePosition, setSecretImagePosition] = useState({ x: 0, y: 0 });
+  const secretDragRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -77,6 +84,24 @@ function BooksSeriesPageContent() {
       });
     return () => { active = false; };
   }, []);
+
+
+  useEffect(() => {
+    if (!secretPanelOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSecretPanelOpen(false);
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        setSecretImageIndex((index) => (index + 1) % 2);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [secretPanelOpen]);
 
   return (
     <main
@@ -198,11 +223,17 @@ function BooksSeriesPageContent() {
           aria-hidden="true"
         />
 
-        <img
-          src={threeStars}
-          alt=""
-          className="series-stars"
-          aria-hidden="true"
+        <SecretSymbol
+          eggKey="volume_star"
+          image={threeStars}
+          alt="Tři skryté hvězdičky"
+          className="series-stars-secret"
+          onActivate={() => {
+            setSecretImageIndex(0);
+            setSecretImageScale(1);
+            setSecretImagePosition({ x: 0, y: 0 });
+            setSecretPanelOpen(true);
+          }}
         />
 
         <img
@@ -332,6 +363,78 @@ function BooksSeriesPageContent() {
           />
         }
       />
+
+      {secretPanelOpen && createPortal((
+        <div
+          className="series-secret-viewer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tajný příběh"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSecretPanelOpen(false);
+          }}
+        >
+          <div className="series-secret-viewer__panel">
+            <button type="button" className="series-secret-viewer__close"
+              onClick={() => setSecretPanelOpen(false)} aria-label="Zavřít tajný panel" title="Zavřít">×</button>
+            <button type="button" className="series-secret-viewer__arrow"
+              onClick={() => {
+                setSecretImageIndex((index) => (index + 1) % 2);
+                setSecretImageScale(1);
+                setSecretImagePosition({ x: 0, y: 0 });
+              }}
+              aria-label="Předchozí obrázek" title="Předchozí obrázek">‹</button>
+            <div
+              className="series-secret-viewer__image-wrap"
+              onWheel={(event) => {
+                event.preventDefault();
+                setSecretImageScale((scale) =>
+                  Math.min(3, Math.max(0.5, scale + (event.deltaY < 0 ? 0.12 : -0.12)))
+                );
+              }}
+              onPointerDown={(event) => {
+                if (secretImageScale <= 1) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                secretDragRef.current = {
+                  startX: event.clientX,
+                  startY: event.clientY,
+                  originX: secretImagePosition.x,
+                  originY: secretImagePosition.y
+                };
+              }}
+              onPointerMove={(event) => {
+                if (!secretDragRef.current) return;
+                setSecretImagePosition({
+                  x: secretDragRef.current.originX + event.clientX - secretDragRef.current.startX,
+                  y: secretDragRef.current.originY + event.clientY - secretDragRef.current.startY
+                });
+              }}
+              onPointerUp={() => { secretDragRef.current = null; }}
+              onPointerCancel={() => { secretDragRef.current = null; }}
+            >
+              <img
+                src={secretImageIndex === 0 ? "/odznaky/Interakce/137.webp" : "/odznaky/Interakce/138.webp"}
+                alt={secretImageIndex === 0 ? "Tajný obrázek 1" : "Tajný obrázek 2"}
+                className="series-secret-viewer__image"
+                draggable="false"
+                style={{
+                  transform: `translate(${secretImagePosition.x}px, ${secretImagePosition.y}px) scale(${secretImageScale})`
+                }}
+              />
+            </div>
+            <div className="series-secret-viewer__counter">
+              {secretImageIndex + 1} / 2 · kolečkem přiblížit · při přiblížení táhni obrázek myší
+            </div>
+            <button type="button" className="series-secret-viewer__arrow"
+              onClick={() => {
+                setSecretImageIndex((index) => (index + 1) % 2);
+                setSecretImageScale(1);
+                setSecretImagePosition({ x: 0, y: 0 });
+              }}
+              aria-label="Další obrázek" title="Další obrázek">›</button>
+          </div>
+        </div>
+      ), document.body)}
 
     </main>
   );

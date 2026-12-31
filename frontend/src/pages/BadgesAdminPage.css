@@ -32,3 +32,8 @@
 .badges-rule-card small{line-height:1.45;opacity:.76}
 .badges-rule-builder .badges-admin-automation-preview{margin-top:4px}
 @media(max-width:700px){.badges-rule-card{padding:11px}}
+
+.badges-admin-completion-toggle { display:flex; align-items:flex-start; gap:12px; padding:14px; margin:8px 0 4px; border:1px solid rgba(212,184,117,.32); border-radius:12px; background:rgba(212,184,117,.07); cursor:pointer; }
+.badges-admin-completion-toggle input { width:18px; height:18px; margin-top:2px; accent-color:#c8a65c; }
+.badges-admin-completion-toggle span { display:flex; flex-direction:column; gap:5px; }
+.badges-admin-completion-toggle small { color:var(--muted,#aab2c2); line-height:1.45; }

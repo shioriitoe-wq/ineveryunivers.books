@@ -26,11 +26,12 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 SUPPORTED_EVENTS = {
     "registration", "login", "private_message", "video_play", "soundtrack_play",
-    "chapter_read", "comment_created", "post_created", "reaction_received",
+    "chapter_opened", "chapter_read", "comment_created", "post_created", "reaction_received",
     "section_visit", "page_visit", "secret_found", "site_visit", "lyrics_opened",
     "soundtrack_download", "playlist_created", "video_download", "character_view",
     "poll_vote", "character_defended", "questionnaire_completed",
     "special_event_joined", "creative_challenge_joined", "theory_created",
+    "calendar_reminder_set", "profile_updated", "video_collection_created", "community_chat_message",
     "theory_confirmed", "gallery_image_click", "trailer_play", "behind_scenes_play",
 }
 
@@ -151,7 +152,10 @@ def _condition_met(cursor, user_id, condition, evaluation_cache=None):
             event_rows_cache[event_type] = rows
     filters = condition.get("filters") or {}
     matched = []
+    after_timestamp = cache.get("after_timestamp") if cache is not None else None
     for row in rows:
+        if after_timestamp is not None and row.get("created_at") <= after_timestamp:
+            continue
         payload = _event_payload(row.get("event_data"))
         if condition.get("subject_key") is not None and str(row.get("subject_key")) != str(condition["subject_key"]):
             continue
@@ -170,6 +174,21 @@ def _condition_met(cursor, user_id, condition, evaluation_cache=None):
             if value is not None:
                 values.add(str(value))
         actual = len(values)
+    elif metric == "max_distinct_subjects_per_day":
+        zone_name = (condition.get("time") or {}).get("timezone", "Europe/Prague")
+        try:
+            zone = ZoneInfo(zone_name)
+        except (ZoneInfoNotFoundError, ValueError):
+            zone = None
+        by_day = {}
+        for row, payload in matched:
+            created = row["created_at"]
+            day = created.astimezone(zone).date().isoformat() if zone else created.date().isoformat()
+            field = condition.get("distinct_field")
+            value = payload.get(field) if field else row.get("subject_key")
+            if value is not None:
+                by_day.setdefault(day, set()).add(str(value))
+        actual = max((len(values) for values in by_day.values()), default=0)
     elif metric == "distinct_days":
         zone_name = (condition.get("time") or {}).get("timezone", "Europe/Prague")
         try:
@@ -215,18 +234,26 @@ def _legacy_met(cursor, user_id, config, evaluation_cache=None):
     distinct = bool(config.get("distinct"))
     cache = evaluation_cache if isinstance(evaluation_cache, dict) else None
     counts = cache.setdefault("legacy_counts", {}) if cache is not None else None
-    cache_key = (event_type, distinct)
+    after_timestamp = cache.get("after_timestamp") if cache is not None else None
+    # The cutoff differs by badge creation date; include it in the cache key
+    # to avoid reusing a count calculated for another badge's history window.
+    cache_key = (event_type, distinct, after_timestamp)
     if counts is not None and cache_key in counts:
         actual = counts[cache_key]
     else:
         if distinct:
             cursor.execute(
                 """SELECT COUNT(DISTINCT subject_key) AS event_count FROM app_badge_events
-                   WHERE user_id=? AND event_type=? AND subject_key IS NOT NULL""",
-                (user_id, event_type),
+                   WHERE user_id=? AND event_type=? AND subject_key IS NOT NULL
+                     AND (? IS NULL OR created_at > ?)""",
+                (user_id, event_type, after_timestamp, after_timestamp),
             )
         else:
-            cursor.execute("SELECT COUNT(*) AS event_count FROM app_badge_events WHERE user_id=? AND event_type=?", (user_id, event_type))
+            cursor.execute(
+                """SELECT COUNT(*) AS event_count FROM app_badge_events
+                   WHERE user_id=? AND event_type=? AND (? IS NULL OR created_at > ?)""",
+                (user_id, event_type, after_timestamp, after_timestamp),
+            )
         row = cursor.fetchone()
         actual = int(row["event_count"] or 0)
         if counts is not None:
@@ -244,7 +271,8 @@ def record_badge_event(cursor, user_id, event_type, reference_key=None, subject_
     """Record one event and award all matching badges, idempotently when keyed."""
     if not user_id or event_type not in SUPPORTED_EVENTS:
         return []
-    payload = json.dumps(event_data or {}, ensure_ascii=False)
+    event_payload = event_data if isinstance(event_data, dict) else {}
+    payload = json.dumps(event_payload, ensure_ascii=False)
     cursor.execute(
         """INSERT INTO app_badge_events(user_id,event_type,reference_key,subject_key,event_data)
            VALUES(?,?,?,?,?::jsonb)
@@ -258,14 +286,12 @@ def record_badge_event(cursor, user_id, event_type, reference_key=None, subject_
         return []
 
     cursor.execute(
-        """SELECT id,badge_key,title,condition_config,max_awards,starts_at,ends_at,
+        """SELECT id,badge_key,title,condition_config,max_awards,starts_at,ends_at,created_at,category_id,
                   (starts_at IS NULL OR starts_at <= NOW())
                   AND (ends_at IS NULL OR ends_at >= NOW()) AS in_window
            FROM app_badges WHERE is_active=TRUE"""
     )
     badges = cursor.fetchall()
-    evaluation_cache = {"event_rows": {}, "legacy_counts": {}}
-
     # Read global award caps once instead of issuing one COUNT query per badge.
     capped_badge_ids = [badge["id"] for badge in badges if badge.get("max_awards") is not None]
     award_counts = {}
@@ -279,11 +305,24 @@ def record_badge_event(cursor, user_id, event_type, reference_key=None, subject_
         award_counts = {row["badge_id"]: int(row["award_count"] or 0) for row in cursor.fetchall()}
 
     awarded = []
+    # Reuse the same event rows across all badge rules evaluated for this event.
+    # Each badge still applies its own created_at cutoff in Python, so award
+    # history and "activity after badge creation" semantics remain unchanged.
+    shared_event_rows = {}
+    shared_legacy_counts = {}
     for badge in badges:
+        # A badge only counts activity recorded after the badge itself was created.
+        # Existing badges retain their original creation timestamp and history.
+        evaluation_cache = {
+            "event_rows": shared_event_rows,
+            "legacy_counts": shared_legacy_counts,
+            "after_timestamp": badge.get("created_at"),
+        }
         config = _config(badge.get("condition_config"))
         if not config and badge.get("badge_key") == "first_steps":
             config = {"event": "registration", "threshold": 1}
-        if not config or not _rule_met(cursor, user_id, config, evaluation_cache):
+        direct_match = bool(event_payload.get("badge_key") and str(event_payload.get("badge_key")) == str(badge.get("badge_key")))
+        if not direct_match and (not config or not _rule_met(cursor, user_id, config, evaluation_cache)):
             continue
         if not badge.get("in_window"):
             continue
@@ -299,4 +338,25 @@ def record_badge_event(cursor, user_id, event_type, reference_key=None, subject_
             cursor.execute("INSERT INTO app_badge_award_notifications(user_id,badge_id) VALUES(?,?)", (user_id, badge["id"]))
             award_counts[badge["id"]] = award_counts.get(badge["id"], 0) + 1
             awarded.append(badge["badge_key"])
+            category_id = badge.get("category_id")
+            if category_id:
+                cursor.execute("SELECT is_completed,title FROM app_badge_categories WHERE id=?", (category_id,))
+                category = cursor.fetchone()
+                if category and category.get("is_completed"):
+                    cursor.execute("SELECT id FROM app_badges WHERE category_id=? AND is_active=TRUE", (category_id,))
+                    category_badge_ids = [row["id"] for row in cursor.fetchall()]
+                    if category_badge_ids:
+                        marks = ",".join("?" for _ in category_badge_ids)
+                        cursor.execute(f"SELECT COUNT(DISTINCT badge_id) AS total FROM app_user_badges WHERE user_id=? AND badge_id IN ({marks})",
+                                       (user_id, *category_badge_ids))
+                        if int(cursor.fetchone()["total"] or 0) == len(category_badge_ids):
+                            cursor.execute("""INSERT INTO app_badge_category_completions(user_id,category_id,category_title)
+                                               VALUES(?,?,?) ON CONFLICT(user_id,category_id) DO NOTHING RETURNING id""",
+                                           (user_id, category_id, category["title"]))
+                            if cursor.fetchone():
+                                cursor.execute("""INSERT INTO app_user_notifications(user_id,notification_type,title,body,target_path,metadata)
+                                                  VALUES(?,?,?,?,?,?::jsonb)""",
+                                               (user_id, "badge_category_completed", "🏆 Dokončil jsi celou sérii odznaků!"
+                                                f"Dokončil jsi všechny achievementy úrovně {category['title']}!\n\nJsme tak hrdé! ❤️ Prošel jsi všemi výzvami a získal každý odznak této série.\n\nPatříš na nástěnku!",
+                                                "/community/sin-slavy", json.dumps({"category_id": category_id, "category_title": category["title"]}, ensure_ascii=False)))
     return awarded

@@ -4,6 +4,12 @@ import "./VesperaDocuments.css";
 
 import vesperaDocumentsBack from "../assets/images/Vespera/vespera-documents-back.webp";
 
+const BADGE_API_BASE =
+    window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? "http://localhost:5000/api"
+        : "https://ineveryunivers-books-api.onrender.com/api";
+
+
 /* =========================================================
    JEDNOTLIVÉ DOKUMENTY
 ========================================================= */
@@ -229,6 +235,10 @@ export default function VesperaDocuments() {
     const radioAudio = useRef(null);
 
     const [radioOn, setRadioOn] = useState(false);
+    const [ringFeedback, setRingFeedback] = useState("");
+    const [ringDiscoverySaved, setRingDiscoverySaved] = useState(false);
+    const [ringDiscoveryBusy, setRingDiscoveryBusy] = useState(false);
+
 
     useEffect(() => {
 
@@ -284,6 +294,47 @@ export default function VesperaDocuments() {
     /* =====================================================
        ZAVŘÍT DOKUMENT
     ===================================================== */
+
+    const handleRingClick = async () => {
+        // Prsten dál otevře svůj dokument; současně zaznamená tajný objev.
+        openDocument("ring", [documents.ring]);
+
+        if (ringDiscoverySaved || ringDiscoveryBusy) return;
+
+        const token = sessionStorage.getItem("userToken");
+        if (!token) {
+            setRingFeedback("Prsten jsi našla. Pro uložení tajného objevu se přihlas do InEveryUniverse.");
+            return;
+        }
+
+        setRingDiscoveryBusy(true);
+        try {
+            const response = await fetch(`${BADGE_API_BASE}/badge-events`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    event: "secret_found",
+                    subject_key: "vespera_ring",
+                    reference_key: "vespera_ring",
+                    event_data: { page_path: window.location.pathname },
+                }),
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(payload.message || `Uložení objevu se nezdařilo (${response.status}).`);
+            }
+            setRingDiscoverySaved(true);
+            setRingFeedback("Tajemství objeveno! Našla jsi prsten Vespery.");
+            window.dispatchEvent(new Event("iu-auth-changed"));
+        } catch (error) {
+            setRingFeedback(error.message || "Prsten se nepodařilo zaznamenat. Zkus to prosím znovu.");
+        } finally {
+            setRingDiscoveryBusy(false);
+        }
+    };
 
     const closeDocument = () => {
 
@@ -991,14 +1042,7 @@ export default function VesperaDocuments() {
                         document-hotspot
                         hotspot-ring
                     "
-                    onClick={() =>
-                        openDocument(
-                            "ring",
-                            [
-                                documents.ring,
-                            ]
-                        )
-                    }
+                    onClick={handleRingClick}
                     aria-label="Prstýnek"
                 />
 
@@ -1063,6 +1107,14 @@ export default function VesperaDocuments() {
                 />
 
             </div>
+
+
+            {ringFeedback && (
+                <div className="vespera-ring-discovery-message" role="status" aria-live="polite">
+                    <span>{ringFeedback}</span>
+                    <button type="button" onClick={() => setRingFeedback("")} aria-label="Zavřít zprávu">×</button>
+                </div>
+            )}
 
 
             {/* ZELENÁ DIODA RÁDIA */}

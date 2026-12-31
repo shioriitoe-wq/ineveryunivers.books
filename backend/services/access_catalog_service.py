@@ -187,6 +187,127 @@ def sync_character_resource(cursor, book_id, character_id):
     )
 
 
+
+def _bulk_upsert_resources(cursor, resources, batch_size=100):
+    """Upsert catalog resources in batches to avoid one network round trip per row."""
+    if not resources:
+        return {}
+
+    resource_ids = {}
+    # Keep batches comfortably below SQLite's traditional bind-parameter limit.
+    for start in range(0, len(resources), batch_size):
+        batch = resources[start:start + batch_size]
+        values_sql = ", ".join("(?, ?, ?, ?, TRUE, ?, ?, NOW(), NOW(), NOW())" for _ in batch)
+        params = []
+        for key, label, resource_type, parent_id, source_type, source_id in batch:
+            params.extend((key, label, resource_type, parent_id, source_type,
+                           str(source_id) if source_id is not None else None))
+        cursor.execute(
+            f"""INSERT INTO access_resources
+                (resource_key, label, resource_type, parent_resource_id, is_active,
+                 source_type, source_id, discovered_at, last_synced_at, updated_at)
+                VALUES {values_sql}
+                ON CONFLICT (resource_key) DO UPDATE SET
+                    label = EXCLUDED.label,
+                    resource_type = EXCLUDED.resource_type,
+                    parent_resource_id = EXCLUDED.parent_resource_id,
+                    is_active = TRUE,
+                    source_type = COALESCE(EXCLUDED.source_type, access_resources.source_type),
+                    source_id = COALESCE(EXCLUDED.source_id, access_resources.source_id),
+                    discovered_at = COALESCE(access_resources.discovered_at, NOW()),
+                    last_synced_at = NOW(), updated_at = NOW()
+                RETURNING id, resource_key""",
+            tuple(params),
+        )
+        resource_ids.update({row["resource_key"]: int(row["id"]) for row in cursor.fetchall()})
+    return resource_ids
+
+
+def sync_chapter_resources(cursor, book_id, chapter_rows):
+    """Synchronize a book's chapter catalog with batched parent and chapter upserts."""
+    if not chapter_rows:
+        return
+
+    book_resource_id = sync_book_resource(cursor, book_id)
+    if book_resource_id is None:
+        return
+
+    part_ids = list(dict.fromkeys(
+        int(row["part_id"]) for row in chapter_rows if row["part_id"] is not None
+    ))
+    part_rows = []
+    if part_ids:
+        placeholders = ", ".join("?" for _ in part_ids)
+        cursor.execute(
+            f"SELECT id, volume_id, number, title FROM parts WHERE book_id = ? AND id IN ({placeholders})",
+            (book_id, *part_ids),
+        )
+        part_rows = cursor.fetchall()
+
+    volume_ids = list(dict.fromkeys(
+        [int(row["volume_id"]) for row in chapter_rows if row["volume_id"] is not None]
+        + [int(row["volume_id"]) for row in part_rows if row["volume_id"] is not None]
+    ))
+    volume_resource_ids = {}
+    if volume_ids:
+        placeholders = ", ".join("?" for _ in volume_ids)
+        cursor.execute(
+            f"SELECT id, number, title FROM volumes WHERE book_id = ? AND id IN ({placeholders})",
+            (book_id, *volume_ids),
+        )
+        volume_rows = cursor.fetchall()
+        synced_volumes = _bulk_upsert_resources(cursor, [
+            (f"volume:{int(row['id'])}", row["title"] or f"Svazek {row['number'] or row['id']}",
+             "volume", book_resource_id, "volume", int(row["id"]))
+            for row in volume_rows
+        ])
+        volume_resource_ids = {
+            int(key.split(":", 1)[1]): resource_id
+            for key, resource_id in synced_volumes.items()
+        }
+
+    part_resource_ids = {}
+    if part_rows:
+        synced_parts = _bulk_upsert_resources(cursor, [
+            (f"part:{int(row['id'])}", row["title"] or f"Část {row['number'] or row['id']}",
+             "part", (volume_resource_ids.get(int(row["volume_id"]))
+                      if row["volume_id"] is not None else None) or book_resource_id,
+             "part", int(row["id"]))
+            for row in part_rows
+        ])
+        part_resource_ids = {
+            int(key.split(":", 1)[1]): resource_id
+            for key, resource_id in synced_parts.items()
+        }
+
+    chapter_resources = []
+    for chapter in chapter_rows:
+        chapter_id = int(chapter["id"])
+        parent_id = (part_resource_ids.get(int(chapter["part_id"]))
+                     if chapter["part_id"] is not None else None)
+        if parent_id is None and chapter["volume_id"] is not None:
+            parent_id = volume_resource_ids.get(int(chapter["volume_id"]))
+        chapter_resources.append((
+            f"chapter:{chapter_id}", chapter["title"] or f"Kapitola {chapter['number']}",
+            "chapter", parent_id or book_resource_id, "chapter", chapter_id,
+        ))
+    _bulk_upsert_resources(cursor, chapter_resources)
+
+
+def sync_character_resources(cursor, book_id, character_rows):
+    """Synchronize a book's character catalog using one batched upsert."""
+    if not character_rows:
+        return
+    book_resource_id = sync_book_resource(cursor, book_id)
+    if book_resource_id is None:
+        return
+    resources = [
+        (f"character:{int(row['id'])}", row["name"], "character",
+         book_resource_id, "character", int(row["id"]))
+        for row in character_rows
+    ]
+    _bulk_upsert_resources(cursor, resources)
+
 def deactivate_access_resource_subtree(cursor, resource_key):
     """Deactivate a deleted content resource and its catalog descendants.
 

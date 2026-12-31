@@ -355,6 +355,14 @@ def _create_resource_comment(resource_type, resource_id):
         )
         comment_id = int(cursor.fetchone()["id"])
 
+        # Badge activity is recorded only after the comment has been accepted and inserted.
+        from services.badge_awards import record_badge_event
+        record_badge_event(
+            cursor, request.user_id, "comment_created",
+            reference_key=f"comment:{comment_id}", subject_key=str(resource_id),
+            event_data={"text": body, "resource_type": resource_type, "resource_id": resource_id},
+        )
+
         if parent and int(parent["user_id"]) != int(request.user_id):
             cursor.execute(
                 "SELECT COALESCE(NULLIF(display_name, ''), username) AS display_name FROM app_users WHERE id = ?",
@@ -721,6 +729,21 @@ def toggle_comment_reaction(comment_id):
                    VALUES (?, ?, ?) ON CONFLICT DO NOTHING""",
                 (comment_id, request.user_id, emoji),
             )
+            owner_id = int(comment["user_id"]) if comment.get("user_id") is not None else None
+            if owner_id and owner_id != int(request.user_id):
+                from services.badge_awards import record_badge_event
+                record_badge_event(
+                    cursor, owner_id, "reaction_received",
+                    reference_key=f"comment-reaction:{comment_id}:{request.user_id}:{emoji}",
+                    subject_key=str(comment_id),
+                    event_data={
+                        "comment_id": comment_id,
+                        "reactor_id": request.user_id,
+                        "emoji": emoji,
+                        "resource_type": comment["resource_type"],
+                        "resource_id": comment["resource_id"],
+                    },
+                )
         connection.commit()
         return jsonify({"message": "Reakce byla odebrána." if removed else "Reakce byla přidána."})
     except Exception:

@@ -575,6 +575,117 @@ def acknowledge_badge_awards():
 
 
 
+
+
+@user_auth_bp.route("/api/auth/forgot-password", methods=["POST"])
+def forgot_password():
+    """Request a single-use password reset link without revealing account existence."""
+    data = request.get_json(silent=True) or {}
+    email = data.get("email", "")
+    if not isinstance(email, str) or not EMAIL_RE.fullmatch(email.strip()):
+        return jsonify({"message": "Zadej platnou e-mailovou adresu."}), 400
+
+    generic_message = (
+        "Pokud je e-mailová adresa u nás registrovaná, poslali jsme na ni "
+        "odkaz pro nastavení nového hesla. Zkontroluj také spam."
+    )
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT id, email FROM app_users WHERE LOWER(email)=LOWER(?) "
+            "AND account_status='active' LIMIT 1",
+            (email.strip(),),
+        )
+        user = cursor.fetchone()
+        if user:
+            raw_token = secrets.token_urlsafe(48)
+            cursor.execute(
+                "DELETE FROM app_password_reset_tokens WHERE user_id=? OR expires_at <= NOW()",
+                (user["id"],),
+            )
+            cursor.execute(
+                """INSERT INTO app_password_reset_tokens (user_id, token_hash, expires_at)
+                   VALUES (?, ?, NOW() + INTERVAL '30 minutes')""",
+                (user["id"], _token_hash(raw_token)),
+            )
+            connection.commit()
+            from services.email_service import send_email
+            reset_url = "https://ineveryuniverse.cz/account?reset=" + raw_token
+            body = (
+                "Ahoj,\n\n"
+                "přišla nám žádost o nastavení nového hesla k účtu InEveryUniverse.\n\n"
+                "Odkaz platí 30 minut a lze ho použít jen jednou:\n"
+                f"{reset_url}\n\n"
+                "Pokud jsi o změnu nežádal/a, tento e-mail ignoruj. Tvoje současné heslo zůstane beze změny.\n\n"
+                "Bára & Lucka, dvě mozkové buňky"
+            )
+            html = f"""<!doctype html><html lang="cs"><meta charset="utf-8">
+<body style="margin:0;padding:32px 16px;background:#0b1730;color:#eee8da;font-family:Arial,sans-serif">
+<table role="presentation" style="max-width:560px;margin:auto;background:#101f3b;border:1px solid #c6a568;border-radius:14px;padding:32px;width:100%">
+<tr><td style="text-align:center"><div style="font-family:Georgia,serif;color:#e0c68d;font-size:28px">✧ InEveryUniverse ✧</div>
+<h1 style="font-family:Georgia,serif;font-weight:normal;color:#f0dfbd">Nové heslo do vesmíru</h1>
+<p style="line-height:1.7">Ahoj, přišla nám žádost o nastavení nového hesla k tvému účtu.</p>
+<p style="line-height:1.7">Odkaz platí <strong>30 minut</strong> a lze ho použít jen jednou.</p>
+<p style="margin:28px 0"><a href="{reset_url}" style="display:inline-block;padding:13px 22px;border-radius:7px;background:#d7bd83;color:#101728;text-decoration:none;font-weight:bold">Nastavit nové heslo</a></p>
+<p style="font-size:12px;color:#aebbd0;line-height:1.6">Pokud jsi o změnu nežádal/a, e-mail ignoruj. Tvoje současné heslo zůstane beze změny.</p>
+<p style="color:#d8bd80">Bára &amp; Lucka, dvě mozkové buňky</p></td></tr></table></body></html>"""
+            if not send_email(user["email"], "Nastavení nového hesla – InEveryUniverse", body, html_body=html):
+                # Do not reveal whether the address exists; the token expires automatically.
+                print("[PASSWORD-RESET] Email delivery failed.", flush=True)
+        return jsonify({"message": generic_message})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+@user_auth_bp.route("/api/auth/reset-password", methods=["POST"])
+def reset_password():
+    data = request.get_json(silent=True) or {}
+    raw_token = data.get("token", "")
+    new_password = data.get("new_password", "")
+    if not isinstance(raw_token, str) or not raw_token or len(raw_token) > 256:
+        return jsonify({"message": "Odkaz pro obnovu hesla není platný nebo už vypršel."}), 400
+    if not isinstance(new_password, str) or len(new_password) < 10 or len(new_password) > 256:
+        return jsonify({"message": "Nové heslo musí mít alespoň 10 znaků a nejvýše 256 znaků."}), 400
+
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """SELECT user_id FROM app_password_reset_tokens
+               WHERE token_hash=? AND expires_at > NOW()
+               LIMIT 1 FOR UPDATE""",
+            (_token_hash(raw_token),),
+        )
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"message": "Odkaz pro obnovu hesla není platný nebo už vypršel."}), 400
+
+        user_id = row["user_id"]
+        cursor.execute(
+            "UPDATE app_users SET password_hash=?, updated_at=NOW() WHERE id=? AND account_status='active'",
+            (generate_password_hash(new_password), user_id),
+        )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            return jsonify({"message": "Účet není aktivní. Obrať se na správce webu."}), 400
+        cursor.execute("DELETE FROM app_password_reset_tokens WHERE user_id=?", (user_id,))
+        cursor.execute(
+            "UPDATE app_user_sessions SET revoked_at=NOW() WHERE user_id=? AND revoked_at IS NULL",
+            (user_id,),
+        )
+        connection.commit()
+        return jsonify({"message": "Heslo bylo změněno. Nyní se můžeš přihlásit novým heslem."})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 @user_auth_bp.route("/api/admin/email-test/welcome", methods=["POST"])
 @require_user
 def send_welcome_email_test():

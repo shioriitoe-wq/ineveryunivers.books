@@ -690,6 +690,8 @@ def save_my_community_profile():
         if clean_favorites:
             cursor.executemany("INSERT INTO app_user_favorites(user_id,item_type,item_id,sort_order) VALUES(?,?,?,?)", clean_favorites)
         _record_activity(cursor, request.user_id, "profile_updated", "Upravil/a svůj veřejný profil.")
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, request.user_id, "profile_updated", reference_key=f"profile-updated:{request.user_id}:{int(__import__('time').time())}", subject_key="profile", event_data={"action": "profile_updated"})
         connection.commit()
         return jsonify({"message": "Veřejný profil byl uložen."})
     except Exception:
@@ -843,6 +845,8 @@ def create_playlist():
         if valid_ids:
             cursor.executemany("INSERT INTO app_user_playlist_tracks(playlist_id,track_id,sort_order) VALUES(?,?,?)", [(playlist_id, tid, i) for i, tid in enumerate(valid_ids)])
         _record_activity(cursor, request.user_id, "playlist_created", f"Vytvořil/a playlist „{title.strip()}“.", playlist_id)
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, request.user_id, "playlist_created", reference_key=f"playlist:{playlist_id}", subject_key=str(playlist_id), event_data={"title": title.strip()})
         connection.commit()
         cursor.execute("SELECT * FROM app_user_playlists WHERE id=?", (playlist_id,))
         return jsonify({"playlist": _playlist_payload(cursor, cursor.fetchone(), viewer_id=request.user_id)}), 201
@@ -963,6 +967,8 @@ def create_video_collection():
             cursor.executemany("INSERT INTO app_user_video_collection_items(collection_id,video_id,sort_order) VALUES(?,?,?)",
                                [(collection_id, video_id, index) for index, video_id in enumerate(valid_ids)])
         _record_activity(cursor, request.user_id, "video_collection_created", f"Vytvořil/a filmovou sbírku „{title.strip()}“.", collection_id)
+        from services.badge_awards import record_badge_event
+        record_badge_event(cursor, request.user_id, "video_collection_created", reference_key=f"video-collection:{collection_id}", subject_key=str(collection_id), event_data={"title": title.strip()})
         connection.commit()
         cursor.execute("SELECT * FROM app_user_video_collections WHERE id=?", (collection_id,))
         return jsonify({"collection": _video_collection_payload(cursor, cursor.fetchone(), viewer_id=request.user_id)}), 201

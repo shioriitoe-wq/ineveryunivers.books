@@ -538,3 +538,39 @@
   .iu-badge-condition{flex-basis:6em;height:6em;min-height:6em;max-height:6em}
   .iu-badge-comment{flex-basis:4.5em;height:4.5em;min-height:4.5em;max-height:4.5em}
 }
+
+
+/* Hláška po objevení tajemství se zobrazuje vlevo od obálky, ne za pravým okrajem stránky. */
+.iu-secret-symbol-envelope .iu-secret-symbol-hint{top:50%;right:calc(100% + 10px);left:auto;transform:translateY(-50%);text-align:right;white-space:normal;}
+
+/* Tajný vzkaz otevřený z obálky v sekci Stížnosti a nápady. */
+.iu-secret-message-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:rgba(5,7,17,.82);backdrop-filter:blur(7px);}
+.iu-secret-message{position:relative;box-sizing:border-box;width:min(680px,100%);max-height:min(86vh,900px);overflow-y:auto;padding:54px clamp(24px,6vw,58px) 38px;border:1px solid rgba(220,184,105,.78);border-radius:16px;background:radial-gradient(ellipse at 50% 0%,rgba(121,87,125,.22),transparent 55%),linear-gradient(145deg,#211b2a,#111522 72%);box-shadow:0 0 0 5px rgba(220,184,105,.08),0 22px 90px rgba(0,0,0,.7),inset 0 0 36px rgba(220,184,105,.07);color:#f2e7d0;font:17px/1.7 'Cormorant Garamond',Georgia,serif;}
+.iu-secret-message p{margin:0 0 17px;}
+.iu-secret-message ul{margin:-7px 0 18px;padding-left:25px;}
+.iu-secret-message li{padding-left:3px;}
+.iu-secret-message-kicker{text-align:center!important;color:#e8c879;font-size:clamp(20px,4vw,27px);font-weight:600;line-height:1.25;letter-spacing:.07em;text-shadow:0 0 14px rgba(232,200,121,.25);}
+.iu-secret-message-level{text-align:center;color:#cbb98e;font-size:15px;font-style:italic;margin-top:-10px!important;margin-bottom:32px!important;}
+.iu-secret-message-stamp{position:absolute;top:17px;left:25px;padding:3px 9px;border:1px solid rgba(226,174,104,.8);color:#e6b36c;font:700 10px/1.4 Georgia,serif;letter-spacing:.16em;transform:rotate(-7deg);}
+.iu-secret-message-close{position:absolute;top:12px;right:15px;width:34px;height:34px;border:1px solid rgba(220,184,105,.45);border-radius:50%;background:rgba(255,255,255,.04);color:#f0d99f;font-size:25px;line-height:1;cursor:pointer;}
+.iu-secret-message-close:hover{background:rgba(220,184,105,.16);}
+.iu-secret-message-destruction{margin-top:24px!important;color:#f0cf83;font-weight:700;text-align:center;letter-spacing:.025em;}
+.iu-secret-message strong{color:#f0d28b;}
+.iu-secret-message em{color:#d7c49a;}
+@media(max-width:600px){.iu-secret-message-overlay{padding:12px}.iu-secret-message{max-height:90vh;padding:54px 22px 28px;font-size:16px;line-height:1.58}.iu-secret-message-level{margin-bottom:24px!important}}
+
+/* Password recovery controls */
+.iu-account-text-button{
+  justify-self:center;
+  border:0;
+  padding:7px 10px;
+  background:transparent;
+  color:#d8bd80;
+  font:inherit;
+  font-size:12px;
+  cursor:pointer;
+}
+.iu-account-text-button:hover{
+  color:#f0dfbd;
+  text-decoration:underline;
+}

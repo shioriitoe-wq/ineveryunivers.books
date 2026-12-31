@@ -346,9 +346,19 @@ def update_calendar_reminders():
             for event_id in valid_ids:
                 cursor.execute(
                     """INSERT INTO calendar_event_reminders (user_id, event_id)
-                       VALUES (?, ?) ON CONFLICT (user_id, event_id) DO NOTHING""",
+                       VALUES (?, ?) ON CONFLICT (user_id, event_id) DO NOTHING
+                       RETURNING id""",
                     (request.user_id, event_id),
                 )
+                reminder_inserted = cursor.fetchone()
+                if reminder_inserted:
+                    from services.badge_awards import record_badge_event
+                    record_badge_event(
+                        cursor, request.user_id, "calendar_reminder_set",
+                        reference_key=f"calendar-reminder:{event_id}",
+                        subject_key=str(event_id),
+                        event_data={"calendar_event_id": event_id},
+                    )
             connection.commit()
             return jsonify({
                 "message": "Připomínání je zapnuté.",

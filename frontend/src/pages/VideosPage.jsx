@@ -201,16 +201,63 @@ export default function VideosPage() {
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const projectorCameraRef = useRef(null);
   const [projectorActive, setProjectorActive] = useState(true);
+  const [cameraSecretNotice, setCameraSecretNotice] = useState("");
   const [libraryLoopCopies, setLibraryLoopCopies] = useState(2);
+  const cameraSecretRecorded = useRef(false);
+
+  const recordCameraSecret = async () => {
+    if (cameraSecretRecorded.current) return;
+    const token = sessionStorage.getItem("userToken");
+    if (!token) {
+      setCameraSecretNotice("Kamera je vypnutá. Pro zaznamenání tajného symbolu se nejprve přihlas.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/api/badge-events`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          event: "secret_found",
+          subject_key: "film_camera",
+          reference_key: "film_camera",
+          event_data: {
+            egg_key: "film_camera",
+            source: "camera_first_shutdown",
+            page_path: "/videos"
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(detail || `Server vrátil chybu ${response.status}.`);
+      }
+
+      cameraSecretRecorded.current = true;
+      window.dispatchEvent(new Event("iu-auth-changed"));
+      setCameraSecretNotice("Tajný symbol objeven! Poprvé jsi vypnula filmovou kameru.");
+    } catch (error) {
+      setCameraSecretNotice(`Kamera je vypnutá, ale objev se nepodařilo uložit. ${error.message || "Zkus to prosím znovu."}`);
+    }
+  };
 
   const toggleProjectorCamera = () => {
     const cameraVideo = projectorCameraRef.current;
     if (!cameraVideo) return;
 
     if (cameraVideo.paused) {
-      cameraVideo.play().catch(() => setProjectorActive(false));
+      setCameraSecretNotice("");
+      cameraVideo.play().catch(() => {
+        setProjectorActive(false);
+        setCameraSecretNotice("Kameru se nepodařilo znovu spustit.");
+      });
     } else {
       cameraVideo.pause();
+      if (!cameraSecretRecorded.current) void recordCameraSecret();
     }
   };
 
@@ -552,8 +599,6 @@ export default function VideosPage() {
         muted
         playsInline
         preload="auto"
-        onPlay={() => setProjectorActive(true)}
-        onPause={() => setProjectorActive(false)}
         onClick={toggleProjectorCamera}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
@@ -562,10 +607,41 @@ export default function VideosPage() {
           }
         }}
         role="button"
-        aria-label="Pozastavit nebo spustit animaci filmové kamery"
-        title="Kliknutím zastavíš nebo znovu spustíš kameru"
         tabIndex={0}
+        aria-label="Vypnout nebo znovu zapnout filmovou kameru"
+        title="Kliknutím vypneš nebo znovu zapneš kameru"
+        onPlay={() => setProjectorActive(true)}
+        onPause={() => setProjectorActive(false)}
       />
+      {cameraSecretNotice && (
+        <div
+          className="videos-camera-secret-notice"
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            zIndex: 100,
+            left: "50%",
+            bottom: "clamp(28px, 8vh, 90px)",
+            transform: "translateX(-50%)",
+            display: "flex",
+            alignItems: "center",
+            gap: "14px",
+            maxWidth: "min(90vw, 680px)",
+            padding: "13px 20px",
+            border: "1px solid rgba(232, 195, 126, .75)",
+            borderRadius: "999px",
+            background: "rgba(28, 15, 31, .94)",
+            color: "#f4dfb6",
+            boxShadow: "0 0 24px rgba(232, 177, 91, .3)",
+            fontFamily: "inherit",
+            fontSize: "14px"
+          }}
+        >
+          <span>{cameraSecretNotice}</span>
+          <button type="button" onClick={() => setCameraSecretNotice("")} aria-label="Zavřít oznámení" style={{ border: 0, background: "transparent", color: "inherit", fontSize: "20px", cursor: "pointer" }}>×</button>
+        </div>
+      )}
 
       <header className="videos-stage-header">
         <Link to="/books" className="videos-back"><span>‹</span> ZPĚT</Link>
@@ -723,6 +799,15 @@ export default function VideosPage() {
                     key={selectedVideo.id}
                     src={selectedVideo.public_url}
                     title={selectedVideo.title}
+                    onPlay={() => {
+                      const badgeToken = sessionStorage.getItem("userToken");
+                      if (!badgeToken) return;
+                      fetch(`${API_BASE}/api/badge-events`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", Authorization: `Bearer ${badgeToken}` },
+                        body: JSON.stringify({ event: "video_play", subject_key: String(selectedVideo.id), reference_key: `video-play:${selectedVideo.id}`, event_data: { video_id: selectedVideo.id } }),
+                      }).catch(() => {});
+                    }}
                   />
                 </div>
 

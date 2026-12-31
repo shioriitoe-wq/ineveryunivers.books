@@ -131,6 +131,15 @@ export default function BadgeAwardToast() {
           <span className="iu-badge-award-title">{award.title}</span>
         )}
       </button>
+      <button
+        type="button"
+        className="iu-badge-award-close"
+        onClick={() => closeAward(false)}
+        aria-label="Zavřít oznámení o získání odznaku"
+        title="Zavřít"
+      >
+        ×
+      </button>
     </div>
   );
 }

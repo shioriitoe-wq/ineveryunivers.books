@@ -476,13 +476,66 @@ def list_badges():
         connection.close()
 
 
+
+def _evaluate_completed_badge_category(cursor, category_id):
+    cursor.execute("SELECT id,title,is_completed FROM app_badge_categories WHERE id=?", (category_id,))
+    category = cursor.fetchone()
+    if not category or not category["is_completed"]:
+        return 0
+    cursor.execute("SELECT id FROM app_badges WHERE category_id=? AND is_active=TRUE", (category_id,))
+    badge_ids = [row["id"] for row in cursor.fetchall()]
+    if not badge_ids:
+        return 0
+    marks = ",".join("?" for _ in badge_ids)
+    cursor.execute(f"""SELECT ub.user_id FROM app_user_badges ub
+                       WHERE ub.badge_id IN ({marks})
+                       GROUP BY ub.user_id HAVING COUNT(DISTINCT ub.badge_id)=?""",
+                   (*badge_ids, len(badge_ids)))
+    created = 0
+    for row in cursor.fetchall():
+        user_id = row["user_id"]
+        cursor.execute("""INSERT INTO app_badge_category_completions(user_id,category_id,category_title)
+                          VALUES(?,?,?) ON CONFLICT(user_id,category_id) DO NOTHING RETURNING id""",
+                       (user_id, category_id, category["title"]))
+        if cursor.fetchone():
+            cursor.execute("""INSERT INTO app_user_notifications(user_id,notification_type,title,body,target_path,metadata)
+                              VALUES(?,?,?,?,?,?::jsonb)""",
+                           (user_id, "badge_category_completed", "🏆 Dokončil jsi celou sérii odznaků!"
+                            f"Dokončil jsi všechny achievementy úrovně {category['title']}!\n\nJsme tak hrdé! ❤️ Prošel jsi všemi výzvami a získal každý odznak této série.\n\nPatříš na nástěnku!",
+                            "/community/sin-slavy", json.dumps({"category_id": category_id, "category_title": category["title"]}, ensure_ascii=False)))
+            created += 1
+    return created
+
+
+@admin_users_bp.route("/api/hall-of-fame", methods=["GET"])
+def public_hall_of_fame():
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""SELECT c.id,u.id AS user_id,
+                                 COALESCE(NULLIF(u.display_name,''),u.username) AS display_name,
+                                 u.avatar_url,c.category_title,c.completed_at
+                          FROM app_badge_category_completions c
+                          JOIN app_users u ON u.id=c.user_id
+                          WHERE u.account_status='active'
+                          ORDER BY c.completed_at DESC,c.id DESC""")
+        entries = []
+        for row in cursor.fetchall():
+            item = dict(row)
+            item["completed_at"] = item["completed_at"].isoformat() if item.get("completed_at") else None
+            entries.append(item)
+        return jsonify({"entries": entries})
+    finally:
+        connection.close()
+
+
 @admin_users_bp.route("/api/admin/badge-categories", methods=["GET"])
 @require_permission("users.view")
 def list_badge_categories():
     connection = get_connection()
     try:
         cursor = connection.cursor()
-        cursor.execute("""SELECT c.id,c.category_key,c.title,c.description,c.sort_order,
+        cursor.execute("""SELECT c.id,c.category_key,c.title,c.description,c.sort_order,COALESCE(c.is_completed,FALSE) AS is_completed,
                                  COUNT(b.id) FILTER (WHERE b.is_active=TRUE) AS badge_count
                           FROM app_badge_categories c LEFT JOIN app_badges b ON b.category_id=c.id
                           GROUP BY c.id ORDER BY c.sort_order,c.title""")
@@ -515,7 +568,8 @@ def _badge_category_payload(data):
         sort_order = int(data.get("sort_order", 0))
     except (TypeError, ValueError):
         raise ValueError("Pořadí musí být celé číslo.")
-    return key, title, description, sort_order
+    is_completed = bool(data.get("is_completed", False))
+    return key, title, description, sort_order, is_completed
 
 
 @admin_users_bp.route("/api/admin/badge-categories", methods=["POST"])
@@ -529,8 +583,8 @@ def create_badge_category():
     connection = get_connection()
     try:
         cursor = connection.cursor()
-        cursor.execute("""INSERT INTO app_badge_categories(category_key,title,description,sort_order)
-                          VALUES(?,?,?,?) RETURNING id,category_key,title,description,sort_order""", values)
+        cursor.execute("""INSERT INTO app_badge_categories(category_key,title,description,sort_order,is_completed)
+                          VALUES(?,?,?,?,?) RETURNING id,category_key,title,description,sort_order,is_completed""", values)
         row = dict(cursor.fetchone())
         connection.commit()
         return jsonify({"category": row, "message": "Kategorie byla vytvořena."}), 201
@@ -554,11 +608,13 @@ def update_badge_category(category_id):
     connection = get_connection()
     try:
         cursor = connection.cursor()
-        cursor.execute("""UPDATE app_badge_categories SET category_key=?,title=?,description=?,sort_order=?,updated_at=NOW()
-                          WHERE id=? RETURNING id,category_key,title,description,sort_order""", (*values, category_id))
+        cursor.execute("""UPDATE app_badge_categories SET category_key=?,title=?,description=?,sort_order=?,is_completed=?,updated_at=NOW()
+                          WHERE id=? RETURNING id,category_key,title,description,sort_order,is_completed""", (*values, category_id))
         row = cursor.fetchone()
         if not row:
             return jsonify({"message": "Kategorie nebyla nalezena."}), 404
+        if bool(row.get("is_completed")):
+            _evaluate_completed_badge_category(cursor, category_id)
         connection.commit()
         return jsonify({"category": dict(row), "message": "Kategorie byla uložena."})
     except Exception as error:

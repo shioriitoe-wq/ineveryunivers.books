@@ -9,6 +9,7 @@ import nightBackground from "../assets/images/calendernight.webp";
 import calendarLogo from "../assets/images/library-logo.png";
 import commentsCalendar from "../assets/images/commentscalender.webp";
 
+import SecretSymbol from "../components/SecretSymbol";
 const THEME_STORAGE_KEY = "iu-calendar-theme";
 const API_BASE =
   import.meta.env.VITE_API_URL ||
@@ -97,10 +98,18 @@ function CalendarPage() {
   const [reminderEventIds, setReminderEventIds] = useState([]);
   const [reminderSaving, setReminderSaving] = useState(false);
   const [reminderNotice, setReminderNotice] = useState("");
+  const [showConstellationMessage, setShowConstellationMessage] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   });
+
+  useEffect(() => {
+    if (!showConstellationMessage) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") setShowConstellationMessage(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showConstellationMessage]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 30_000);
@@ -273,6 +282,7 @@ function CalendarPage() {
             <button type="button" onClick={() => changeMonth(-1)} aria-label="Předchozí měsíc">‹</button>
             <h2>{MONTHS[visibleMonth.month]} {visibleMonth.year}</h2>
             <button type="button" onClick={() => changeMonth(1)} aria-label="Následující měsíc">›</button>
+            {theme === "night" && <SecretSymbol eggKey="calendar_constellation" image="/odznaky/Interakce/souhvezdi.webp" alt="Souhvězdí Nadrženého Thea – otevřít tajnou zprávu" className="iu-secret-symbol-constellation" onActivate={() => setShowConstellationMessage(true)} />}
           </div>
 
           <div className="calendar-grid" role="grid" aria-label={`${MONTHS[visibleMonth.month]} ${visibleMonth.year}`} style={{ "--calendar-week-count": days.length / 7 }}>
@@ -315,6 +325,22 @@ function CalendarPage() {
           {!eventsLoading && eventsError && <div className="calendar-events-status is-error">{eventsError}</div>}
         </section>
       </div>
+
+      {showConstellationMessage && (
+        <div className="calendar-constellation-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setShowConstellationMessage(false);
+        }}>
+          <section className="calendar-constellation-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-constellation-title">
+            <button type="button" className="calendar-constellation-close" onClick={() => setShowConstellationMessage(false)} aria-label="Zavřít">×</button>
+            <div className="calendar-constellation-eyebrow">✦ ASTRONOMICKÝ OBJEV ✦</div>
+            <h2 id="calendar-constellation-title">Souhvězdí Nadrženého Thea</h2>
+            <p><strong>Gratulujeme, astronome!</strong></p>
+            <p>Právě se ti podařilo objevit jedno z nejvzácnějších souhvězdí známého vesmíru.</p>
+            <p>Představuje významný milník: Thea na kolenou a s pusou plnou… keců. :)</p>
+            <p className="calendar-constellation-signature">Vesmírná observatoř InEveryUniverse</p>
+          </section>
+        </div>
+      )}
 
       {selectedGroup && (
         <div className="calendar-detail-backdrop" role="presentation" onMouseDown={(event) => {

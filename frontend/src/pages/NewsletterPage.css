@@ -1602,3 +1602,23 @@ body:has(.newsletter-page) #root {
     min-height: 0 !important;
   }
 }
+
+/* Secret dragonfly sits subtly beneath the newsletter title. */
+.newsletter-page .iu-secret-symbol-newsletter-title {
+  position: relative;
+  inset: auto;
+  display: inline-block;
+  width: clamp(34px, 3vw, 46px);
+  height: clamp(34px, 3vw, 46px);
+  margin: 4px auto 0;
+  vertical-align: top;
+  opacity: .68;
+  filter: drop-shadow(0 0 5px rgba(255, 205, 150, .48));
+}
+
+.newsletter-page .iu-secret-symbol-newsletter-title:hover,
+.newsletter-page .iu-secret-symbol-newsletter-title:focus-within,
+.newsletter-page .iu-secret-symbol-newsletter-title.is-found {
+  opacity: 1;
+}
+

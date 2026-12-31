@@ -13,6 +13,7 @@ from services.access_catalog_service import (
     sync_volume_resource,
     sync_part_resource,
     sync_chapter_resource,
+    sync_chapter_resources,
     deactivate_access_resource_subtree,
 )
 
@@ -70,6 +71,55 @@ def book_exists(cursor, book_id):
     )
 
     return cursor.fetchone() is not None
+
+
+def _load_book_children_with_access(cursor, book_id, table_name, resource_type, order_by, user_id):
+    """Load a book's child rows and evaluate book + child access in one batch.
+
+    The book row is included as a LEFT JOIN anchor so an empty child collection
+    is distinguishable from a missing book. Access evaluation includes the
+    book marker and every child key in one recursive SQL round trip.
+    """
+    # table_name and order_by are internal constants supplied by the two callers.
+    cursor.execute(
+        f"""
+        SELECT child.*
+        FROM books book
+        LEFT JOIN {table_name} child ON child.book_id = book.id
+        WHERE book.id = ?
+        ORDER BY {order_by}
+        """,
+        (book_id,),
+    )
+    joined_rows = cursor.fetchall()
+
+    if not joined_rows:
+        # Preserve the existing response precedence for a stale access-catalog
+        # entry whose book row no longer exists: inaccessible => 403, otherwise 404.
+        return False, resource_is_accessible(cursor, f"book:{book_id}", user_id), []
+
+    child_rows = [row for row in joined_rows if row["id"] is not None]
+    book_key = f"book:{book_id}"
+    access_rows = [{"resource_key": book_key}, *child_rows]
+
+    annotated = annotate_resource_access_rows(
+        cursor,
+        access_rows,
+        lambda row: row.get("resource_key") or f"{resource_type}:{row['id']}",
+        user_id,
+    )
+
+    book_access = next(
+        (row for row in annotated if row.get("resource_key") == book_key),
+        None,
+    )
+    if not book_access or book_access["access_status"] != "active":
+        return True, False, []
+
+    child_access_rows = [
+        row for row in annotated if row.get("resource_key") != book_key
+    ]
+    return True, True, child_access_rows
 
 
 # =========================================================
@@ -410,39 +460,21 @@ def get_volumes(book_id):
     connection = get_connection()
     cursor = connection.cursor()
     user_id = _current_user_id()
-    if not resource_is_accessible(cursor, "book:" + str(book_id), user_id):
+
+    exists, accessible, rows = _load_book_children_with_access(
+        cursor,
+        book_id,
+        "volumes",
+        "volume",
+        "child.number IS NULL, child.number, child.id",
+        user_id,
+    )
+    if not accessible:
         connection.close()
         return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
-
-    if not book_exists(
-        cursor,
-        book_id
-    ):
-
+    if not exists:
         connection.close()
-
-        return jsonify({
-            "message": "Kniha nebyla nalezena."
-        }), 404
-
-    cursor.execute(
-        """
-        SELECT *
-        FROM volumes
-        WHERE book_id = ?
-
-        ORDER BY
-            number IS NULL,
-            number,
-            id
-        """,
-        (book_id,)
-    )
-
-    rows = cursor.fetchall()
-    rows = annotate_resource_access_rows(
-        cursor, rows, lambda row: "volume:" + str(row["id"]), user_id
-    )
+        return jsonify({"message": "Kniha nebyla nalezena."}), 404
 
     connection.close()
 
@@ -740,39 +772,21 @@ def get_parts(book_id):
     connection = get_connection()
     cursor = connection.cursor()
     user_id = _current_user_id()
-    if not resource_is_accessible(cursor, "book:" + str(book_id), user_id):
+
+    exists, accessible, rows = _load_book_children_with_access(
+        cursor,
+        book_id,
+        "parts",
+        "part",
+        "child.number IS NULL, child.number, child.id",
+        user_id,
+    )
+    if not accessible:
         connection.close()
         return jsonify({"message": "K tomuto obsahu nemáš přístup."}), 403
-
-    if not book_exists(
-        cursor,
-        book_id
-    ):
-
+    if not exists:
         connection.close()
-
-        return jsonify({
-            "message": "Kniha nebyla nalezena."
-        }), 404
-
-    cursor.execute(
-        """
-        SELECT *
-        FROM parts
-        WHERE book_id = ?
-
-        ORDER BY
-            number IS NULL,
-            number,
-            id
-        """,
-        (book_id,)
-    )
-
-    rows = cursor.fetchall()
-    rows = annotate_resource_access_rows(
-        cursor, rows, lambda row: "part:" + str(row["id"]), user_id
-    )
+        return jsonify({"message": "Kniha nebyla nalezena."}), 404
 
     connection.close()
 
@@ -1394,10 +1408,30 @@ def get_chapters(book_id):
     )
 
     rows = cursor.fetchall()
-    for row in rows:
-        sync_chapter_resource(cursor, book_id, row["id"])
+
+    # The catalog is synchronized by chapter create/update operations. Keep a
+    # lightweight repair path for legacy or partially migrated data, but do not
+    # rewrite every chapter resource on every ordinary GET request.
     if rows:
-        connection.commit()
+        cursor.execute(
+            """
+            SELECT chapter.id
+            FROM chapters chapter
+            LEFT JOIN access_resources resource
+              ON resource.resource_key = 'chapter:' || chapter.id::text
+            WHERE chapter.book_id = ?
+              AND resource.id IS NULL
+            """,
+            (book_id,),
+        )
+        missing_chapter_ids = {int(row["id"]) for row in cursor.fetchall()}
+        if missing_chapter_ids:
+            missing_rows = [
+                row for row in rows if int(row["id"]) in missing_chapter_ids
+            ]
+            sync_chapter_resources(cursor, book_id, missing_rows)
+            connection.commit()
+
     rows = annotate_resource_access_rows(
         cursor, rows, lambda row: "chapter:" + str(row["id"]), user_id
     )

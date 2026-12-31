@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import BackButton from "../components/BackButton";
 import CommentPanel from "../components/CommentPanel";
+import SecretSymbol from "../components/SecretSymbol";
 import "./vespera-page.css";
 import { getPublicBookPanelAccess } from "../services/accessService";
 
@@ -157,6 +158,7 @@ export default function VesperaPage() {
                 "--vespera-background-image": `url(${vesperaBack})`
             }}
         >
+            <SecretSymbol eggKey="dragonfly_vespera" image="/odznaky/Interakce/vespera.webp" alt="Skrytá vážka ve Vesperě" className="iu-secret-symbol-vespera" />
 
             {/* =================================================
                 SVĚTLUŠKY

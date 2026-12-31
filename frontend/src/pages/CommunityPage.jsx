@@ -136,7 +136,6 @@ function CommunityPage() {
       <div className="community-v2-texture" aria-hidden="true" />
       <header className="community-v2-topbar">
         <Link to="/" className="community-v2-back"><span>‹</span> ZPĚT NA ÚVODNÍ STRÁNKU</Link>
-
       </header>
 
       <div className="community-v2-heading-row">

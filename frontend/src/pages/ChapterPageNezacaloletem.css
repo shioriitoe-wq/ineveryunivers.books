@@ -253,7 +253,7 @@
     position: absolute;
 
     top: 23px;
-    left: 10%;
+    left: 13%;
 
     transform: translateX(-50%);
 
@@ -1286,7 +1286,7 @@
   }
   .chapter-back {
     top: 4px;
-    left: 12%;
+    left: 15%;
 }
 }
 
@@ -1356,5 +1356,221 @@
 @media (max-width: 760px) and (orientation: portrait) {
     .chapter-content .chapter-text {
         bottom: 175px !important;
+    }
+}
+
+
+/* =========================================================
+   TAJNÁ VÁNOČNÍ OZDOBA – pouze zimní kapitola č. 8
+========================================================= */
+.chapter-page .chapter-winter-ornament-secret {
+    position: absolute;
+    top: -30px;
+    right: 18px;
+    z-index: 35;
+    width: clamp(92px, 8.5vw, 132px);
+    height: clamp(112px, 10vw, 154px);
+}
+
+.chapter-page .chapter-winter-ornament-secret > button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.chapter-page .chapter-winter-ornament-secret > button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 5px rgba(110, 75, 12, .32));
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.chapter-page .chapter-winter-ornament-secret > button:hover img {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 8px rgba(255, 207, 91, .9));
+}
+
+.chapter-winter-video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 3vw, 42px);
+    box-sizing: border-box;
+    background: rgba(15, 17, 24, .76);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+}
+
+.chapter-winter-video-panel {
+    position: relative;
+    width: min(1120px, 94vw);
+    max-height: 88vh;
+    padding: clamp(10px, 1.4vw, 18px);
+    border: 1px solid rgba(226, 190, 105, .9);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(47, 39, 29, .98), rgba(15, 17, 24, .98));
+    box-shadow:
+        0 0 0 1px rgba(255, 229, 164, .22) inset,
+        0 0 18px rgba(219, 174, 76, .35),
+        0 24px 80px rgba(0, 0, 0, .62);
+}
+
+.chapter-winter-video-frame {
+    overflow: hidden;
+    border: 1px solid rgba(238, 205, 132, .78);
+    border-radius: 10px;
+    background: #080808;
+    box-shadow: 0 0 12px rgba(214, 174, 91, .2) inset;
+}
+
+.chapter-winter-video-frame video {
+    display: block;
+    width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    background: #080808;
+    accent-color: #d7ad58;
+}
+
+.chapter-winter-video-close {
+    position: absolute;
+    top: -17px;
+    right: -17px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0 0 3px;
+    border: 1px solid #f0d18a;
+    border-radius: 50%;
+    color: #f7e5b7;
+    background: radial-gradient(circle at 35% 30%, #6f5425, #21190f 72%);
+    box-shadow: 0 0 12px rgba(231, 190, 94, .55), 0 3px 12px rgba(0, 0, 0, .55);
+    font: 28px/1 Georgia, serif;
+    cursor: pointer;
+}
+
+.chapter-winter-video-close:hover {
+    color: #fff7df;
+    box-shadow: 0 0 18px rgba(255, 218, 127, .85), 0 3px 12px rgba(0, 0, 0, .55);
+}
+
+@media (max-width: 700px) {
+    .chapter-page .chapter-winter-ornament-secret {
+        top: -18px;
+        right: 8px;
+        width: 78px;
+        height: 104px;
+    }
+
+    .chapter-winter-video-overlay {
+        padding: 12px;
+    }
+
+    .chapter-winter-video-panel {
+        width: 100%;
+        padding: 8px;
+        border-radius: 12px;
+    }
+
+    .chapter-winter-video-close {
+        top: -12px;
+        right: -8px;
+        width: 34px;
+        height: 34px;
+    }
+}
+
+
+/* Tajný symbol listů – pouze podzimní kapitola 41. */
+.chapter-page .chapter-autumn-secret-leaves { position: fixed !important; top: 74px !important; left: 18px !important; right: auto !important; bottom: auto !important; z-index: 120 !important; width: 54px !important; height: 54px !important; opacity: .78; transform: rotate(-9deg); }
+.chapter-page .chapter-autumn-secret-leaves:hover { opacity: 1; transform: rotate(-4deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(238,157,83,.72)); }
+.chapter-page .chapter-autumn-secret-leaves img { width: 100%; height: 100%; object-fit: contain; }
+.chapter-autumn-secret-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 42px 76px; background: rgba(22,13,10,.48); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.chapter-autumn-secret-image-wrap { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; overflow: hidden; touch-action: none; cursor: zoom-in; user-select: none; }
+.chapter-autumn-secret-image-wrap.is-zoomed { cursor: grab; }
+.chapter-autumn-secret-image-wrap.is-zoomed:active { cursor: grabbing; }
+.chapter-autumn-secret-image-wrap img { display: block; max-width: min(86vw,1280px); max-height: 84vh; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 12px 30px rgba(0,0,0,.35)); transform-origin: center center; will-change: transform; pointer-events: none; }
+.chapter-autumn-secret-close, .chapter-autumn-secret-switch { position: absolute; display: flex; align-items: center; justify-content: center; color: #f6d79a; border: 1px solid rgba(232,190,119,.72); background: rgba(35,20,15,.78); box-shadow: 0 0 14px rgba(199,133,63,.22); cursor: pointer; font-family: inherit; }
+.chapter-autumn-secret-close { top: 18px; right: 22px; width: 42px; height: 42px; border-radius: 50%; font-size: 30px; line-height: 1; }
+.chapter-autumn-secret-switch { top: 50%; right: 20px; transform: translateY(-50%); width: 48px; height: 64px; border-radius: 24px; font-size: 38px; line-height: 1; }
+.chapter-autumn-secret-counter { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #f6d79a; font-size: 15px; letter-spacing: .12em; text-shadow: 0 1px 5px rgba(0,0,0,.8); }
+@media (max-width: 700px) { .chapter-page .chapter-autumn-secret-leaves { top: 70px !important; left: 10px !important; width: 46px !important; height: 46px !important; } .chapter-autumn-secret-overlay { padding: 54px 12px; } .chapter-autumn-secret-image-wrap img { max-width: 94vw; max-height: 78vh; } .chapter-autumn-secret-switch { right: 8px; width: 38px; height: 54px; } .chapter-autumn-secret-close { top: 10px; right: 10px; } }
+
+
+/* =========================================================
+   SPODNÍCH PĚT PANELŮ – VŽDY ODDĚLIT OD TEXTU KAPITOLY
+   Text končí nad ovládacími panely; panely zůstávají dole.
+   Mobilní pravidla níže mají nadále vlastní rozměry.
+========================================================= */
+@media (min-width: 761px) {
+    .chapter-page .chapter-content .chapter-text {
+        bottom: 155px !important;
+    }
+
+    .chapter-page .chapter-tools {
+        bottom: 8px !important;
+    }
+}
+
+
+/* =========================================================
+   PĚT SPODNÍCH PANELŮ – VYROVNÁNÍ NA STŘED MOBILU
+   Všech pět prvků se vejde do jedné řady; desktop beze změny.
+========================================================= */
+@media (max-width: 760px) {
+    .chapter-page .chapter-tools {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 0 !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: calc(100vw - 20px) !important;
+        max-width: 520px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .chapter-page .chapter-tools > button:not(.iu-comment-trigger),
+    .chapter-page .chapter-tools > .iu-comment-trigger {
+        flex: 1 1 20% !important;
+        width: 20% !important;
+        min-width: 0 !important;
+        max-width: 20% !important;
+        height: 50px !important;
+        min-height: 50px !important;
+        margin: 0 !important;
+        padding: 0 1px !important;
+        box-sizing: border-box !important;
+        white-space: nowrap !important;
+        font-size: clamp(7px, 2.15vw, 10px) !important;
+        letter-spacing: 0 !important;
+        text-align: center !important;
+    }
+
+    .chapter-page .chapter-tools > .iu-comment-trigger {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .chapter-page .chapter-tools > .iu-comment-trigger .iu-comment-trigger-count {
+        min-width: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin-left: 2px !important;
+        font-size: 9px !important;
     }
 }

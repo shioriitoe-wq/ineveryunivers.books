@@ -4,8 +4,8 @@ import "./PublicSurveysPage.css";
 import surveyBackdrop from "../assets/images/q&a.png";
 import surveyFrame from "../assets/frames/frame-q&a.png";
 import surveyFrameBack from "../assets/frames/frame-q&aback.webp";
-import libraryLogo from "../assets/images/library-logo.png";
 import VideoPlayer from "../components/VideoPlayer";
+import SecretSymbol from "../components/SecretSymbol";
 
 const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000/api"
@@ -386,14 +386,13 @@ export default function PublicSurveysPage() {
 
   return <main className="public-surveys-page" style={{ "--survey-backdrop": `url("${surveyBackdrop}")`, "--survey-frame": `url("${surveyFrame}")`, "--survey-frame-back": `url("${surveyFrameBack}")` }}>
     <div className="public-surveys-atmosphere" aria-hidden="true" />
-    <img className="public-surveys-page-logo" src={libraryLogo} alt="" aria-hidden="true" />
     <header className="public-surveys-top">
       <Link to="/community">← ZPĚT DO KOMUNITY</Link>
       <span>IN EVERY UNIVERSE · KOMUNITA</span>
     </header>
     <div className="public-surveys-layout">
       <aside className="public-surveys-sidebar">
-        <div className="public-surveys-sidebar-heading"><span>✧</span><div><h1>Dotazníky</h1></div></div>
+        <div className="public-surveys-sidebar-heading"><span>✧</span><div><h1>Dotazníky</h1></div><div className="public-surveys-heading-dragonfly"><SecretSymbol eggKey="dragonfly_surveys" image="/odznaky/Interakce/vazkadotaznik.webp" alt="Skrytá vážka v dotaznících" className="iu-secret-symbol-surveys" /></div></div>
         <label className="public-surveys-search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Hledat dotazník…"/></label>
         <label className="public-surveys-sort"><span>Řadit podle</span><select value={sort} onChange={(e) => setSort(e.target.value)}><option value="newest">Nejnovější</option><option value="alpha">Abecedně</option></select></label>
         <div className="public-surveys-categories">{CATEGORIES.map((category) => {

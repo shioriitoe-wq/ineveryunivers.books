@@ -3227,3 +3227,40 @@ text-shadow:
     -webkit-line-clamp: 4; line-clamp: 4;
   }
 }
+
+
+/* Tajné video otevřené kliknutím na mozek v seznamu fanoušků. */
+.community-brain-video-overlay {
+  position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center;
+  padding: clamp(14px, 3vw, 36px); background: rgba(8, 10, 20, .82);
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+}
+.community-brain-video-modal {
+  position: relative; width: min(920px, 94vw); max-height: 92vh; overflow-y: auto;
+  padding: clamp(22px, 3vw, 34px); border: 1px solid rgba(226, 194, 123, .82);
+  border-radius: 20px; background: radial-gradient(ellipse at 50% 0%, rgba(116, 82, 117, .35), transparent 58%), #101626;
+  box-shadow: 0 0 0 1px rgba(255, 224, 160, .12), 0 0 38px rgba(221, 176, 100, .25), 0 24px 90px rgba(0,0,0,.62);
+}
+.community-brain-video-heading { margin: 0 42px 18px 0; text-align: center; color: #f5e6c6; }
+.community-brain-video-heading span { color: #d7b76f; font-size: 10px; letter-spacing: .28em; }
+.community-brain-video-heading h2 { margin: 7px 0 0; font: 500 clamp(23px, 3vw, 34px)/1.2 Georgia, serif; }
+.community-brain-video-close {
+  position: absolute; top: 12px; right: 14px; z-index: 5; width: 38px; height: 38px;
+  border: 1px solid rgba(226,194,123,.55); border-radius: 50%; color: #f4dca8;
+  background: rgba(8,12,24,.75); font-size: 26px; line-height: 1; cursor: pointer;
+  box-shadow: 0 0 12px rgba(226,194,123,.16);
+}
+.community-brain-video-close:hover { background: rgba(226,194,123,.16); box-shadow: 0 0 16px rgba(226,194,123,.36); }
+.community-brain-video-modal .universe-video-player { max-height: 68vh; }
+@media (max-width: 640px) {
+  .community-brain-video-modal { width: 96vw; padding: 18px 12px 14px; border-radius: 14px; }
+  .community-brain-video-heading { margin-bottom: 14px; }
+}
+
+
+/* Síň slávy – vstup z horní lišty seznamu uživatelů */
+.community-fans-topbar { gap: 16px; }
+.community-fans-hall-link { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:8px 13px; border:1px solid rgba(255,255,255,.82); border-radius:22px; background:rgba(255,250,242,.30); color:#78695c; text-decoration:none; font:15px 'Cormorant Garamond',Georgia,serif; letter-spacing:.2px; box-shadow:0 2px 10px rgba(139,112,78,.06); transition:background .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.community-fans-hall-link img { width:27px; height:27px; object-fit:contain; }
+.community-fans-hall-link:hover { background:rgba(255,248,226,.58); border-color:rgba(207,170,93,.9); box-shadow:0 0 12px rgba(220,184,105,.28); }
+@media(max-width:520px) { .community-fans-hall-link { padding:7px 10px; gap:6px; font-size:13px; } .community-fans-hall-link img { width:23px; height:23px; } }

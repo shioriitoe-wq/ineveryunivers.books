@@ -1252,3 +1252,101 @@
   color: #f3e7e1 !important;
   caret-color: #d58ca5 !important;
 }
+
+
+
+/* Tajné souhvězdí sedí hned za pravou šipkou navigace měsíce. */
+.calendar-month-nav .iu-secret-symbol-constellation {
+  position: relative;
+  inset: auto;
+  z-index: 6;
+  flex: 0 0 auto;
+  width: clamp(42px, 4vw, 56px);
+  height: clamp(42px, 4vw, 56px);
+  margin: 0 0 0 2px;
+  opacity: .94;
+  transform: none;
+  pointer-events: auto;
+}
+.calendar-month-nav .iu-secret-symbol-constellation img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.calendar-month-nav .iu-secret-symbol-constellation .iu-secret-symbol-hint { display: none; }
+.calendar-month-nav .iu-secret-symbol-constellation:hover,
+.calendar-month-nav .iu-secret-symbol-constellation:focus-within,
+.calendar-month-nav .iu-secret-symbol-constellation.is-found {
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(255,215,120,.95)) drop-shadow(0 0 15px rgba(255,190,75,.7));
+}
+
+.calendar-constellation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(8, 7, 22, .76);
+  backdrop-filter: blur(7px);
+}
+.calendar-constellation-modal {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: min(82vh, 720px);
+  overflow-y: auto;
+  padding: clamp(28px, 5vw, 48px);
+  border: 1px solid rgba(226, 194, 125, .78);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(91, 67, 117, .9), rgba(20, 19, 48, .98) 68%);
+  color: #f5e9d1;
+  text-align: center;
+  box-shadow: 0 0 24px rgba(228, 190, 112, .28), 0 22px 80px rgba(0,0,0,.55), inset 0 0 24px rgba(226,194,125,.08);
+}
+.calendar-constellation-close {
+  position: absolute; top: 10px; right: 12px;
+  width: 34px; height: 34px; border: 1px solid rgba(226,194,125,.55);
+  border-radius: 50%; background: rgba(10,10,28,.35); color: #f5dfaa;
+  font: 26px/1 Georgia,serif; cursor: pointer;
+}
+.calendar-constellation-eyebrow { margin-bottom: 15px; color: #e4c47f; font: 600 11px Cinzel,serif; letter-spacing: .2em; }
+.calendar-constellation-modal h2 { margin: 0 28px 22px; color: #f0d79e; font: 600 clamp(25px,4vw,36px)/1.15 "Cormorant Garamond",Georgia,serif; text-shadow: 0 0 13px rgba(228,190,112,.35); }
+.calendar-constellation-modal p { margin: 12px 0; font: 17px/1.55 "Cormorant Garamond",Georgia,serif; }
+.calendar-constellation-modal .calendar-constellation-signature { margin-top: 24px; color: #dfc28b; font-style: italic; }
+@media (max-width: 700px) {
+  .calendar-month-nav .iu-secret-symbol-constellation { width: 34px; height: 34px; margin-left: -2px; }
+  .calendar-constellation-backdrop { padding: 14px; }
+  .calendar-constellation-modal { padding: 34px 22px 26px; }
+}
+
+
+/* Mobil: tajné souhvězdí je součástí horní navigace a zůstává jen v nočním režimu. */
+@media (max-width: 700px) {
+  .calendar-page .calendar-month-nav {
+    width: max-content;
+    max-width: 96%;
+    gap: 7px;
+  }
+
+  .calendar-page .calendar-month-nav .iu-secret-symbol-constellation {
+    display: block;
+    position: relative;
+    inset: auto;
+    z-index: 6;
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    margin: 0;
+    opacity: .94;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .calendar-page .calendar-month-nav .iu-secret-symbol-constellation button,
+  .calendar-page .calendar-month-nav .iu-secret-symbol-constellation img {
+    width: 100%;
+    height: 100%;
+  }
+}

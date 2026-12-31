@@ -10,6 +10,60 @@ from services.site_settings_service import is_feature_enabled
 private_messages_bp = Blueprint("private_messages", __name__)
 
 
+def _send_system_private_message(cursor, recipient_id, body):
+    """Store a system PM when SYSTEM_MESSAGES_USER_ID points to a dedicated account.
+
+    The configured sender must be a separate, active account reserved for
+    InEveryUniverse system messages. If it is not configured, existing in-app
+    notifications remain the fallback and no account is impersonated.
+    """
+    import os
+
+    try:
+        sender_id = int(os.getenv("SYSTEM_MESSAGES_USER_ID", "0"))
+    except (TypeError, ValueError):
+        sender_id = 0
+    if not sender_id or sender_id == recipient_id:
+        return False
+
+    cursor.execute(
+        "SELECT id FROM app_users WHERE id=? AND account_status='active'",
+        (sender_id,),
+    )
+    if not cursor.fetchone():
+        return False
+
+    low_id, high_id = sorted((sender_id, recipient_id))
+    cursor.execute(
+        "INSERT INTO app_private_conversations(user_low_id,user_high_id) "
+        "VALUES(?,?) ON CONFLICT(user_low_id,user_high_id) "
+        "DO UPDATE SET updated_at=NOW() RETURNING id",
+        (low_id, high_id),
+    )
+    conversation_id = cursor.fetchone()["id"]
+    cursor.execute(
+        "INSERT INTO app_private_conversation_state(conversation_id,user_id) "
+        "VALUES(?,?),(?,?) ON CONFLICT DO NOTHING",
+        (conversation_id, low_id, conversation_id, high_id),
+    )
+    cursor.execute(
+        "INSERT INTO app_private_messages(conversation_id,sender_id,body) "
+        "VALUES(?,?,?) RETURNING created_at",
+        (conversation_id, sender_id, body),
+    )
+    message = cursor.fetchone()
+    cursor.execute(
+        "UPDATE app_private_conversations SET last_message_at=?,updated_at=NOW() WHERE id=?",
+        (message["created_at"], conversation_id),
+    )
+    cursor.execute(
+        "UPDATE app_private_conversation_state SET archived_at=NULL "
+        "WHERE conversation_id=? AND user_id=?",
+        (conversation_id, recipient_id),
+    )
+    return True
+
+
 def _json_user(row, include_join_date=True):
     result = {
         "id": row["id"],
@@ -360,6 +414,12 @@ def report_message(message_id):
         report = cursor.fetchone()
         if report:
             create_notification(cursor, request.user_id, "report_received", "Hlášení bylo přijato", "Tvoje nahlášení soukromé zprávy jsme předali moderátorům.", "/account?tab=notifications", {"report_id": report["id"]})
+            _send_system_private_message(
+                cursor, request.user_id,
+                "Ahoj!\n\nTvoje nahlášení soukromé zprávy jsme přijali a předali moderátorům. "
+                "O průběhu a výsledku tě budeme informovat tady v soukromých zprávách.\n\n"
+                "Text nahlášené zprávy neposíláme e-mailem.\n\nTým InEveryUniverse",
+            )
             cursor.execute("SELECT email, display_name, username FROM app_users WHERE id=?", (request.user_id,))
             reporter = cursor.fetchone()
         else:
@@ -367,8 +427,8 @@ def report_message(message_id):
         connection.commit()
         if report and reporter:
             from services.email_service import send_email
-            send_email(reporter["email"], "Potvrzení přijetí hlášení – ineveryunivers.books",
-                       f"Ahoj {reporter['display_name'] or reporter['username']},\n\nTvoje nahlášení soukromé zprávy jsme přijali a předali moderátorům. O průběhu a výsledku tě budeme informovat.\n\nText soukromé zprávy není součástí tohoto e-mailu.\n\nTým ineveryunivers.books")
+            send_email(reporter["email"], "Potvrzení přijetí hlášení – InEveryUniverse",
+                       f"Ahoj {reporter['display_name'] or reporter['username']},\n\nTvoje nahlášení soukromé zprávy jsme přijali a předali moderátorům. O průběhu a výsledku tě budeme informovat v soukromých zprávách na webu.\n\nText nahlášené soukromé zprávy není součástí tohoto e-mailu.\n\nTým InEveryUniverse\nhttps://ineveryuniverse.cz")
         return jsonify({"message": "Hlášení bylo předáno moderátorům.", "report_id": report["id"] if report else None}), 201
     except Exception:
         connection.rollback()
@@ -431,14 +491,20 @@ def update_message_report(report_id):
             create_notification(cursor, report["reporter_id"], "report_resolved", "Hlášení bylo vyřešeno", "Moderace dokončila řešení tvého nahlášení.", "/account?tab=notifications", {"report_id": report_id})
         elif status == "rejected":
             create_notification(cursor, report["reporter_id"], "report_rejected", "Hlášení bylo uzavřeno", "Moderace tvoje nahlášení po posouzení zamítla.", "/account?tab=notifications", {"report_id": report_id})
+        pm_texts = {
+            "reviewing": "Ahoj!\n\nModerátor převzal tvoje nahlášení k řešení. Jakmile bude posouzené, dáme ti vědět.\n\nTým InEveryUniverse",
+            "resolved": "Ahoj!\n\nModerace dokončila řešení tvého nahlášení. Děkujeme, že pomáháš udržovat komunitu bezpečnou.\n\nTým InEveryUniverse",
+            "rejected": "Ahoj!\n\nModerace tvoje nahlášení po posouzení uzavřela jako neporušené pravidly. Děkujeme, že ses na nás obrátil/a.\n\nTým InEveryUniverse",
+        }
+        _send_system_private_message(cursor, report["reporter_id"], pm_texts[status])
         cursor.execute("SELECT email, display_name, username FROM app_users WHERE id=?", (report["reporter_id"],))
         reporter = cursor.fetchone()
         connection.commit()
         if reporter and status in ("reviewing", "resolved", "rejected"):
             from services.email_service import send_email
-            subjects = {"reviewing": "Tvoje hlášení se řeší – ineveryunivers.books", "resolved": "Tvoje hlášení bylo vyřešeno – ineveryunivers.books", "rejected": "Tvoje hlášení bylo uzavřeno – ineveryunivers.books"}
+            subjects = {"reviewing": "Tvoje hlášení se řeší – InEveryUniverse", "resolved": "Tvoje hlášení bylo vyřešeno – InEveryUniverse", "rejected": "Tvoje hlášení bylo uzavřeno – InEveryUniverse"}
             messages = {"reviewing": "Moderátor převzal tvoje nahlášení k řešení.", "resolved": "Moderace dokončila řešení tvého nahlášení.", "rejected": "Moderace tvoje nahlášení po posouzení zamítla."}
-            send_email(reporter["email"], subjects[status], f"Ahoj {reporter['display_name'] or reporter['username']},\n\n{messages[status]}\n\nPodrobnosti najdeš po přihlášení ve svém účtu na ineveryunivers.books.\n\nText soukromé zprávy není součástí tohoto e-mailu.\n\nTým ineveryunivers.books")
+            send_email(reporter["email"], subjects[status], f"Ahoj {reporter['display_name'] or reporter['username']},\n\n{messages[status]}\n\nPodrobnosti najdeš po přihlášení ve svém účtu na https://ineveryuniverse.cz. Zprávu s výsledkem jsme ti poslali také do soukromých zpráv na webu.\n\nText nahlášené soukromé zprávy není součástí tohoto e-mailu.\n\nTým InEveryUniverse")
         return jsonify({"message": "Stav hlášení byl aktualizován."})
     except Exception:
         connection.rollback()
