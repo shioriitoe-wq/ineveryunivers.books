@@ -361,7 +361,9 @@ def save_newsletter_cover_setting():
 @newsletter_articles_bp.get("/api/newsletter/articles")
 def public_newsletter_articles():
     articles = _get_articles(
-        "WHERE status = 'published' AND 'zapiski' = ANY(placements)"
+        """WHERE status = 'published'
+           AND (published_at IS NULL OR published_at <= NOW())
+           AND 'zapiski' = ANY(placements)"""
     )
     return jsonify({"articles": articles})
 

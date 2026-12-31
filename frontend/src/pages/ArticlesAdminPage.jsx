@@ -28,6 +28,14 @@ function dateLabel(value) {
   return Number.isNaN(date.getTime()) ? "Bez data" : new Intl.DateTimeFormat("cs-CZ").format(date);
 }
 
+function toLocalDateTimeInput(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
 export default function ArticlesAdminPage() {
   const [articles, setArticles] = useState([]);
   const [form, setForm] = useState(EMPTY);
@@ -102,9 +110,23 @@ export default function ArticlesAdminPage() {
   const previewCoverClass = form.cover_image ? (form.cover_class || "picnic") : (defaultCover?.cover_class || form.cover_class || "picnic");
   const previewCoverEyebrow = form.cover_eyebrow || defaultCover?.cover_eyebrow || form.category;
 
-  const visibleArticles = useMemo(() => filter === "all"
-    ? articles
-    : articles.filter((article) => article.status === filter), [articles, filter]);
+  const visibleArticles = useMemo(() => {
+    if (filter === "all") return articles;
+    if (filter === "scheduled") {
+      return articles.filter((article) =>
+        article.status === "published" &&
+        article.published_at &&
+        new Date(article.published_at).getTime() > Date.now()
+      );
+    }
+    if (filter === "published") {
+      return articles.filter((article) =>
+        article.status === "published" &&
+        (!article.published_at || new Date(article.published_at).getTime() <= Date.now())
+      );
+    }
+    return articles.filter((article) => article.status === filter);
+  }, [articles, filter]);
 
   function update(field, value) {
     setForm((current) => {
@@ -130,7 +152,7 @@ export default function ArticlesAdminPage() {
       ...article,
       tags: article.tags || [],
       placements: article.placements || ["zapiski"],
-      published_at: article.published_at ? article.published_at.slice(0, 16) : "",
+      published_at: toLocalDateTimeInput(article.published_at),
     });
     setTagInput(""); setCoverFile(null); setCoverPreview(article.cover_image || article.resolved_cover_image || ""); setCoverZoom(1); setCoverOffset({ x: 0, y: 0 }); setCoverNaturalSize(null);
     setError("");
@@ -249,7 +271,7 @@ export default function ArticlesAdminPage() {
       ...form,
       tags: (form.tags || []).map((tag) => String(tag).trim()).filter(Boolean),
       slug: form.slug || slugify(form.title),
-      published_at: form.published_at || null,
+      published_at: form.published_at ? new Date(form.published_at).toISOString() : null,
     };
     try {
       const endpoint = editingId
@@ -355,7 +377,7 @@ export default function ArticlesAdminPage() {
           <div className="articles-admin-editor-head">
             <div><span>{editingId ? `ČLÁNEK #${editingId}` : "NOVÝ OBSAH"}</span><h3>{editingId ? "Upravit článek" : "Vytvořit článek"}</h3></div>
             <select value={form.status} onChange={(e) => update("status", e.target.value)} aria-label="Stav článku">
-              <option value="draft">Koncept</option><option value="published">Publikovat</option><option value="archived">Archiv</option>
+              <option value="draft">Koncept</option><option value="published">Publikovat / naplánovat</option><option value="archived">Archiv</option>
             </select>
           </div>
 
@@ -376,6 +398,15 @@ export default function ArticlesAdminPage() {
               <input value={form.author} onChange={(e) => update("author", e.target.value)} placeholder="InEveryUniverse" />
             </label>
           </div>
+
+          {form.status === "published" && <label className="articles-admin-field">Zveřejnit dne a v čase
+            <input
+              type="datetime-local"
+              value={form.published_at || ""}
+              onChange={(e) => update("published_at", e.target.value)}
+            />
+            <small>Nech prázdné pro okamžité zveřejnění. Při nastavení budoucího času zůstane článek do té doby skrytý.</small>
+          </label>}
 
           {form.category === "Knihy" && <div className="articles-admin-book-link">
             <div className="articles-admin-fields-two">
@@ -456,14 +487,14 @@ export default function ArticlesAdminPage() {
         <aside className="articles-admin-list">
           <div className="articles-admin-list-head"><div><span>ARCHIV REDAKCE</span><h3>Články</h3></div>
             <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrovat články">
-              <option value="all">Všechny</option><option value="published">Publikované</option><option value="draft">Koncepty</option><option value="archived">Archiv</option>
+              <option value="all">Všechny</option><option value="published">Publikované</option><option value="scheduled">Naplánované</option><option value="draft">Koncepty</option><option value="archived">Archiv</option>
             </select>
           </div>
           {loading ? <p className="articles-admin-empty">Načítám články…</p> : visibleArticles.length ? visibleArticles.map((article) => (
             <article className={`articles-admin-row ${editingId === article.id ? "is-active" : ""}`} key={article.id}>
               <button type="button" className="articles-admin-row-main" onClick={() => editArticle(article)}>
-                <span className={`articles-admin-status status-${article.status}`}>{article.status === "published" ? "Publikováno" : article.status === "archived" ? "Archiv" : "Koncept"}</span>
-                <strong>{article.title}</strong><small>{article.category} · {dateLabel(article.published_at || article.created_at)}</small>
+                <span className={`articles-admin-status status-${article.status}`}>{article.status === "archived" ? "Archiv" : article.status === "draft" ? "Koncept" : article.published_at && new Date(article.published_at).getTime() > Date.now() ? "Naplánováno" : "Publikováno"}</span>
+                <strong>{article.title}</strong><small>{article.category} · {article.published_at && new Date(article.published_at).getTime() > Date.now() ? new Date(article.published_at).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" }) : dateLabel(article.published_at || article.created_at)}</small>
               </button>
               <button type="button" className="articles-admin-archive" onClick={() => archiveArticle(article)} disabled={article.status === "archived"} title="Archivovat">⌑</button>
             </article>

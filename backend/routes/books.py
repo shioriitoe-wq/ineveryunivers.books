@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request, current_app
+from datetime import datetime
 
 from database.database import get_connection
 from routes.authorization import (
@@ -1131,6 +1132,7 @@ def _chapter_payload(row):
         "title": row["title"],
         "content_html": row["content_html"],
         "status": row["status"],
+        "scheduled_at": row.get("scheduled_at"),
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -1242,6 +1244,110 @@ def _ordered_after_manual_move(ids, chapter_id, requested_number):
     return ids
 
 
+def _parse_chapter_schedule(value):
+    """Validate an ISO timestamp supplied by the editor; browser sends UTC."""
+    if value in (None, ""):
+        return None
+    if not isinstance(value, str):
+        raise ValueError("Neplatné datum zveřejnění kapitoly.")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError("Neplatné datum zveřejnění kapitoly.")
+    return value
+
+
+def _schedule_is_future(cursor, scheduled_at):
+    if not scheduled_at:
+        return False
+    cursor.execute("SELECT ?::timestamptz > NOW() AS is_future", (scheduled_at,))
+    return bool(cursor.fetchone()["is_future"])
+
+
+def _activate_due_chapters(cursor, book_id=None):
+    """Publish due scheduled chapters and assign their public sequence numbers."""
+    query = """
+        SELECT id, book_id
+        FROM chapters
+        WHERE status = 'concept'
+          AND scheduled_at IS NOT NULL
+          AND scheduled_at <= NOW()
+    """
+    params = ()
+    if book_id is not None:
+        query += " AND book_id = ?"
+        params = (book_id,)
+    query += " ORDER BY book_id, scheduled_at, id FOR UPDATE"
+    cursor.execute(query, params)
+    due = cursor.fetchall()
+    if not due:
+        return False
+
+    due_by_book = {}
+    for row in due:
+        due_by_book.setdefault(row["book_id"], []).append(row["id"])
+
+    for due_book_id, due_ids in due_by_book.items():
+        ordered_ids = _published_chapter_ids(cursor, due_book_id)
+        for chapter_id in due_ids:
+            cursor.execute(
+                """UPDATE chapters
+                   SET status = 'published', scheduled_at = NULL, updated_at = NOW()
+                   WHERE id = ? AND book_id = ? AND status = 'concept'""",
+                (chapter_id, due_book_id),
+            )
+            if cursor.rowcount:
+                ordered_ids.append(chapter_id)
+        _resequence_published_chapters(cursor, due_book_id, ordered_ids)
+    return True
+
+
+
+
+@books_bp.route("/api/books/<int:book_id>/chapters/<int:chapter_id>/complete", methods=["POST"])
+def complete_chapter_read(book_id, chapter_id):
+    """Record a reading completion only after a minimum active time and 80% progress."""
+    user_id = _current_user_id()
+    if not user_id:
+        return jsonify({"message": "Pro zaznamenání přečtení se přihlas."}), 401
+    data = request.get_json(silent=True) or {}
+    try:
+        active_seconds = max(0, min(86400, int(data.get("active_seconds", 0))))
+        scroll_percent = max(0, min(100, float(data.get("scroll_percent", 0))))
+    except (TypeError, ValueError):
+        return jsonify({"message": "Neplatné údaje o čtení."}), 400
+    if active_seconds < 20 or scroll_percent < 80:
+        return jsonify({"message": "Kapitola zatím není dočtená."}), 400
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT id, book_id, status, number FROM chapters WHERE id = ? AND book_id = ?", (chapter_id, book_id))
+        chapter = cursor.fetchone()
+        if not chapter or chapter["status"] != "published":
+            return jsonify({"message": "Kapitola nebyla nalezena."}), 404
+        book_decision = get_resource_access_decision(cursor, user_id, "book:" + str(book_id))
+        cursor.execute("SELECT EXISTS (SELECT 1 FROM access_resources WHERE resource_key = ?) AS exists", ("chapter:" + str(chapter_id),))
+        has_chapter_rule = bool(cursor.fetchone()["exists"])
+        chapter_decision = get_resource_access_decision(cursor, user_id, "chapter:" + str(chapter_id)) if has_chapter_rule else None
+        if not book_decision.get("allowed") or (chapter_decision is not None and not chapter_decision.get("allowed")):
+            return jsonify({"message": "K této kapitole nemáš přístup."}), 403
+        from services.badge_awards import record_badge_event
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        local_day = datetime.now(ZoneInfo("Europe/Prague")).date().isoformat()
+        awarded = record_badge_event(
+            cursor, user_id, "chapter_read",
+            reference_key=f"chapter-read:{chapter_id}:{local_day}",
+            subject_key=chapter_id,
+            event_data={"book_id": book_id, "chapter_id": chapter_id, "chapter_number": chapter.get("number"), "active_seconds": active_seconds, "scroll_percent": scroll_percent},
+        )
+        connection.commit()
+        return jsonify({"recorded": True, "awarded": awarded}), 200
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 @books_bp.route(
@@ -1267,6 +1373,9 @@ def get_chapters(book_id):
         return jsonify({
             "message": "Kniha nebyla nalezena."
         }), 404
+
+    if _activate_due_chapters(cursor, book_id):
+        connection.commit()
 
     cursor.execute(
         """
@@ -1389,12 +1498,10 @@ def record_chapter_read(book_id, chapter_id):
         from zoneinfo import ZoneInfo
         local_day = datetime.now(ZoneInfo("Europe/Prague")).date().isoformat()
         awarded = record_badge_event(
-            cursor,
-            user_id,
-            "chapter_read",
-            reference_key=f"chapter:{chapter_id}:{local_day}",
+            cursor, user_id, "chapter_opened",
+            reference_key=f"chapter-opened:{chapter_id}:{local_day}",
             subject_key=chapter_id,
-            event_data={"book_id": book_id, "chapter_id": chapter_id},
+            event_data={"book_id": book_id, "chapter_id": chapter_id, "chapter_number": chapter.get("number")},
         )
         connection.commit()
         return jsonify({"recorded": True, "awarded": awarded}), 200
@@ -1482,6 +1589,10 @@ def add_chapter(book_id):
 
         status = "concept"
 
+    try:
+        scheduled_at = _parse_chapter_schedule(data.get("scheduled_at"))
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
 
     connection = get_connection()
     cursor = connection.cursor()
@@ -1517,8 +1628,13 @@ def add_chapter(book_id):
         }), 400
 
 
+    is_scheduled = status == "published" and _schedule_is_future(cursor, scheduled_at)
+    stored_status = "concept" if is_scheduled else status
+    if stored_status != "published":
+        scheduled_at = scheduled_at if is_scheduled else None
+
     existing_published_ids = _published_chapter_ids(cursor, book_id)
-    if status == "published":
+    if stored_status == "published":
         number = len(existing_published_ids) + 1
     else:
         number = 0
@@ -1533,10 +1649,11 @@ def add_chapter(book_id):
                 number,
                 title,
                 content_html,
-                status
+                status,
+                scheduled_at
             )
 
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
         """,
         (
             book_id,
@@ -1545,13 +1662,14 @@ def add_chapter(book_id):
             number,
             title,
             content_html,
-            status
+            stored_status,
+            scheduled_at
         )
     )
 
     chapter_id = cursor.lastrowid
 
-    if status == "published":
+    if stored_status == "published":
         existing_published_ids.append(chapter_id)
         _resequence_published_chapters(cursor, book_id, existing_published_ids)
 
@@ -1657,6 +1775,10 @@ def update_chapter(
 
         status = "concept"
 
+    try:
+        scheduled_at = _parse_chapter_schedule(data.get("scheduled_at"))
+    except ValueError as error:
+        return jsonify({"message": str(error)}), 400
 
     connection = get_connection()
     cursor = connection.cursor()
@@ -1690,9 +1812,13 @@ def update_chapter(
         return jsonify({"message": "Kapitola nebyla nalezena."}), 404
 
     old_status = existing_chapter["status"]
+    is_scheduled = status == "published" and _schedule_is_future(cursor, scheduled_at)
+    stored_status = "concept" if is_scheduled else status
+    if not is_scheduled:
+        scheduled_at = None
     ordered_ids = _published_chapter_ids(cursor, book_id)
 
-    if status == "published":
+    if stored_status == "published":
         if old_status == "published":
             try:
                 target_number = int(requested_number or existing_chapter["number"] or 1)
@@ -1719,6 +1845,7 @@ def update_chapter(
             title = ?,
             content_html = ?,
             status = ?,
+            scheduled_at = ?::timestamptz,
             updated_at = CURRENT_TIMESTAMP
 
         WHERE
@@ -1731,7 +1858,8 @@ def update_chapter(
             number,
             title,
             content_html,
-            status,
+            stored_status,
+            scheduled_at,
             chapter_id,
             book_id
         )

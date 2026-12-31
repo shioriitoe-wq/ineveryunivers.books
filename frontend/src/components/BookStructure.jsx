@@ -26,6 +26,13 @@ import "./ChapterEditor.css";
 import "./BookStructure.css";
 
 
+function toLocalDateTimeInput(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 function BookStructure({ book }) {
   /* =====================================================
      DATA
@@ -69,6 +76,7 @@ function BookStructure({ book }) {
   const [chapterPartId, setChapterPartId] = useState("");
   const [chapterContent, setChapterContent] = useState("");
   const [chapterStatus, setChapterStatus] = useState("concept");
+  const [chapterScheduledAt, setChapterScheduledAt] = useState("");
   const [chapterListTab, setChapterListTab] = useState("published");
   const [chapterNarratorId, setChapterNarratorId] = useState("");
 
@@ -162,9 +170,14 @@ function BookStructure({ book }) {
           setChapterContent(
             refreshedChapter.content_html || ""
           );
-          setChapterStatus(
-            refreshedChapter.status || "concept"
+          const isScheduled = Boolean(
+            refreshedChapter.scheduled_at &&
+            new Date(refreshedChapter.scheduled_at).getTime() > Date.now()
           );
+          setChapterStatus(
+            refreshedChapter.status === "published" || isScheduled ? "published" : "concept"
+          );
+          setChapterScheduledAt(toLocalDateTimeInput(refreshedChapter.scheduled_at));
 
           if (Number(book.id) === 2) {
             try {
@@ -535,6 +548,7 @@ function BookStructure({ book }) {
     setChapterPartId("");
     setChapterContent("");
     setChapterStatus("concept");
+    setChapterScheduledAt("");
     setChapterListTab("concept");
     setChapterNarratorId("");
   }
@@ -583,11 +597,16 @@ function BookStructure({ book }) {
       chapter.content_html || ""
     );
 
-    setChapterStatus(
-      chapter.status || "concept"
+    const isScheduled = Boolean(
+      chapter.scheduled_at &&
+      new Date(chapter.scheduled_at).getTime() > Date.now()
     );
+    setChapterStatus(
+      chapter.status === "published" || isScheduled ? "published" : "concept"
+    );
+    setChapterScheduledAt(toLocalDateTimeInput(chapter.scheduled_at));
     setChapterListTab(
-      chapter.status === "published" ? "published" : "concept"
+      chapter.status === "published" && !isScheduled ? "published" : "concept"
     );
 
     setChapterNarratorId("");
@@ -658,6 +677,9 @@ function BookStructure({ book }) {
         content_html: chapterContent,
 
         status: chapterStatus,
+        scheduled_at: chapterScheduledAt
+          ? new Date(chapterScheduledAt).toISOString()
+          : null,
       };
 
       if (editingChapterId) {
@@ -674,7 +696,12 @@ function BookStructure({ book }) {
           );
         }
 
-        setChapterListTab(chapterStatus === "published" ? "published" : "concept");
+        setChapterListTab(
+          chapterStatus === "published" &&
+          (!chapterScheduledAt || new Date(chapterScheduledAt).getTime() <= Date.now())
+            ? "published"
+            : "concept"
+        );
         setMessage("Kapitola byla uložena.");
       } else {
         const created = await addChapter(
@@ -698,7 +725,12 @@ function BookStructure({ book }) {
           }
         }
 
-        setChapterListTab(chapterStatus === "published" ? "published" : "concept");
+        setChapterListTab(
+          chapterStatus === "published" &&
+          (!chapterScheduledAt || new Date(chapterScheduledAt).getTime() <= Date.now())
+            ? "published"
+            : "concept"
+        );
         setMessage("Kapitola byla přidána.");
       }
 
@@ -1210,9 +1242,11 @@ function BookStructure({ book }) {
                 </strong>
 
                 <small>
-                  {chapter.status === "published"
-                    ? "Zveřejněno"
-                    : "Rozpracováno"}
+                  {chapter.scheduled_at && new Date(chapter.scheduled_at).getTime() > Date.now()
+                    ? `Naplánováno · ${new Date(chapter.scheduled_at).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}`
+                    : chapter.status === "published"
+                      ? "Zveřejněno"
+                      : "Rozpracováno"}
                   {chapterLocation(chapter)
                     ? ` · ${chapterLocation(chapter)}`
                     : " · Bez přiřazení"}
@@ -1334,7 +1368,9 @@ function BookStructure({ book }) {
               <span>Zveřejnění kapitoly</span>
               <small>
                 {chapterStatus === "published"
-                  ? "Kapitola bude po uložení viditelná na webu."
+                  ? chapterScheduledAt
+                    ? "Kapitola se automaticky zveřejní v nastavený čas. Do té doby zůstane skrytá."
+                    : "Kapitola bude po uložení viditelná na webu."
                   : "Kapitola zůstane konceptem a na veřejném webu se nezobrazí."}
               </small>
             </div>
@@ -1352,6 +1388,18 @@ function BookStructure({ book }) {
               <span />
             </label>
           </div>
+
+          {chapterStatus === "published" && (
+            <label className="chapter-schedule-field">
+              <span>Naplánovat zveřejnění (nepovinné)</span>
+              <input
+                type="datetime-local"
+                value={chapterScheduledAt}
+                onChange={(event) => setChapterScheduledAt(event.target.value)}
+              />
+              <small>Nech prázdné pro okamžité zveřejnění. Budoucí datum a čas kapitolu do té doby skryje.</small>
+            </label>
+          )}
 
           {Number(book.id) === 2 && (
             <div className="chapter-location-fields">
