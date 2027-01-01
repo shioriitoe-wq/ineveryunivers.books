@@ -242,7 +242,6 @@ def register():
         create_notification(cursor, user_id, "welcome",
     "Vítej v našem multivesmíru!",
     "Oficiálně máš přístup do vesmíru plného příběhů, nápadů a lidí, kteří rozhodně tráví až podezřele mnoho času ve vlastní fantazii. Neboj, zapadneš.",
-"In Every Universe",
     "/account",
     {}
 )
