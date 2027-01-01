@@ -259,6 +259,7 @@ def protect_api_mutations_by_permission():
             or request.path.startswith("/api/moderation/private-message-reports")
             or request.path.startswith("/api/community/hvezdny-sum/chat")
             or request.path == "/api/badge-events"
+            or request.path == "/api/visitors/track"
             or is_public_survey_response):
 
         # Survey-specific access is checked inside routes/surveys.py.
