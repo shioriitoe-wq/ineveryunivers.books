@@ -49,6 +49,43 @@ def _welcome_email_html():
 </html>"""
 
 
+def _verification_email_html(verify_url):
+    return f"""<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="margin:0;padding:32px 16px;background:#0b1730;color:#e0c68d;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" style="max-width:560px;margin:auto;background:#101f3b;border:1px solid #c6a568;border-radius:14px;padding:32px;width:100%">
+<tr><td style="text-align:center"><div style="font-family:Georgia,serif;color:#e0c68d;font-size:28px">✧ InEveryUniverse ✧</div>
+<h1 style="font-family:Georgia,serif;font-weight:normal;color:#f0dfbd">Ověř svůj e-mail do vesmíru</h1>
+<p style="line-height:1.7;color:#e0c68d">Ahoj, děkujeme za registraci! Ještě potřebujeme ověřit, že tato e-mailová adresa patří opravdu tobě.</p>
+<p style="line-height:1.7;color:#e0c68d">Odkaz platí 24 hodin a lze ho použít jen jednou.</p>
+<p style="margin:28px 0"><a href="{verify_url}" style="display:inline-block;padding:13px 22px;border-radius:7px;background:#d7bd83;color:#101728;text-decoration:none;font-weight:bold">Ověřit e-mail</a></p>
+<p style="font-size:12px;color:#aebbd0;line-height:1.6">Pokud ses neregistroval/a, tento e-mail ignoruj. Účet bez ověření nebude možné používat.</p>
+<p style="color:#d8bd80">Bára &amp; Lucka, dvě mozkové buňky</p></td></tr></table></body></html>"""
+
+def _send_verification_email(email, raw_token):
+    from services.email_service import send_email
+    verify_url = "https://ineveryuniverse.cz/account?verify=" + raw_token
+    body = (
+        "Ahoj, děkujeme za registraci do InEveryUniverse.\n\n"
+        "Ověř svou e-mailovou adresu kliknutím na tento jednorázový odkaz (platnost 24 hodin):\n"
+        f"{verify_url}\n\n"
+        "Pokud ses neregistroval/a, tento e-mail ignoruj.\n\n"
+        "Bára & Lucka, dvě mozkové buňky"
+    )
+    return send_email(email, "Ověření e-mailu – InEveryUniverse", body, html_body=_verification_email_html(verify_url))
+
+
+def _send_welcome_email(email):
+    from services.email_service import send_email
+    body = (
+        "Ahoj milá buňko,\n\n"
+        "vítej v našem malém vesmíru!\n\n"
+        "Tvůj e-mail je ověřený a účet je připravený. Můžeš se přihlásit a začít objevovat!\n\n"
+        "Už jsi v tom s námi, gratulujeme!\n\n"
+        "Bára & Lucka, dvě mozkové buňky\n\nhttps://ineveryuniverse.cz"
+    )
+    return send_email(email, "Vítej v InEveryUniverse!", body, html_body=_welcome_email_html())
+
+
 def _token_hash(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
@@ -72,6 +109,7 @@ def _public_user(row):
         "display_name": row["display_name"] or "",
         "avatar_url": row["avatar_url"] or "",
         "account_status": row["account_status"],
+        "email_verified_at": row["email_verified_at"].isoformat() if row.get("email_verified_at") else None,
         "roles": row.get("roles", []),
         "created_at": row["created_at"].isoformat() if row.get("created_at") else None,
     }
@@ -81,7 +119,7 @@ def _load_user(cursor, user_id):
     cursor.execute(
         """
         SELECT u.id, u.email, u.username, u.display_name, u.avatar_url,
-               u.account_status, u.created_at,
+               u.account_status, u.email_verified_at, u.created_at,
                COALESCE(array_agg(DISTINCT r.role_key) FILTER (WHERE r.role_key IS NOT NULL), ARRAY[]::text[]) AS roles
         FROM app_users u
         LEFT JOIN app_user_roles ur ON ur.user_id = u.id
@@ -222,11 +260,8 @@ def register():
     try:
         cursor = connection.cursor()
         cursor.execute(
-            """
-            INSERT INTO app_users (email, username, display_name, password_hash, account_status)
-            VALUES (?, ?, ?, ?, 'active')
-            RETURNING id
-            """,
+            """INSERT INTO app_users (email, username, display_name, password_hash, account_status, email_verified_at)
+               VALUES (?, ?, ?, ?, 'active', NULL) RETURNING id""",
             (email, username, display_name or username, generate_password_hash(password)),
         )
         user_id = cursor.fetchone()["id"]
@@ -236,36 +271,26 @@ def register():
         )
         from services.badge_awards import record_badge_event
         record_badge_event(cursor, user_id, "registration", reference_key="account-created")
-        token = _issue_session(cursor, user_id)
-        # Import locally: notifications depends on require_user from this module.
         from routes.notifications import create_notification
-        create_notification(cursor, user_id, "welcome",
-    "Vítej v našem multivesmíru!",
-    "Oficiálně máš přístup do vesmíru plného příběhů, nápadů a lidí, kteří rozhodně tráví až podezřele mnoho času ve vlastní fantazii. Neboj, zapadneš.",
-"In Every Universe",
-    "/account",
-    {}
-)
-
-        connection.commit()
-        user = _load_user(cursor, user_id)
-        from services.email_service import send_email
-        send_email(
-            email,
-            "Vítej v InEveryUniverse!",
-            "Ahoj milá buňko,\n\n"
-            "vítej v našem malém vesmíru!\n\n"
-            "Tvůj účet byl úspěšně vytvořen, takže se můžeš přihlásit a začít objevovat! "
-            "Některá zákoutí webu jsou koneckonců přístupná pouze přihlášeným.\n\n"
-            "Už jsi v tom s námi, gratulujeme!\n\n"
-            "Bára & Lucka, dvě mozkové buňky\n\n"
-            "https://ineveryuniverse.cz",
-            html_body=_welcome_email_html(),
+        create_notification(cursor, user_id, "welcome", "Vítej v našem multivesmíru!",
+            "Děkujeme za registraci. Ověř svou e-mailovou adresu a potom se můžeš přihlásit.",
+            "/account", {})
+        raw_token = secrets.token_urlsafe(48)
+        cursor.execute("DELETE FROM app_email_verification_tokens WHERE user_id=? OR expires_at <= NOW()", (user_id,))
+        cursor.execute(
+            "INSERT INTO app_email_verification_tokens (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL '24 hours')",
+            (user_id, _token_hash(raw_token)),
         )
-        return jsonify({"user": _public_user(user), "token": token, "expires_in_days": SESSION_DAYS}), 201
+        connection.commit()
+        email_sent = _send_verification_email(email, raw_token)
+        return jsonify({
+            "verification_required": True,
+            "email_sent": bool(email_sent),
+            "message": ("Účet je vytvořený. Poslali jsme ti ověřovací e-mail. Zkontroluj také spam." if email_sent
+                        else "Účet je vytvořený, ale ověřovací e-mail se nepodařilo odeslat. Požádej o jeho opětovné zaslání.")
+        }), 201
     except Exception as error:
         connection.rollback()
-        # PostgreSQL unique violation: do not expose SQL or account existence details.
         if getattr(error, "pgcode", None) == "23505":
             return jsonify({"message": "Tento e-mail nebo uživatelské jméno už někdo používá."}), 409
         raise
@@ -285,12 +310,14 @@ def login():
     try:
         cursor = connection.cursor()
         cursor.execute(
-            "SELECT id, password_hash, account_status FROM app_users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
+            "SELECT id, password_hash, account_status, email_verified_at FROM app_users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1",
             (identifier.strip(), identifier.strip()),
         )
         row = cursor.fetchone()
         if not row or not check_password_hash(row["password_hash"], password):
             return jsonify({"message": "Neplatné přihlašovací údaje."}), 401
+        if not row["email_verified_at"]:
+            return jsonify({"message": "Nejdřív ověř svou e-mailovou adresu. Zkontroluj doručenou poštu nebo si vyžádej nový ověřovací e-mail.", "email_verification_required": True}), 403
         if row["account_status"] != "active":
             return jsonify({"message": "Tento účet není aktivní. Pokud potřebuješ pomoc, kontaktuj správce webu."}), 403
 
@@ -336,7 +363,7 @@ def me():
                 RETURNING s.token_hash
             )
             SELECT u.id, u.email, u.username, u.display_name, u.avatar_url,
-                   u.account_status, u.created_at,
+                   u.account_status, u.email_verified_at, u.created_at,
                    COALESCE(
                        array_agg(DISTINCT r.role_key)
                            FILTER (WHERE r.role_key IS NOT NULL),
@@ -577,6 +604,69 @@ def acknowledge_badge_awards():
 
 
 
+@user_auth_bp.route("/api/auth/verify-email", methods=["POST"])
+def verify_email():
+    data = request.get_json(silent=True) or {}
+    raw_token = data.get("token", "")
+    if not isinstance(raw_token, str) or not raw_token or len(raw_token) > 256:
+        return jsonify({"message": "Ověřovací odkaz není platný nebo už vypršel."}), 400
+
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            """SELECT t.user_id, u.email, u.email_verified_at
+               FROM app_email_verification_tokens t
+               JOIN app_users u ON u.id=t.user_id
+               WHERE t.token_hash=? AND t.expires_at > NOW()
+               LIMIT 1 FOR UPDATE OF t""",
+            (_token_hash(raw_token),),
+        )
+        row = cursor.fetchone()
+        if not row:
+            return jsonify({"message": "Ověřovací odkaz není platný nebo už vypršel. Požádej o nový."}), 400
+        cursor.execute("UPDATE app_users SET email_verified_at=COALESCE(email_verified_at, NOW()), updated_at=NOW() WHERE id=?", (row["user_id"],))
+        cursor.execute("DELETE FROM app_email_verification_tokens WHERE user_id=?", (row["user_id"],))
+        connection.commit()
+        if not row["email_verified_at"]:
+            _send_welcome_email(row["email"])
+        return jsonify({"message": "E-mailová adresa byla úspěšně ověřena. Nyní se můžeš přihlásit."})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+@user_auth_bp.route("/api/auth/resend-verification", methods=["POST"])
+def resend_verification():
+    data = request.get_json(silent=True) or {}
+    email = data.get("email", "")
+    if not isinstance(email, str) or not EMAIL_RE.fullmatch(email.strip()):
+        return jsonify({"message": "Zadej platnou e-mailovou adresu."}), 400
+    generic_message = "Pokud účet existuje a jeho e-mail ještě není ověřený, pošleme nový ověřovací odkaz. Zkontroluj také spam."
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT id, email, email_verified_at FROM app_users WHERE LOWER(email)=LOWER(?) AND account_status='active' LIMIT 1", (email.strip(),))
+        user = cursor.fetchone()
+        if user and not user["email_verified_at"]:
+            cursor.execute("SELECT 1 FROM app_email_verification_tokens WHERE user_id=? AND created_at > NOW() - INTERVAL '60 seconds' LIMIT 1", (user["id"],))
+            recently_sent = bool(cursor.fetchone())
+            if not recently_sent:
+                raw_token = secrets.token_urlsafe(48)
+                cursor.execute("DELETE FROM app_email_verification_tokens WHERE user_id=? OR expires_at <= NOW()", (user["id"],))
+                cursor.execute("INSERT INTO app_email_verification_tokens (user_id, token_hash, expires_at) VALUES (?, ?, NOW() + INTERVAL '24 hours')", (user["id"], _token_hash(raw_token)))
+                connection.commit()
+                _send_verification_email(user["email"], raw_token)
+        return jsonify({"message": generic_message})
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 @user_auth_bp.route("/api/auth/forgot-password", methods=["POST"])
 def forgot_password():
     """Request a single-use password reset link without revealing account existence."""
@@ -625,8 +715,8 @@ def forgot_password():
 <table role="presentation" style="max-width:560px;margin:auto;background:#101f3b;border:1px solid #c6a568;border-radius:14px;padding:32px;width:100%">
 <tr><td style="text-align:center"><div style="font-family:Georgia,serif;color:#e0c68d;font-size:28px">✧ InEveryUniverse ✧</div>
 <h1 style="font-family:Georgia,serif;font-weight:normal;color:#f0dfbd">Nové heslo do vesmíru</h1>
-<p style="line-height:1.7;color:#e0c68d">Ahoj, přišla nám žádost o nastavení nového hesla k tvému účtu.</p>
-<p style="line-height:1.7;color:#e0c68d">Odkaz platí <strong style="color:#f0dfbd">30 minut</strong> a lze ho použít jen jednou.</p>
+<p style="line-height:1.7">Ahoj, přišla nám žádost o nastavení nového hesla k tvému účtu.</p>
+<p style="line-height:1.7">Odkaz platí <strong>30 minut</strong> a lze ho použít jen jednou.</p>
 <p style="margin:28px 0"><a href="{reset_url}" style="display:inline-block;padding:13px 22px;border-radius:7px;background:#d7bd83;color:#101728;text-decoration:none;font-weight:bold">Nastavit nové heslo</a></p>
 <p style="font-size:12px;color:#aebbd0;line-height:1.6">Pokud jsi o změnu nežádal/a, e-mail ignoruj. Tvoje současné heslo zůstane beze změny.</p>
 <p style="color:#d8bd80">Bára &amp; Lucka, dvě mozkové buňky</p></td></tr></table></body></html>"""

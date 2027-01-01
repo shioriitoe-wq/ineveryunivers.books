@@ -81,22 +81,6 @@ def _central_section_for_path(path):
     return None
 
 
-def _request_user_roles(user_id):
-    """Return roles from the request cache, querying PostgreSQL only on a miss."""
-    if user_id is None:
-        return []
-
-    cached = getattr(g, "_ineveryunivers_role_cache", None)
-    if isinstance(cached, dict) and user_id in cached:
-        return list(cached[user_id])
-
-    connection = get_connection()
-    try:
-        return user_roles(connection.cursor(), user_id)
-    finally:
-        connection.close()
-
-
 def _central_section_denial(section_key, user_id):
     """Use the shared short-lived section snapshot instead of another SELECT."""
     section = get_section_runtime_setting(section_key)
@@ -112,7 +96,13 @@ def _central_section_denial(section_key, user_id):
 
     # Role lookup is needed only for restricted sections. The session itself
     # has already been resolved and cached in Flask g for this request.
-    roles = _request_user_roles(user_id)
+    roles = []
+    if user_id is not None:
+        connection = get_connection()
+        try:
+            roles = user_roles(connection.cursor(), user_id)
+        finally:
+            connection.close()
 
     if "owner" in roles:
         return None
@@ -158,22 +148,6 @@ def enforce_central_site_availability():
 
     path = request.path
 
-    # During the pre-launch countdown only the owner/admin control plane is
-    # available. Login and session validation remain possible so an operator
-    # can enter the admin area; every other API request is denied server-side.
-    prelaunch_runtime = get_runtime_site_settings()
-    if prelaunch_runtime.get("prelaunch_active"):
-        if path == "/api/auth/login":
-            return None
-        user_id = _current_user_id()
-        roles = _request_user_roles(user_id)
-        if not (set(roles) & {"owner", "admin"}):
-            return jsonify({
-                "message": "Web se připravuje na slavnostní spuštění.",
-                "site_status": "prelaunch",
-                "countdown_enabled": True,
-            }), 423
-
     # Feature flags are enforced on the corresponding server routes, not only
     # represented by frontend switches.
     if path == "/api/auth/register":
@@ -205,7 +179,13 @@ def enforce_central_site_availability():
 
     if status != "active":
         user_id = _current_user_id()
-        roles = _request_user_roles(user_id)
+        roles = []
+        if user_id is not None:
+            connection = get_connection()
+            try:
+                roles = user_roles(connection.cursor(), user_id)
+            finally:
+                connection.close()
         role_set = set(roles)
         allowed = (
             (runtime["allow_admin_access"] and bool({"owner", "admin"} & role_set))
@@ -259,7 +239,6 @@ def protect_api_mutations_by_permission():
             or request.path.startswith("/api/moderation/private-message-reports")
             or request.path.startswith("/api/community/hvezdny-sum/chat")
             or request.path == "/api/badge-events"
-            or request.path == "/api/visitors/track"
             or is_public_survey_response):
 
         # Survey-specific access is checked inside routes/surveys.py.
