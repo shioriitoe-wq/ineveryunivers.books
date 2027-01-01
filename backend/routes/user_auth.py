@@ -242,6 +242,7 @@ def register():
         create_notification(cursor, user_id, "welcome",
     "Vítej v našem multivesmíru!",
     "Oficiálně máš přístup do vesmíru plného příběhů, nápadů a lidí, kteří rozhodně tráví až podezřele mnoho času ve vlastní fantazii. Neboj, zapadneš.",
+"In Every Universe",
     "/account",
     {}
 )
@@ -624,8 +625,8 @@ def forgot_password():
 <table role="presentation" style="max-width:560px;margin:auto;background:#101f3b;border:1px solid #c6a568;border-radius:14px;padding:32px;width:100%">
 <tr><td style="text-align:center"><div style="font-family:Georgia,serif;color:#e0c68d;font-size:28px">✧ InEveryUniverse ✧</div>
 <h1 style="font-family:Georgia,serif;font-weight:normal;color:#f0dfbd">Nové heslo do vesmíru</h1>
-<p style="line-height:1.7">Ahoj, přišla nám žádost o nastavení nového hesla k tvému účtu.</p>
-<p style="line-height:1.7">Odkaz platí <strong>30 minut</strong> a lze ho použít jen jednou.</p>
+<p style="line-height:1.7;color:#e0c68d">Ahoj, přišla nám žádost o nastavení nového hesla k tvému účtu.</p>
+<p style="line-height:1.7;color:#e0c68d">Odkaz platí <strong style="color:#f0dfbd">30 minut</strong> a lze ho použít jen jednou.</p>
 <p style="margin:28px 0"><a href="{reset_url}" style="display:inline-block;padding:13px 22px;border-radius:7px;background:#d7bd83;color:#101728;text-decoration:none;font-weight:bold">Nastavit nové heslo</a></p>
 <p style="font-size:12px;color:#aebbd0;line-height:1.6">Pokud jsi o změnu nežádal/a, e-mail ignoruj. Tvoje současné heslo zůstane beze změny.</p>
 <p style="color:#d8bd80">Bára &amp; Lucka, dvě mozkové buňky</p></td></tr></table></body></html>"""
