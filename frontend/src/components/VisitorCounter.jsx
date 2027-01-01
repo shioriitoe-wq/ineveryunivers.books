@@ -86,11 +86,16 @@ function VisitorCounter() {
         return () => { cancelled = true; };
     }, []);
 
-    if (total === null) return null;
-
     return (
-        <div className="visitor-counter" aria-label={`${total.toLocaleString("cs-CZ")} letících vážek`}>
-            <span className="visitor-counter__number">{total.toLocaleString("cs-CZ")}</span>
+        <div
+            className="visitor-counter"
+            aria-label={total === null
+                ? "Počet letících vážek se načítá"
+                : `${total.toLocaleString("cs-CZ")} letících vážek`}
+        >
+            <span className="visitor-counter__number">
+                {total === null ? "—" : total.toLocaleString("cs-CZ")}
+            </span>
             <span className="visitor-counter__label">letících vážek</span>
             <DragonflyMark />
         </div>
