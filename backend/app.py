@@ -46,6 +46,7 @@ app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024
 # permission. Dedicated user-administration endpoints enforce their own
 # permission decorators in routes/admin_users.py.
 from flask import jsonify, request, g
+from monitoring.error_store import record_error
 from database.database import get_connection
 from routes.user_auth import _current_user_id
 
@@ -134,6 +135,10 @@ def enforce_central_site_availability():
     if request.method == "OPTIONS":
         return None
 
+    # Monitoring must remain reachable during maintenance or site lock.
+    if request.path == "/api/monitoring/client-error":
+        return None
+
     if not request.path.startswith("/api/"):
         return None
 
@@ -218,6 +223,8 @@ def enforce_central_site_availability():
 
 @app.before_request
 def protect_api_mutations_by_permission():
+    if request.path == "/api/monitoring/client-error":
+        return None
     if not request.path.startswith("/api/") or request.method in ("GET", "HEAD", "OPTIONS"):
         return None
 
@@ -298,6 +305,18 @@ def ensure_api_cors_headers(response):
 @app.after_request
 def log_api_performance(response):
     """Log per-request backend, SQL, fetch, and pool timings without changing responses."""
+    if response.status_code >= 500:
+        try:
+            record_error(
+                source="backend",
+                error_type="HTTP_5XX",
+                message=f"HTTP {response.status_code} response",
+                path=request.path,
+                status_code=response.status_code,
+                details={"method": request.method},
+            )
+        except Exception:
+            app.logger.exception("Monitoring capture failed.")
     if not request.path.startswith("/api/"):
         return response
     try:
@@ -352,6 +371,29 @@ def home():
         "message": "Backend běží!",
         "project": "ineveryunivers.books"
     }
+
+
+
+@app.route("/api/monitoring/client-error", methods=["POST"])
+def report_frontend_error():
+    """Receive severe browser runtime/rendering failures; never accept warnings."""
+    payload = request.get_json(silent=True) or {}
+    error_type = str(payload.get("type") or "FrontendRuntimeError")[:200]
+    message = str(payload.get("message") or "Frontend runtime/rendering failure")[:1500]
+    path = str(payload.get("path") or "/")[:500].split("?", 1)[0]
+    record_error(
+        source="frontend",
+        error_type=error_type,
+        message=message,
+        path=path,
+        details={
+            "component": str(payload.get("component") or "")[:200],
+            "filename": str(payload.get("filename") or "")[:300],
+            "line": payload.get("line"),
+            "column": payload.get("column"),
+        },
+    )
+    return jsonify({"ok": True}), 202
 
 
 if __name__ == "__main__":
