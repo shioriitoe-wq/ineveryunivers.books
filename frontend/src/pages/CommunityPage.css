@@ -1715,3 +1715,48 @@ a.community-v2-panel:focus-visible, .community-v2-join-banner:focus-visible, .co
   display: block;
   width: 4px;
 }
+
+/* OPRAVA: dlouhý citát se posouvá uvnitř pevné karty, neroztahuje ji. */
+@media (min-width: 701px) {
+  .community-v2-quote-card {
+    height: calc(42vh + 58px) !important;
+    min-height: calc(42vh + 58px) !important;
+    max-height: calc(42vh + 58px) !important;
+    aspect-ratio: auto !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-quote-card-link {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .community-v2-quote-card .community-v2-quote-card-text:not(.is-loading) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  }
+
+  .community-v2-quote-card .community-v2-quote-card-text:not(.is-loading).has-overflow {
+    overflow-y: auto !important;
+  }
+
+  .community-v2-quote-card-author,
+  .community-v2-quote-card-book {
+    flex: 0 0 auto !important;
+  }
+}
+
+/* I na menších displejích musí mít text možnost využít jen volný prostor karty. */
+.community-v2-quote-card-link {
+  min-height: 0;
+}
+.community-v2-quote-card .community-v2-quote-card-text:not(.is-loading) {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
