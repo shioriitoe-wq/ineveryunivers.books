@@ -794,6 +794,26 @@ export default function VesperaCharacterForm({
 
               </div>
 
+                <label className="vespera-upload-image">
+                  Nahrát z počítače
+                  <input
+                    type="file"
+                    accept="image/png,image/webp,image/jpeg,image/gif,image/avif,.png,.webp,.jpg,.jpeg,.gif,.avif"
+                    onChange={async (event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (!file) return;
+                      try {
+                        const uploaded = await uploadVesperaCharacterImage(file);
+                        updateField(field, uploaded.url);
+                      } catch (error) {
+                        window.alert(error.message || "Obrázek se nepodařilo nahrát.");
+                      }
+                    }}
+                  />
+                </label>
+
+
 
 
               <div className="vespera-image-grid">

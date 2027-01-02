@@ -6,22 +6,22 @@ import "./aeil-page.css";
 import { getPublicBookPanelAccess } from "../services/accessService";
 
 import aeilGif from "../assets/images/AEIL/aeil-gif.mp4";
-import aeilBase from "../assets/images/AEIL/aeil.png";
+import aeilBase from "../assets/images/AEIL/aeil.webp";
 
-import aeilLace from "../assets/images/AEIL/aeil-lace.png";
-import aeilText from "../assets/images/AEIL/aeil-text.png";
-import aeilLine from "../assets/images/AEIL/aeil-line.png";
+import aeilLace from "../assets/images/AEIL/aeil-lace.webp";
+import aeilText from "../assets/images/AEIL/aeil-text.webp";
+import aeilLine from "../assets/images/AEIL/aeil-line.webp";
 
-import charactersImage from "../assets/images/AEIL/aeil-characters.png";
-import chaptersImage from "../assets/images/AEIL/aeil-chapters.png";
-import videoImage from "../assets/images/AEIL/aeil-video.png";
-import soundtrackImage from "../assets/images/AEIL/aeil-soundtrack.png";
-import mapsImage from "../assets/images/AEIL/aeil-maps.png";
-import wordsImage from "../assets/images/AEIL/aeil-words.png";
-import aeilEntityImage from "../assets/images/AEIL/aeil-entita.png";
+import charactersImage from "../assets/images/AEIL/aeil-characters.webp";
+import chaptersImage from "../assets/images/AEIL/aeil-chapters.webp";
+import videoImage from "../assets/images/AEIL/aeil-video.webp";
+import soundtrackImage from "../assets/images/AEIL/aeil-soundtrack.webp";
+import mapsImage from "../assets/images/AEIL/aeil-maps.webp";
+import wordsImage from "../assets/images/AEIL/aeil-words.webp";
+import aeilEntityImage from "../assets/images/AEIL/aeil-entita.webp";
 import comments4Image from "../assets/images/comments4.png";
 
-import startRead from "../assets/images/AEIL/aeil-start-read.png";
+import startRead from "../assets/images/AEIL/aeil-start-read.webp";
 
 import frameGold from "../assets/frames/frame-gold.png";
 import frameSixPanels from "../assets/frames/frame-sixpanels.png";

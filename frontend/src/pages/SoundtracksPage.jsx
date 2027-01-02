@@ -9,7 +9,7 @@ import "../styles/SoundtracksPage.css";
 // Obálky hlavních knih z hlavní knihovny webu (ne obaly jednotlivých skladeb).
 import nezacaloBookCover from "../assets/images/nezacalo-to.png";
 import vesperaBookCover from "../assets/images/Vespera/vespera.webp";
-import aeilBookCover from "../assets/images/AEIL/aeil.png";
+import aeilBookCover from "../assets/images/AEIL/aeil.webp";
 import DragonflyLoader from "../components/DragonflyLoader";
 import CommentPanel from "../components/CommentPanel";
 import VideoPlayer from "../components/VideoPlayer";

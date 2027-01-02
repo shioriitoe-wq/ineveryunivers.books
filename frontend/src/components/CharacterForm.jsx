@@ -175,7 +175,9 @@ function ImagePicker({
           valueIsVideo ? (
             <video
               src={
-                resolveCharacterAsset(value, null, bookId) || value
+                /^https?:\/\//i.test(value)
+                  ? value
+                  : resolveCharacterAsset(value, null, bookId) || value
               }
               muted
               playsInline
@@ -192,7 +194,9 @@ function ImagePicker({
           ) : (
             <img
               src={
-                resolveCharacterAsset(value, null, bookId) || value
+                /^https?:\/\//i.test(value)
+                  ? value
+                  : resolveCharacterAsset(value, null, bookId) || value
               }
               alt=""
               style={{
@@ -228,6 +232,36 @@ function ImagePicker({
         >
           {allowVideo ? "Vybrat obrázek nebo video" : "Vybrat obrázek"}
         </button>
+        <label
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            padding: "8px 12px",
+            border: "1px solid #4d5949",
+            borderRadius: "6px",
+            cursor: "pointer",
+            color: "inherit",
+          }}
+        >
+          Nahrát z počítače
+          <input
+            type="file"
+            accept="image/png,image/webp,image/jpeg,image/gif,image/avif,.png,.webp,.jpg,.jpeg,.gif,.avif"
+            style={{ display: "none" }}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              try {
+                const uploaded = await uploadCharacterImage(file);
+                onChange(uploaded.url);
+                setOpen(false);
+              } catch (error) {
+                window.alert(error.message || "Obrázek se nepodařilo nahrát.");
+              }
+            }}
+          />
+        </label>
 
         {value && (
           <button type="button" onClick={() => onChange("")}>

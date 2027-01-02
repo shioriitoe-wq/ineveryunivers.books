@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getChapters, recordChapterRead, completeChapterRead } from "../services/booksService";
 import { getChapterNarrator } from "../services/aeilService";
 
-import aeilLace from "../assets/images/AEIL/aeil-lace.png";
+import aeilLace from "../assets/images/AEIL/aeil-lace.webp";
 import libraryLogo from "../assets/images/library-logo.png";
 
 import BookAccessGate from "../components/BookAccessGate";
@@ -27,7 +27,7 @@ const BOOK_ID = 2;
  * obrázku upravovat tento soubor.
  */
 const chapterBackgroundModules = import.meta.glob(
-    "../assets/images/AEIL/backchapters/*.{png,jpg,jpeg,webp,avif,gif}",
+    "../assets/images/AEIL/backchapters/*.webp",
     {
         eager: true,
         query: "?url",
@@ -56,10 +56,14 @@ function resolveChapterBackground(value) {
         .replace(/\\/g, "/")
         .replace(/^\/+/, "");
 
+    // Starší záznamy v databázi mohou stále obsahovat příponu .png.
+    // Pokud existuje WebP varianta, použijeme ji bez změny databáze.
+    const webpValue = normalizedValue.replace(/\.(png|jpe?g|avif|gif)$/i, ".webp");
+
     const match = chapterBackgroundOptions.find(
         (option) =>
-            option.databasePath.replace(/^\/+/, "") ===
-            normalizedValue
+            option.databasePath.replace(/^\/+/, "") === webpValue ||
+            option.databasePath.replace(/^\/+/, "") === normalizedValue
     );
 
     return match?.url || value;

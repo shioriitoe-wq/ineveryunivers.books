@@ -4,18 +4,18 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getCharacter } from "../services/charactersService";
 import { getBook, getVolumes } from "../services/booksService";
 
-import characterBackground from "../assets/images/AEIL/aeil-character-back.png";
+import characterBackground from "../assets/images/AEIL/aeil-character-back.webp";
 
 import characterFrame from "../assets/frames/aeil-character.png";
 import infoFrame from "../assets/frames/aeil-character-info.png";
-import aeilLine from "../assets/images/AEIL/aeil-line.png";
-import chaptersImage from "../assets/images/AEIL/aeil-character-chapters.png";
-import raceImage from "../assets/images/AEIL/aeil-character-entita.png";
-import relationshipsImage from "../assets/images/AEIL/aeil-character-ships.png";
-import quotesImage from "../assets/images/AEIL/aeil-character-motto.png";
-import galleryImage from "../assets/images/AEIL/aeil-character-galery.png";
-import videosImage from "../assets/images/AEIL/aeil-character-video.png";
-import soundtrackImage from "../assets/images/AEIL/aeil-character-soundtrack.png";
+import aeilLine from "../assets/images/AEIL/aeil-line.webp";
+import chaptersImage from "../assets/images/AEIL/aeil-character-chapters.webp";
+import raceImage from "../assets/images/AEIL/aeil-character-entita.webp";
+import relationshipsImage from "../assets/images/AEIL/aeil-character-ships.webp";
+import quotesImage from "../assets/images/AEIL/aeil-character-motto.webp";
+import galleryImage from "../assets/images/AEIL/aeil-character-galery.webp";
+import videosImage from "../assets/images/AEIL/aeil-character-video.webp";
+import soundtrackImage from "../assets/images/AEIL/aeil-character-soundtrack.webp";
 
 import "./AEILcharacterpage.css";
 import DragonflyLoader from "../components/DragonflyLoader";

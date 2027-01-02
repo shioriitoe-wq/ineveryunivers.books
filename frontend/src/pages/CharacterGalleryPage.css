@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: "Italianno";
   src: url("../assets/fonts/Italianno/Italianno-Regular.ttf") format("truetype");
   font-weight: 400;
@@ -7,7 +7,7 @@
 }
 
 /* =========================================================
-   SAMOSTATNĂ GALERIE POSTAVY
+   SAMOSTATNÁ GALERIE POSTAVY
 ========================================================= */
 
 .character-gallery-page {
@@ -33,7 +33,7 @@
 }
 
 .character-gallery-page-aeil .character-gallery-background {
-  background-image: url("../assets/images/AEIL/aeil-character-back.png");
+  background-image: url("../assets/images/AEIL/aeil-character-back.webp");
 }
 
 .character-gallery-header {

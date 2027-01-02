@@ -12,19 +12,19 @@ import aeilCharacterInfoFrame from "../assets/frames/aeil-character-info.png";
 import aeilChapterLine from "../assets/frames/aeil-chapter.png";
 
 // Obrázky do šesti spodních panelů AEIL
-import aeilPanelBook from "../assets/images/AEIL/aeil-character-chapters.png";
-import aeilPanelQuotes from "../assets/images/AEIL/aeil-character-motto.png";
-import aeilPanelRelationships from "../assets/images/AEIL/aeil-character-ships.png";
-import aeilPanelGallery from "../assets/images/AEIL/aeil-character-galery.png";
-import aeilPanelVideos from "../assets/images/AEIL/aeil-character-video.png";
-import aeilPanelSoundtrack from "../assets/images/AEIL/aeil-character-soundtrack.png";
+import aeilPanelBook from "../assets/images/AEIL/aeil-character-chapters.webp";
+import aeilPanelQuotes from "../assets/images/AEIL/aeil-character-motto.webp";
+import aeilPanelRelationships from "../assets/images/AEIL/aeil-character-ships.webp";
+import aeilPanelGallery from "../assets/images/AEIL/aeil-character-galery.webp";
+import aeilPanelVideos from "../assets/images/AEIL/aeil-character-video.webp";
+import aeilPanelSoundtrack from "../assets/images/AEIL/aeil-character-soundtrack.webp";
 
 import { resolveCharacterAsset } from "../utils/characterAssetPaths";
 
 import "./CharacterPage.css";
 import "./CharacterPageAeil.css";
 import characterAllBackground from "../assets/images/Nezacalo-to/characterall.png";
-import aeilCharacterBackground from "../assets/images/AEIL/aeil-character-back.png";
+import aeilCharacterBackground from "../assets/images/AEIL/aeil-character-back.webp";
 import DragonflyLoader from "../components/DragonflyLoader";
 import CommentPanel from "../components/CommentPanel";
 import TimedSecretLink from "../components/TimedSecretLink";

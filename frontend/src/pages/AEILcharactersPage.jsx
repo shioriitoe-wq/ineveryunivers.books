@@ -7,11 +7,11 @@ import { getCharacters } from "../services/charactersService";
 import "./AEILcharactersPage.css";
 
 import characterFrame from "../assets/frames/aeil-character-info.png";
-import aeilLine from "../assets/images/AEIL/aeil-line.png";
-import aeilText from "../assets/images/AEIL/aeil-text.png";
-import aeilBackground from "../assets/images/AEIL/aeil-lace.png";
+import aeilLine from "../assets/images/AEIL/aeil-line.webp";
+import aeilText from "../assets/images/AEIL/aeil-text.webp";
+import aeilBackground from "../assets/images/AEIL/aeil-lace.webp";
 import libraryLogo from "../assets/images/library-logo.png";
-import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.png";
+import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.webp";
 import DragonflyLoader from "../components/DragonflyLoader";
 
 

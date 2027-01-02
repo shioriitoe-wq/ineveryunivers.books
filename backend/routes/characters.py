@@ -1,11 +1,15 @@
 import json
+import os
+import uuid
 
 from flask import Blueprint, jsonify, request
+from werkzeug.utils import secure_filename
 
 from database.database import get_connection
 from routes.authorization import annotate_resource_access_rows, filter_accessible_rows, resource_is_accessible, require_permission
 from routes.user_auth import _current_user_id
 from services.access_catalog_service import sync_character_resource, sync_character_resources
+from services.private_media_storage import upload_public
 
 
 characters_bp = Blueprint(
@@ -1051,6 +1055,56 @@ def validate_relationship_character(
 # =========================================================
 # OPTIMALIZOVANÁ DATA STRÁNKY POSTAV PRO JEDEN DÍL
 # =========================================================
+
+
+
+# =========================================================
+# NAHRÁNÍ OBRÁZKU POSTAVY Z POČÍTAČE
+# =========================================================
+
+@characters_bp.route("/api/characters/upload-image", methods=["POST"])
+@require_permission("content.manage")
+def upload_character_image():
+    uploaded_file = request.files.get("file")
+    if uploaded_file is None or not uploaded_file.filename:
+        return jsonify({"message": "Nebyl vybrán žádný obrázek."}), 400
+
+    original_name = secure_filename(uploaded_file.filename)
+    extension = os.path.splitext(original_name)[1].lower()
+    allowed_extensions = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".avif"}
+    if extension not in allowed_extensions:
+        return jsonify({
+            "message": "Podporované formáty jsou PNG, WebP, JPG, GIF a AVIF."
+        }), 400
+
+    file_bytes = uploaded_file.read()
+    if not file_bytes:
+        return jsonify({"message": "Vybraný soubor je prázdný."}), 400
+    if len(file_bytes) > 20 * 1024 * 1024:
+        return jsonify({"message": "Obrázek může mít maximálně 20 MB."}), 413
+
+    mime = {
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".gif": "image/gif",
+        ".avif": "image/avif",
+    }[extension]
+
+    storage_path = f"characters/uploads/{uuid.uuid4().hex}{extension}"
+    try:
+        public_url = upload_public(file_bytes, storage_path, mime)
+    except Exception:
+        return jsonify({
+            "message": "Obrázek se nepodařilo uložit do veřejného úložiště."
+        }), 502
+
+    return jsonify({
+        "url": public_url,
+        "filename": original_name,
+        "content_type": mime,
+    }), 201
 
 @characters_bp.route(
     "/api/books/<int:book_id>/volumes/<int:volume_id>/characters-page",

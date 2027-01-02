@@ -143,3 +143,26 @@ export function deleteVesperaCharacter(
     "Nepodařilo se smazat postavu Vespery."
   );
 }
+
+export async function uploadVesperaCharacterImage(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API}/characters/upload-image`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let message = "Nepodařilo se nahrát obrázek postavy.";
+    try {
+      const data = await response.json();
+      message = data.message || message;
+    } catch {
+      // Použijeme výchozí chybovou zprávu.
+    }
+    throw new Error(message);
+  }
+
+  return response.json();
+}

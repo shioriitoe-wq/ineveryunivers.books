@@ -21,7 +21,7 @@ import SharedRichTextEditor from "./RichTextEditor";
  * upravovat tento soubor.
  */
 const chapterBackgroundModules = import.meta.glob(
-  "../assets/images/AEIL/backchapters/*.{png,jpg,jpeg,webp,avif,gif}",
+  "../assets/images/AEIL/backchapters/*.webp",
   {
     eager: true,
     query: "?url",
@@ -51,9 +51,14 @@ function resolveChapterBackground(value) {
     .replace(/\\/g, "/")
     .replace(/^\/+/, "");
 
-  const match = chapterBackgroundOptions.find((option) =>
-    option.databasePath.replace(/^\/+/, "") === normalizedValue
-  );
+  // Starší záznamy v databázi mohou stále obsahovat příponu .png.
+  // Pokud existuje WebP varianta, použijeme ji bez změny databáze.
+  const webpValue = normalizedValue.replace(/\.(png|jpe?g|avif|gif)$/i, ".webp");
+
+  const match = chapterBackgroundOptions.find((option) => {
+    const optionPath = option.databasePath.replace(/^\/+/, "");
+    return optionPath === webpValue || optionPath === normalizedValue;
+  });
 
   return match?.url || value;
 }
@@ -300,6 +305,26 @@ function ImagePicker({
         >
           {open ? "Zavřít výběr" : allowVideo ? "Vybrat obrázek nebo video" : "Vybrat obrázek"}
         </button>
+        <label style={{ ...smallButtonStyle, cursor: "pointer" }}>
+          Nahrát z počítače
+          <input
+            type="file"
+            accept="image/png,image/webp,image/jpeg,image/gif,image/avif,.png,.webp,.jpg,.jpeg,.gif,.avif"
+            style={{ display: "none" }}
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              try {
+                const uploaded = await uploadCharacterImage(file);
+                onChange(uploaded.url);
+                setOpen(false);
+              } catch (error) {
+                window.alert(error.message || "Obrázek se nepodařilo nahrát.");
+              }
+            }}
+          />
+        </label>
 
         {value && (
           <button type="button" style={smallButtonStyle} onClick={() => onChange("")}>

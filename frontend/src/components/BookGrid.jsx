@@ -12,7 +12,7 @@ import { getBooks } from "../services/booksService";
 
 import nezacalo from "../assets/images/nezacalo-to.png";
 import vespera from "../assets/images/Vespera/vespera.webp";
-import aeil from "../assets/images/AEIL/aeil.png";
+import aeil from "../assets/images/AEIL/aeil.webp";
 
 /* =========================================================
    HLAVNÍ TEXTOVÉ RÁMEČKY

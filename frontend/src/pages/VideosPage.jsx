@@ -9,7 +9,7 @@ import videoCommentsIcon from "../assets/images/commentsmoviesin.webp";
 import projectorCameraVideo from "../assets/backgrounds/camera.webm";
 import nezacaloBookCover from "../assets/images/nezacalo-to.png";
 import vesperaBookCover from "../assets/images/Vespera/vespera.webp";
-import aeilBookCover from "../assets/images/AEIL/aeil.png";
+import aeilBookCover from "../assets/images/AEIL/aeil.webp";
 
 const API_BASE = (
   import.meta.env.VITE_API_URL ||

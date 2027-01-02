@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { getChapters } from "../services/booksService";
 import { getChapterNarrator } from "../services/aeilService";
 
-import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.png";
+import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.webp";
 import libraryLogo from "../assets/images/library-logo.png";
 
 import BookAccessGate from "../components/BookAccessGate";

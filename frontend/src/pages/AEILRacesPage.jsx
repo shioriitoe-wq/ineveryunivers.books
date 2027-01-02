@@ -3,23 +3,23 @@ import { useNavigate } from "react-router-dom";
 
 import "./AEILRacesPage.css";
 
-import aeilText from "../assets/images/AEIL/aeil-text.png";
-import aeilLine from "../assets/images/AEIL/aeil-line.png";
-import aeilBackground from "../assets/images/AEIL/aeil-lace.png";
-import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.png";
+import aeilText from "../assets/images/AEIL/aeil-text.webp";
+import aeilLine from "../assets/images/AEIL/aeil-line.webp";
+import aeilBackground from "../assets/images/AEIL/aeil-lace.webp";
+import aeilCharactersBack from "../assets/images/AEIL/aeil-characters-back.webp";
 
 import raceFrame from "../assets/frames/aeil-character-info.png";
 
-import Succubus from "../assets/images/AEIL/races/Succubus.png";
-import Drakonos from "../assets/images/AEIL/races/Drakonos.png";
-import Kostej from "../assets/images/AEIL/races/Kostej.png";
-import Clovek from "../assets/images/AEIL/races/Clovek.png";
-import Ssakar from "../assets/images/AEIL/races/Ssakar.png";
-import Khessor from "../assets/images/AEIL/races/Khessor.png";
-import Mora from "../assets/images/AEIL/races/Mora.png";
-import Runakhar from "../assets/images/AEIL/races/Runakhar.png";
-import Shaver from "../assets/images/AEIL/races/Shaver.png";
-import Nerei from "../assets/images/AEIL/races/Nerei.png";
+import Succubus from "../assets/images/AEIL/races/Succubus.webp";
+import Drakonos from "../assets/images/AEIL/races/Drakonos.webp";
+import Kostej from "../assets/images/AEIL/races/Kostej.webp";
+import Clovek from "../assets/images/AEIL/races/Clovek.webp";
+import Ssakar from "../assets/images/AEIL/races/Ssakar.webp";
+import Khessor from "../assets/images/AEIL/races/Khessor.webp";
+import Mora from "../assets/images/AEIL/races/Mora.webp";
+import Runakhar from "../assets/images/AEIL/races/Runakhar.webp";
+import Shaver from "../assets/images/AEIL/races/Shaver.webp";
+import Nerei from "../assets/images/AEIL/races/Nerei.webp";
 
 import SuccubusScroll from "../assets/images/AEIL/races/succubus-svitek.webp";
 import DrakonosScroll from "../assets/images/AEIL/races/Drakonos-svitek.webp";

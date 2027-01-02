@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 
 import "./AEILWord.css";
 
-import backgroundImage from "../assets/images/AEIL/aeil-characters-back.png";
+import backgroundImage from "../assets/images/AEIL/aeil-characters-back.webp";
 
-import AEIL from "../assets/images/AEIL/word/AEIL.png";
+import AEIL from "../assets/images/AEIL/word/AEIL.webp";
 import AEILScroll from "../assets/images/AEIL/word/AEIL-svitek.webp";
 
-import Ashkar from "../assets/images/AEIL/word/Ashkar.png";
+import Ashkar from "../assets/images/AEIL/word/Ashkar.webp";
 import AshkarScroll from "../assets/images/AEIL/word/Ashkar-svitek.webp";
 
-import Obscyr from "../assets/images/AEIL/word/Obscyr.png";
+import Obscyr from "../assets/images/AEIL/word/Obscyr.webp";
 import ObscyrScroll from "../assets/images/AEIL/word/Obscyr-svitek.webp";
 import CommentPanel from "../components/CommentPanel";
 import SecretSymbol from "../components/SecretSymbol";
