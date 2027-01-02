@@ -3,7 +3,7 @@ name: InEveryUniverse Keep Render Alive
 
 on:
   schedule:
-    - cron: "*/12 8-23 * * *"
+    - cron: "*/5 8-23 * * *"
       timezone: "Europe/Prague"
   workflow_dispatch:
 
