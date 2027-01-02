@@ -1,0 +1,41 @@
+
+name: InEveryUniverse Keep Render Alive
+
+on:
+  schedule:
+    - cron: "*/12 8-23 * * *"
+      timezone: "Europe/Prague"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-render-alive
+  cancel-in-progress: false
+
+jobs:
+  wake-render:
+    runs-on: ubuntu-slim
+    timeout-minutes: 6
+
+    steps:
+      - name: Wake Render backend
+        run: |
+          echo "Waking InEveryUniverse Render backend..."
+
+          HTTP_STATUS=$(curl \
+            --silent \
+            --show-error \
+            --output /dev/null \
+            --write-out "%{http_code}" \
+            --max-time 300 \
+            https://ineveryunivers-books-api.onrender.com)
+
+          if [ "$HTTP_STATUS" = "000" ]; then
+            echo "Render did not respond."
+            exit 1
+          fi
+
+          echo "Render responded with HTTP $HTTP_STATUS"
+          echo "Wake-up check completed."
