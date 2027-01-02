@@ -14,9 +14,9 @@ const BADGE_API_BASE =
    JEDNOTLIVÉ DOKUMENTY
 ========================================================= */
 
-import Severov from "../assets/images/Vespera/Documents/Severov.mp4";
-import MatyKai from "../assets/images/Vespera/Documents/MatyKai.mp4";
-import HopeWill from "../assets/images/Vespera/Documents/HopeWill.mp4";
+import Severov from "../assets/images/Vespera/Documents/Severov.webm";
+import MatyKai from "../assets/images/Vespera/Documents/MatyKai-low.webm";
+import HopeWill from "../assets/images/Vespera/Documents/HopeWill.webm";
 import odboj from "../assets/images/Vespera/Documents/Odboj.MP3";
 
 import vesperaTablet from "../assets/images/Vespera/Documents/vespera-tablet.webp";
@@ -126,7 +126,7 @@ const documents = {
 
     recorder1: makeDocument(
         Severov,
-        "Severov.mp4"
+        "Severov.webm"
     ),
 
     tablet: makeDocument(
@@ -151,12 +151,12 @@ const documents = {
 
     recorder2: makeDocument(
         MatyKai,
-        "MatyKai.mp4"
+        "MatyKai-low.webm"
     ),
 
     walkieTalkie: {
         url: HopeWill,
-        name: "HopeWill.mp4",
+        name: "HopeWill.webm",
         sound: true,
     },
 
